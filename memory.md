@@ -51,7 +51,7 @@
 | File | Purpose |
 |---|---|
 | `app/page.tsx` | Root page, global `gspData` state, tab router |
-| `app/layout.tsx` | Root layout: Geist fonts, Vercel Analytics, metadata |
+| `app/layout.tsx` | Root layout: Geist fonts, metadata |
 | `app/globals.css` | TailwindCSS 4 base, CSS custom properties (dark theme tokens) |
 | `lib/crypto.ts` | `sha256Hex`, `hmacSha3Hex`, `crc32Hex`, `generateCIVHex` |
 | `lib/identity.ts` | `generateIdentity` (7-layer), `crc16Hex`, `base32Encode` |

@@ -40,7 +40,7 @@ The GSP Security Platform is a **fully client-side, single-page application** bu
 Algorithms/
 ├── app/
 │   ├── globals.css          # Tailwind base styles, CSS variables, dark theme tokens
-│   ├── layout.tsx           # Root layout: Geist fonts, Vercel Analytics, metadata
+│   ├── layout.tsx           # Root layout: Geist fonts, metadata
 │   └── page.tsx             # Main page: global state (gspData), tab router
 │
 ├── components/

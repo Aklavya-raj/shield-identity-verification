@@ -81,7 +81,6 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 | **Charts** | [Recharts](https://recharts.org/) | 2.15.4 |
 | **Forms** | React Hook Form + Zod | 7.x / 3.x |
 | **Testing** | [Vitest](https://vitest.dev/) | 1.x |
-| **Analytics** | Vercel Analytics | 1.3.1 |
 | **Fonts** | Geist Sans, Geist Mono, Source Serif 4 (via `next/font`) | — |
 | **Package Manager** | npm | — |
 
@@ -93,7 +92,7 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 Algorithms/
 ├── app/
 │   ├── globals.css          # TailwindCSS 4 base styles + CSS variables (dark theme tokens)
-│   ├── layout.tsx           # Root layout: Geist fonts, Vercel Analytics, metadata
+│   ├── layout.tsx           # Root layout: Geist fonts, metadata
 │   └── page.tsx             # Main page: global gspData state + tab router
 │
 ├── components/

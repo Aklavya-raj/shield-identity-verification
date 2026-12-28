@@ -89,7 +89,7 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 | D8 | Fixed: lint runs. Two React rules are warnings in older code |
 | D9 | Fixed: npm is the only tool, and `pnpm-lock.yaml` was removed |
 | D10 | Fixed: both are 16.5.3 |
-| D11 | Open (Phase 11). Confirmed in a browser: `npm run dev` requests a script from `va.vercel-scripts.com`; the local production build makes no outside request |
+| D11 | Partly fixed: Vercel Analytics was removed, and the page makes no outside request in dev or production mode. Google Fonts are still fetched when building (Phase 11) |
 | D13 | Fixed: Verhoeff checksum and exact age |
 | D14 | Register events are saved and hash-linked. The Audit Trail tab still shows page activity only, and says so |
 | D15 | `.nvmrc` names Node.js 22; 26 is still installed |
