@@ -1,8 +1,15 @@
 "use client"
 
 import { jsPDF } from "jspdf"
+import type { AuditLogEntry, GspData, PipelineOutputs } from "@/lib/types"
 
-export default function MentorReport({ pipelineOutputs, auditLog, gspData }) {
+interface MentorReportProps {
+  pipelineOutputs: PipelineOutputs | null
+  auditLog: AuditLogEntry[]
+  gspData: GspData | null
+}
+
+export default function MentorReport({ pipelineOutputs, auditLog, gspData }: MentorReportProps) {
   const buildChecklist = () => {
     const items = []
     items.push({ name: "Input hash present", ok: !!pipelineOutputs?.input?.value })

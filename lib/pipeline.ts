@@ -1,6 +1,8 @@
 import { sha256Hex, hmacSha3Hex, crc32Hex, generateCIVHex } from "./crypto"
+import { generateIdentity } from './identity'
+import type { PipelineOutputs, ProvenanceSource, StageId, StageOutput } from "./types"
 
-export const STAGES = [
+export const STAGES: { id: StageId; name: string }[] = [
   { id: "input", name: "Input Processing" },
   { id: "civ", name: "CIV Generation" },
   { id: "hmac", name: "HMAC-SHA3" },
@@ -8,14 +10,35 @@ export const STAGES = [
   { id: "output", name: "GSP ID Output" },
 ]
 
-import { generateIdentity } from './identity'
+/** Input accepted by the pipeline: GSP data plus optional identity-flow fields. */
+export interface PipelineInput {
+  hash?: string
+  biometricHash?: string
+  timestamp?: string
+  aadhaarProof?: string | null
+  dob?: string | null
+  gender?: string | null
+  embedding?: string | Uint8Array | null
+  deviceSalt?: string | null
+  issuerSalt?: string | null
+  nationalRootKey?: string | null
+  masterTimeSalt?: string | null
+  epochYear?: number | null
+  role?: string | null
+  region?: string | null
+}
 
-export async function runPipelineSteps(data, useRealCrypto = false, useIdentityFlow = false) {
-  const outputs = {}
+export async function runPipelineSteps(
+  rawData: PipelineInput | Record<string, unknown> | null | undefined,
+  useRealCrypto = false,
+  useIdentityFlow = false,
+): Promise<PipelineOutputs> {
+  const outputs: PipelineOutputs = {}
 
-  if (!data) return outputs
+  if (!rawData) return outputs
+  const data = rawData as PipelineInput
 
-  const mk = (value, source = "simulated", detail = null) => ({
+  const mk = (value: string, source: ProvenanceSource = "simulated", detail: string | null = null): StageOutput => ({
     value,
     timestamp: new Date().toISOString(),
     provenance: { source, detail },
@@ -28,9 +51,7 @@ export async function runPipelineSteps(data, useRealCrypto = false, useIdentityF
     return outputs
   }
 
-  // real crypto path
   if (useIdentityFlow) {
-    // run identity pipeline and return enriched outputs
     const id = await generateIdentity({
       aadhaarProof: data.aadhaarProof || null,
       dob: data.dob || null,
@@ -54,23 +75,18 @@ export async function runPipelineSteps(data, useRealCrypto = false, useIdentityF
     return outputs
   }
 
-  // Input
   const inputVal = data.hash || (await sha256Hex(JSON.stringify(data)))
   outputs.input = mk(inputVal, "derived", "sha256 of input data")
 
-  // CIV
   const civVal = await generateCIVHex({ inputHash: inputVal, biometricHash: data.biometricHash, timestamp: data.timestamp })
   outputs.civ = mk(civVal, "derived", "generateCIVHex(inputHash|biometricHash|timestamp)")
 
-  // HMAC-SHA3
   const hmacVal = hmacSha3Hex(inputVal || data.hash || "gsp_demo_key", civVal)
   outputs.hmac = mk(hmacVal, "derived", "hmac-sha3(key=inputHash, msg=civ)")
 
-  // CRC of civ + hmac
   const checksumVal = crc32Hex((civVal || "") + (hmacVal || ""))
   outputs.checksum = mk(checksumVal, "derived", "crc32 of civ+hmac")
 
-  // Final output
   const outVal = await sha256Hex((civVal || "") + (hmacVal || "") + (checksumVal || ""))
   outputs.output = mk(outVal, "derived", "sha256(civ+hmac+checksum)")
 

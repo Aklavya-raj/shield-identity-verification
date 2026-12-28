@@ -2,8 +2,14 @@
 
 import { motion } from "framer-motion"
 import { useMemo, useEffect, useState } from "react"
+import type { AuditLogEntry, GspData } from "@/lib/types"
 
-export default function SecurityDashboard({ gspData, auditLog }) {
+interface SecurityDashboardProps {
+  gspData: GspData | null
+  auditLog: AuditLogEntry[]
+}
+
+export default function SecurityDashboard({ gspData, auditLog }: SecurityDashboardProps) {
   const stats = useMemo(() => {
     const totalOperations = auditLog.length
     const successfulOps = auditLog.filter((log) => log.status === "success").length

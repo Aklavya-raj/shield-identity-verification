@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import SecurityDashboard from "@/components/gsp/security-dashboard"
 import InputValidator from "@/components/gsp/input-validator"
@@ -11,16 +11,30 @@ import SecurityAuditTrail from "@/components/gsp/security-audit-trail"
 import MentorReport from "@/components/gsp/mentor-report"
 import IDCard from "@/components/gsp/id-card"
 import IdentitySlide from "@/components/gsp/identity-slide"
-import { useEffect } from "react"
+import PqcLayer from "@/components/gsp/pqc-layer"
+import type {
+  AuditLogEntry,
+  BiometricData,
+  CardDetails,
+  GspData,
+  NewAuditLog,
+  PipelineOutputs,
+  StageId,
+  StageStatus,
+} from "@/lib/types"
 
 export default function GSPPage() {
   const [activeTab, setActiveTab] = useState("dashboard")
-  const [gspData, setGspData] = useState(null)
-  const [auditLog, setAuditLog] = useState([])
-  const [biometricData, setBiometricData] = useState(null)
-  const [pipelineOutputs, setPipelineOutputs] = useState(null)
-  const [stageStatuses, setStageStatuses] = useState({})
-  const [highlightStage, setHighlightStage] = useState(null)
+  const [gspData, setGspData] = useState<GspData | null>(null)
+  const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([])
+  const [biometricData, setBiometricData] = useState<BiometricData | null>(null)
+  const [pipelineOutputs, setPipelineOutputs] = useState<PipelineOutputs | null>(null)
+  const [, setStageStatuses] = useState<Partial<Record<StageId, StageStatus>>>({})
+  const [highlightStage] = useState<StageId | null>(null)
+  // Live card details — updated as user types in Input Validator
+  const [cardDetails, setCardDetails] = useState<CardDetails>({})
+  // Monotonic counter so log ids stay unique even when several logs share a millisecond
+  const logSeq = useRef(0)
 
   const tabs = [
     { id: "dashboard", label: "Security Dashboard" },
@@ -30,27 +44,28 @@ export default function GSPPage() {
     { id: "id", label: "ID Design" },
     { id: "qr", label: "QR Generator" },
     { id: "audit", label: "Audit Trail" },
+    { id: "pqc", label: "⚛ PQC Layer" },
   ]
 
-  const handleAddLog = (log) => {
-    setAuditLog((prev) => [
-      {
-        id: Date.now(),
-        timestamp: log.timestamp || new Date().toISOString(),
-        ...log,
-      },
-      ...prev,
-    ])
-  }
+  const handleAddLog = useCallback((log: NewAuditLog) => {
+    logSeq.current += 1
+    const entry: AuditLogEntry = {
+      ...log,
+      id: logSeq.current,
+      timestamp: log.timestamp || new Date().toISOString(),
+    }
+    setAuditLog((prev) => [entry, ...prev])
+  }, [])
+
+  // Must be stable: InputValidator calls this from an effect that depends on it,
+  // so a new function each render would cause an infinite update loop.
+  const handleCardDetailsChange = useCallback((details: CardDetails) => {
+    setCardDetails((prev) => ({ ...prev, ...details }))
+  }, [])
 
   useEffect(() => {
     // expose audit logs to window for quick provenance lookups in inspector (fallback)
-    try {
-      // eslint-disable-next-line no-undef
-      window.__GSP_AUDIT__ = auditLog
-    } catch (e) {
-      // noop
-    }
+    window.__GSP_AUDIT__ = auditLog
   }, [auditLog])
 
   return (
@@ -127,12 +142,14 @@ export default function GSPPage() {
             <InputValidator
               onDataGenerated={(data) => {
                 setGspData(data)
+                setCardDetails(data)
                 handleAddLog({
                   action: "INPUT_VALIDATION",
                   status: "success",
                   details: `Validated: ${data.inputType}`,
                 })
               }}
+              onCardDetailsChange={handleCardDetailsChange}
             />
           )}
           {activeTab === "biometric" && (
@@ -165,7 +182,7 @@ export default function GSPPage() {
                   action: stage.action || "ENCRYPTION_STAGE",
                   stageId: stage.stageId,
                   status: stage.status || "success",
-                  details: stage.details || `Completed: ${stage}`,
+                  details: stage.details || `Completed: ${stage.stageId}`,
                   pipelineId: stage.pipelineId,
                   value: stage.value,
                   timestamp: stage.timestamp,
@@ -177,14 +194,13 @@ export default function GSPPage() {
           {activeTab === "id" && (
             <div className="grid grid-cols-2 gap-6">
               <div>
-                {typeof IdentitySlide !== 'undefined' ? (
-                  <IdentitySlide />
-                ) : (
-                  <div className="rounded-xl p-6 bg-slate-900/40 border border-slate-700/40 text-sm text-slate-400">Identity Slide is unavailable.</div>
-                )}
+                <IdentitySlide />
               </div>
               <div>
-                <IDCard data={{ ...gspData, capturedImage: biometricData?.image || biometricData?.capturedImage }} pipelineOutputs={pipelineOutputs} />
+                <IDCard
+                  data={{ ...gspData, ...cardDetails, capturedImage: biometricData?.image }}
+                  pipelineOutputs={pipelineOutputs ?? undefined}
+                />
               </div>
             </div>
           )}
@@ -201,6 +217,12 @@ export default function GSPPage() {
             />
           )}
           {activeTab === "audit" && <SecurityAuditTrail logs={auditLog} />}
+          {activeTab === "pqc" && (
+            <PqcLayer
+              gspData={{ gspId: pipelineOutputs?.output?.value, inputHash: gspData?.hash }}
+              onLog={handleAddLog}
+            />
+          )}
         </motion.div>
       </div>
     </main>

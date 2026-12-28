@@ -17,8 +17,8 @@ describe('E2E flow: Input -> Biometric -> Pipeline -> QR -> Mentor Checklist', (
 
     // Pipeline
     const outputs = await runPipelineSteps(data, true)
-    expect(outputs.input.value).toBe(hash)
-    expect(outputs.civ.value).toHaveLength(64)
+    expect(outputs.input?.value).toBe(hash)
+    expect(outputs.civ?.value).toHaveLength(64)
 
     // QR generation (as in QRGenerator)
     const qrData = JSON.stringify({ type: 'GSP_PASSPORT', timestamp: new Date().toISOString(), inputType: data.inputType, hash: data.hash, version: '1.0', encrypted: true })
@@ -45,7 +45,7 @@ describe('E2E flow: Input -> Biometric -> Pipeline -> QR -> Mentor Checklist', (
     Object.keys(outputs).forEach((stageId) => {
       const found = auditLog.find((l) => l.stageId === stageId)
       expect(found).toBeDefined()
-      expect(found.pipelineId).toBe(pipelineId)
+      expect(found?.pipelineId).toBe(pipelineId)
     })
   })
 })

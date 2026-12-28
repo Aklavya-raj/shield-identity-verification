@@ -1,0 +1,322 @@
+{
+  "sha256": [
+    {
+      "input": "hello",
+      "output": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+    },
+    {
+      "input": "world",
+      "output": "486ea46224d1bb4fb680f34f7c9ad96a8f24ec88be73ea8e5a6c65260e9cb8a7"
+    },
+    {
+      "input": "",
+      "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "input": "GSP-GEN-A3M9KQ2R-1F4C",
+      "output": "7933ec5416c7ad0845812597dbc5ed3e75a8bc2a8a99dc158f270a42b1d5469e"
+    },
+    {
+      "input": "123456789012",
+      "output": "2a33349e7e606a8ad2e30e3c84521f9377450cf09083e162e0a9b1480ce0f972"
+    },
+    {
+      "input": "aadhaar|dob|gender",
+      "output": "25ebf984ce6d01408eb156828ecb3e626728c161454f34e32585e9fa517a6968"
+    },
+    {
+      "input": "gsp_demo_key",
+      "output": "515f64192433da39e2ee46f28d8ba440cce922609d24c8bb88547a1d08f30953"
+    },
+    {
+      "input": "a|b|t",
+      "output": "dfc178246512602f45686bf21646f04fd933ebf2ea73abaefd1dbf3b95aae3d2"
+    }
+  ],
+  "crc32": [
+    {
+      "input": "hello",
+      "output": "3610a686"
+    },
+    {
+      "input": "world",
+      "output": "3a771143"
+    },
+    {
+      "input": "",
+      "output": "00000000"
+    },
+    {
+      "input": "GSP",
+      "output": "70691d34"
+    },
+    {
+      "input": "DLV",
+      "output": "561608c6"
+    },
+    {
+      "input": "DEL",
+      "output": "7ab64af5"
+    },
+    {
+      "input": "123456789012",
+      "output": "5d34eb96"
+    }
+  ],
+  "crc16_ccitt": [
+    {
+      "input": "ABCDE|DLV|DEL",
+      "output": "948E"
+    },
+    {
+      "input": "hello",
+      "output": "D26E"
+    },
+    {
+      "input": "GSP|GEN",
+      "output": "5069"
+    },
+    {
+      "input": "00000|UNK|GEN",
+      "output": "0718"
+    }
+  ],
+  "hmac_sha3_256": [
+    {
+      "key": "key",
+      "message": "message",
+      "output": "0f43852a24d5597a8200312a95993991581679d63264f1b1ad4b5ccac7fe8ba4",
+      "output_length": 64
+    },
+    {
+      "key": "demo_national_root_key",
+      "message": "some_civ_hash",
+      "output": "240fca60d40274c0b4087df726b6f90ffd34e8e4bc9a073f3deae20f1d42001c",
+      "output_length": 64
+    },
+    {
+      "key": "master_salt|2025",
+      "message": "some_h1_hash",
+      "output": "a2caf2fab16a50a41334ec02337e43d1618458d14e6e6b8d32c01ab2b95586b6",
+      "output_length": 64
+    },
+    {
+      "key": "rootkey",
+      "message": "civ_value",
+      "output": "13fe9112a9bb62e448399972b7dd5c7a58bbd431b6ede1590928f584adf14830",
+      "output_length": 64
+    }
+  ],
+  "identity_pipeline": [
+    {
+      "input": {
+        "aadhaarProof": "proof123",
+        "dob": "1990-01-01",
+        "gender": "M",
+        "embedding": "embedding-bytes",
+        "deviceSalt": "dev-salt",
+        "issuerSalt": "iss-salt",
+        "nationalRootKey": "rootkey",
+        "masterTimeSalt": "master",
+        "epochYear": 2025,
+        "role": "DLV",
+        "region": "DEL"
+      },
+      "expected": {
+        "gspId": "DLV-DEL-0W01C9G8-6B4B",
+        "gspId_pattern": "^DLV-DEL-[A-Z0-9]+-[0-9A-F]{4}$",
+        "crc_length": 4,
+        "entropy_truthy": true,
+        "civ_truthy": true
+      }
+    },
+    {
+      "input": {
+        "aadhaarProof": "aadh-xyz-999",
+        "dob": "1985-07-15",
+        "gender": "F",
+        "embedding": "face-vector-abc",
+        "deviceSalt": "device-001",
+        "issuerSalt": "issuer-gov-in",
+        "nationalRootKey": "national-root-2025",
+        "masterTimeSalt": "time-salt-gsp",
+        "epochYear": 2025,
+        "role": "GSP",
+        "region": "MUM"
+      },
+      "expected": {
+        "gspId": "GSP-MUM-ZRSNC5DP-8AC7",
+        "gspId_pattern": "^GSP-MUM-[A-Z0-9]+-[0-9A-F]{4}$",
+        "crc_length": 4,
+        "entropy_truthy": true,
+        "civ_truthy": true
+      }
+    },
+    {
+      "input": {
+        "aadhaarProof": null,
+        "dob": "2000-03-22",
+        "gender": "M",
+        "embedding": "bio-embed-no-aadhaar",
+        "deviceSalt": "dev-salt-2",
+        "issuerSalt": "iss-salt-2",
+        "nationalRootKey": "rootkey-fallback",
+        "masterTimeSalt": "master-2",
+        "epochYear": 2026,
+        "role": "VTR",
+        "region": "BLR"
+      },
+      "expected": {
+        "gspId": "VTR-BLR-JFNZ6T6Q-E7B7",
+        "gspId_pattern": "^VTR-BLR-[A-Z0-9]+-[0-9A-F]{4}$",
+        "aadhaarVerified": false,
+        "crc_length": 4
+      }
+    },
+    {
+      "input": {
+        "aadhaarProof": "proof-admin-001",
+        "dob": "1975-11-30",
+        "gender": "F",
+        "embedding": "admin-biometric",
+        "deviceSalt": "admin-device",
+        "issuerSalt": "admin-issuer",
+        "nationalRootKey": "admin-root",
+        "masterTimeSalt": "admin-salt",
+        "epochYear": 2025,
+        "role": "ADM",
+        "region": "NDL"
+      },
+      "expected": {
+        "gspId": "ADM-NDL-D17KY0BE-FCB2",
+        "gspId_pattern": "^ADM-NDL-[A-Z0-9]+-[0-9A-F]{4}$",
+        "aadhaarVerified": true
+      }
+    },
+    {
+      "input": {
+        "aadhaarProof": "proof-voter-chd",
+        "dob": "1992-06-10",
+        "gender": "M",
+        "embedding": "voter-face-chd",
+        "deviceSalt": "chd-kiosk-03",
+        "issuerSalt": "chd-issuer",
+        "nationalRootKey": "national-root-2025",
+        "masterTimeSalt": "time-salt-gsp",
+        "epochYear": 2025,
+        "role": "VTR",
+        "region": "CHD"
+      },
+      "expected": {
+        "gspId": "VTR-CHD-4G4HZQN3-8E06",
+        "gspId_pattern": "^VTR-CHD-[A-Z0-9]+-[0-9A-F]{4}$",
+        "aadhaarVerified": true
+      }
+    }
+  ],
+  "base32_crockford": [
+    {
+      "input_bytes": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "output": "04106105",
+      "output_length": 8
+    },
+    {
+      "input_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": "00000000"
+    },
+    {
+      "input_bytes": [
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "output": "ZZZZZZZZ"
+    },
+    {
+      "input_bytes": [
+        16,
+        32,
+        64,
+        128,
+        0
+      ],
+      "output": "20G41000"
+    }
+  ],
+  "pipeline_stages": [
+    {
+      "input": {
+        "inputType": "aadhaar",
+        "value": "1234****12",
+        "hash": "",
+        "biometricHash": "b4d9c3",
+        "timestamp": "2025-01-01T00:00:00.000Z"
+      },
+      "expected_stage_output_lengths": {
+        "input": 64,
+        "civ": 64,
+        "hmac": 64,
+        "checksum": 8,
+        "output": 64
+      }
+    },
+    {
+      "input": {
+        "inputType": "passport",
+        "value": "P12345678",
+        "hash": "",
+        "biometricHash": "a1b2c3d4",
+        "timestamp": "2025-06-15T12:00:00.000Z"
+      },
+      "expected_stage_output_lengths": {
+        "input": 64,
+        "civ": 64,
+        "hmac": 64,
+        "checksum": 8,
+        "output": 64
+      }
+    }
+  ],
+  "metadata": {
+    "version": "1.1",
+    "generated": "2026-09-29",
+    "algorithms": {
+      "sha256": "Web Crypto API SHA-256 (browser native)",
+      "crc32": "CRC32 IEEE 802.3 polynomial 0xEDB88320",
+      "crc16": "CRC16 CCITT-FALSE, init=0xFFFF, poly=0x1021",
+      "hmac_sha3": "HMAC-SHA3-256, block size 136 bytes (Python stdlib sha3_256)",
+      "identity": "7-layer GSP identity derivation (SHA3-512 \u2192 HMAC-SHA3 \u2192 SHA3-256 \u2192 Base32 Crockford)"
+    },
+    "gsp_id_format": "{ROLE}-{REGION}-{BASE32_ENTROPY_8CHARS}-{CRC16_4HEX}",
+    "roles": [
+      "GSP",
+      "DLV",
+      "VTR",
+      "ADM",
+      "UNK"
+    ],
+    "regions": [
+      "DEL",
+      "MUM",
+      "BLR",
+      "CHD",
+      "NDL",
+      "GEN"
+    ],
+    "notes": "All outputs computed with Python stdlib hashlib (sha3_256/sha3_512 native in Python 3.6+). pysha3 not required."
+  }
+}

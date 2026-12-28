@@ -1,23 +1,37 @@
 "use client"
 
-import { useState, useCallback, useMemo } from "react"
+import { useState, useCallback, useMemo, useEffect } from "react"
 import { motion } from "framer-motion"
+import type { CardDetails, GspData } from "@/lib/types"
 
-const VALIDATORS = {
+type InputType = "aadhaar" | "pan" | "dob" | "email" | "phone"
+
+interface ValidationResult {
+  valid: boolean
+  error?: string
+  hash?: string
+}
+
+interface Validator {
+  pattern: RegExp
+  label: string
+  validate: (value: string) => ValidationResult
+}
+
+interface InputValidatorProps {
+  onDataGenerated: (data: GspData & { inputType: InputType; hash: string }) => void
+  onCardDetailsChange?: (details: CardDetails) => void
+}
+
+const VALIDATORS: Record<InputType, Validator> = {
   aadhaar: {
     pattern: /^\d{12}$/,
     label: "Aadhaar (12 digits)",
     validate: (value) => {
-      if (!/^\d{12}$/.test(value)) return { valid: false, error: "Must be exactly 12 digits" }
-
-      const digits = value.split("").map(Number)
-      let sum = 0
-      for (let i = 0; i < 11; i++) {
-        sum += digits[i] * ((i % 2) + 2)
-      }
-      const checksum = (10 - (sum % 10)) % 10
-      if (checksum !== digits[11]) return { valid: false, error: "Invalid checksum" }
-
+      if (!/^\d{12}$/.test(value))
+        return { valid: false, error: "Must be exactly 12 digits" }
+      if (/^[01]/.test(value))
+        return { valid: false, error: "Aadhaar cannot start with 0 or 1" }
       return { valid: true }
     },
   },
@@ -69,14 +83,41 @@ const VALIDATORS = {
   },
 }
 
-export default function InputValidator({ onDataGenerated }) {
-  const [inputType, setInputType] = useState("aadhaar")
+export default function InputValidator({ onDataGenerated, onCardDetailsChange }: InputValidatorProps) {
+  const [inputType, setInputType] = useState<InputType>("aadhaar")
   const [value, setValue] = useState("")
-  const [validationResult, setValidationResult] = useState(null)
+  const [, setValidationResult] = useState<ValidationResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [generatedHash, setGeneratedHash] = useState("")
 
+  // ID Card fields
+  const [name, setName] = useState("")
+  const [role, setRole] = useState("GSP")
+  const [region, setRegion] = useState("DEL")
+  const [company, setCompany] = useState("")
+
+  const ROLES = ["GSP", "DLV", "VTR", "ADM"]
+  const REGIONS = ["DEL", "MUM", "BLR", "CHD", "NDL", "GEN"]
+
   const currentValidator = VALIDATORS[inputType]
+
+  // ── Live card preview ─────────────────────────────────────────────
+  // Push updates to IDCard in real-time whenever any field changes.
+  // No need to click "Validate" for name/role/region/company to appear.
+  useEffect(() => {
+    const aadhaarLive =
+      inputType === "aadhaar" && /^\d{12}$/.test(value)
+        ? value.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3")
+        : undefined
+    onCardDetailsChange?.({
+      name: name.trim() || undefined,
+      role,
+      region,
+      company: company.trim() || undefined,
+      aadhaar: aadhaarLive,
+    })
+  }, [name, role, region, company, inputType, value, onCardDetailsChange])
+  // ──────────────────────────────────────────────────────────────────
 
   const validation = useMemo(() => {
     if (!value) return null
@@ -95,9 +136,8 @@ export default function InputValidator({ onDataGenerated }) {
     const encoder = new TextEncoder()
     const data = encoder.encode(value)
 
-    // Access the Web Crypto API's SubtleCrypto interface
     if (!globalThis.crypto?.subtle) {
-      console.error("[v0] Web Crypto API not available")
+      console.error("[GSP] Web Crypto API not available")
       setLoading(false)
       return
     }
@@ -109,15 +149,35 @@ export default function InputValidator({ onDataGenerated }) {
     setGeneratedHash(hash)
     setValidationResult({ valid: true, hash })
 
+    // Compute validity dates
+    const now = new Date()
+    const validFrom = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+    const expiry = new Date(now)
+    expiry.setFullYear(expiry.getFullYear() + 5)
+    const validTo = expiry.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+
+    // Format Aadhaar as XXXX XXXX XXXX
+    const aadhaarFormatted = inputType === "aadhaar"
+      ? value.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3")
+      : undefined
+
     onDataGenerated({
       inputType,
       value: value.substring(0, 4) + "****" + value.substring(value.length - 2),
       hash,
       timestamp: new Date().toISOString(),
+      // ID Card fields
+      name: name.trim() || undefined,
+      role,
+      region,
+      company: company.trim() || undefined,
+      validFrom,
+      validTo,
+      aadhaar: aadhaarFormatted,
     })
 
     setLoading(false)
-  }, [validation, value, inputType, onDataGenerated])
+  }, [validation, value, inputType, name, role, region, company, onDataGenerated])
 
   return (
     <div className="space-y-8">
@@ -130,7 +190,7 @@ export default function InputValidator({ onDataGenerated }) {
       >
         <h3 className="text-xl font-bold text-white mb-6">Select Input Type</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          {Object.entries(VALIDATORS).map(([key, validator]) => (
+          {(Object.keys(VALIDATORS) as InputType[]).map((key) => (
             <motion.button
               key={key}
               onClick={() => {
@@ -153,7 +213,7 @@ export default function InputValidator({ onDataGenerated }) {
         </div>
       </motion.div>
 
-      {/* Input Field */}
+      {/* Identity Input Field */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -191,7 +251,93 @@ export default function InputValidator({ onDataGenerated }) {
             {validation.error}
           </motion.p>
         )}
+      </motion.div>
 
+      {/* ID Card Details */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="rounded-xl p-8 backdrop-blur-xl bg-gradient-to-br from-slate-900/50 to-slate-900/30 border border-cyan-500/20"
+      >
+        <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <span className="text-cyan-400">🪪</span> ID Card Details
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Full Name */}
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-slate-400 mb-2">Full Name</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Aklavya Raj"
+              className="w-full px-4 py-3 rounded-lg bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-all duration-300"
+            />
+          </div>
+
+          {/* Role */}
+          <div>
+            <label className="block text-sm font-medium text-slate-400 mb-2">Role</label>
+            <div className="grid grid-cols-4 gap-2">
+              {ROLES.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRole(r)}
+                  className={`py-2 rounded-lg text-sm font-mono font-semibold border transition-all duration-200 ${
+                    role === r
+                      ? "bg-cyan-500/20 border-cyan-500 text-cyan-300"
+                      : "bg-slate-800/40 border-slate-700 text-slate-400 hover:border-cyan-500/40"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Region */}
+          <div>
+            <label className="block text-sm font-medium text-slate-400 mb-2">Region</label>
+            <div className="grid grid-cols-3 gap-2">
+              {REGIONS.map((reg) => (
+                <button
+                  key={reg}
+                  type="button"
+                  onClick={() => setRegion(reg)}
+                  className={`py-2 rounded-lg text-sm font-mono font-semibold border transition-all duration-200 ${
+                    region === reg
+                      ? "bg-purple-500/20 border-purple-500 text-purple-300"
+                      : "bg-slate-800/40 border-slate-700 text-slate-400 hover:border-purple-500/40"
+                  }`}
+                >
+                  {reg}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Company */}
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-slate-400 mb-2">Company / Organisation <span className="text-slate-600">(optional)</span></label>
+            <input
+              type="text"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              placeholder="e.g. Swiggy, Zomato, Ola, Freelancer"
+              className="w-full px-4 py-3 rounded-lg bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-all duration-300"
+            />
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Validate Button */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+      >
         <motion.button
           onClick={handleValidate}
           disabled={!validation?.valid || loading}
@@ -223,12 +369,16 @@ export default function InputValidator({ onDataGenerated }) {
               </div>
               <div>
                 <p className="text-slate-400">Status</p>
-                <p className="text-emerald-400 font-semibold">Verified</p>
+                <p className="text-emerald-400 font-semibold">Verified ✓</p>
               </div>
             </div>
+            <p className="text-xs text-slate-500 mt-2">
+              Now go to <span className="text-cyan-400">Biometric Capture</span> → <span className="text-cyan-400">Encryption Pipeline</span> → <span className="text-cyan-400">ID Design</span> to see your card.
+            </p>
           </div>
         </motion.div>
       )}
     </div>
   )
 }
+

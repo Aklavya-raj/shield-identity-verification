@@ -3,15 +3,21 @@
 import { useState, useRef, useEffect } from "react"
 import { motion } from "framer-motion"
 
-export default function BiometricCapture({ onBiometricProcessed }) {
-  const videoRef = useRef(null)
-  const canvasRef = useRef(null)
-  const [stream, setStream] = useState(null)
+import type { BiometricData } from "@/lib/types"
+
+interface BiometricCaptureProps {
+  onBiometricProcessed: (bio: BiometricData) => void
+}
+
+export default function BiometricCapture({ onBiometricProcessed }: BiometricCaptureProps) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [stream, setStream] = useState<MediaStream | null>(null)
   const [capturing, setCapturing] = useState(false)
-  const [capturedImage, setCapturedImage] = useState(null)
+  const [capturedImage, setCapturedImage] = useState<string | null>(null)
   const [biometricHash, setBiometricHash] = useState("")
   const [loading, setLoading] = useState(false)
-  const [permissionStatus, setPermissionStatus] = useState("idle")
+  const [permissionStatus, setPermissionStatus] = useState<"idle" | "requesting" | "granted" | "denied">("idle")
 
   useEffect(() => {
     return () => {
@@ -20,6 +26,14 @@ export default function BiometricCapture({ onBiometricProcessed }) {
       }
     }
   }, [stream])
+
+  // The <video> element only mounts once `capturing` is true, so the stream must be
+  // attached after render rather than inside startCapture (where the ref is still null).
+  useEffect(() => {
+    if (capturing && !capturedImage && stream && videoRef.current) {
+      videoRef.current.srcObject = stream
+    }
+  }, [capturing, capturedImage, stream])
 
   const startCapture = async () => {
     try {
@@ -32,9 +46,6 @@ export default function BiometricCapture({ onBiometricProcessed }) {
         },
       })
       setStream(mediaStream)
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream
-      }
       setCapturing(true)
       setPermissionStatus("granted")
     } catch (error) {
@@ -44,24 +55,26 @@ export default function BiometricCapture({ onBiometricProcessed }) {
   }
 
   const captureFrame = async () => {
-    if (!videoRef.current || !canvasRef.current) return
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video || !canvas) return
+    const context = canvas.getContext("2d")
+    if (!context) return
 
     setLoading(true)
-    const context = canvasRef.current.getContext("2d")
-    canvasRef.current.width = videoRef.current.videoWidth
-    canvasRef.current.height = videoRef.current.videoHeight
-    context.drawImage(videoRef.current, 0, 0)
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    context.drawImage(video, 0, 0)
 
     // Simulate biometric processing with delay
     await new Promise((resolve) => setTimeout(resolve, 1200))
 
-    const imageData = canvasRef.current.toDataURL("image/jpeg")
+    const imageData = canvas.toDataURL("image/jpeg")
     setCapturedImage(imageData)
 
     // Generate hash from canvas data
-    const imageBuffer = canvasRef.current.toDataURL("image/jpeg")
     const encoder = new TextEncoder()
-    const data = encoder.encode(imageBuffer)
+    const data = encoder.encode(imageData)
     const hashBuffer = await crypto.subtle.digest("SHA-256", data)
     const hashArray = Array.from(new Uint8Array(hashBuffer))
     const hash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("")

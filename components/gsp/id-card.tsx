@@ -1,12 +1,21 @@
 "use client"
 
 import { QRCodeCanvas } from "qrcode.react"
+import type { IdCardData } from "@/lib/types"
 
-export function formatGspId(pipelineOutputs) {
+/** Only the final stage's value is needed; full PipelineOutputs also satisfies this. */
+type GspIdSource = { output?: { value?: string } }
+
+interface IDCardProps {
+  data?: IdCardData
+  pipelineOutputs?: GspIdSource
+}
+
+export function formatGspId(pipelineOutputs: GspIdSource | null | undefined): string {
   return pipelineOutputs?.output?.value || "AAAA-BBBB-CCCC"
 }
 
-export default function IDCard({ data = {}, pipelineOutputs = {} }) {
+export default function IDCard({ data = {}, pipelineOutputs = {} }: IDCardProps) {
   const gspId = formatGspId(pipelineOutputs)
   const name = data.name || "FULL NAME"
   const role = data.role || "ROLE"

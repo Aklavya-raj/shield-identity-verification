@@ -3,11 +3,24 @@
 import { useState } from "react"
 import { motion } from "framer-motion"
 import { QRCodeCanvas } from "qrcode.react"
+import type { GspData } from "@/lib/types"
 
-export default function QRGenerator({ gspData, onQRGenerated }) {
+interface QRGeneratorProps {
+  gspData: GspData | null
+  onQRGenerated?: () => void
+}
+
+interface VerificationResult {
+  valid: boolean
+  status: string
+  integrityCheck: string
+  timestamp: string
+}
+
+export default function QRGenerator({ gspData, onQRGenerated }: QRGeneratorProps) {
   const [qrValue, setQrValue] = useState("")
   const [scanning, setScanning] = useState(false)
-  const [verificationResult, setVerificationResult] = useState(null)
+  const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null)
 
   const generateQR = () => {
     if (!gspData) return

@@ -1,10 +1,31 @@
 "use client"
 
 import { useState } from "react"
-import { runPipelineSteps, STAGES as PIPELINE_STAGES } from "@/lib/pipeline"
+import { runPipelineSteps } from "@/lib/pipeline"
 import { motion } from "framer-motion"
+import type { AuditLogEntry, GspData, PipelineOutputs, StageId, StageOutput, StageStatus } from "@/lib/types"
 
-const STAGES = [
+interface StageCompleteEvent {
+  action: string
+  stageId: StageId
+  name: string
+  status: string
+  details: string
+  pipelineId: string
+  value: string | null
+  timestamp: string
+}
+
+interface EncryptionPipelineProps {
+  data: GspData | null
+  onStageComplete?: (stage: StageCompleteEvent) => void
+  onPipelineUpdate?: (outputs: PipelineOutputs) => void
+  auditLog?: AuditLogEntry[]
+  highlightStage?: StageId | null
+  onStageStatusChange?: (event: { stageId: StageId; status: StageStatus; pipelineId: string }) => void
+}
+
+const STAGES: { id: StageId; name: string; description: string; color: string }[] = [
   {
     id: "input",
     name: "Input Processing",
@@ -37,22 +58,25 @@ const STAGES = [
   },
 ]
 
-export default function EncryptionPipeline({ data, onStageComplete, onPipelineUpdate, auditLog = [], highlightStage = null, onStageStatusChange }) {
+export default function EncryptionPipeline({ data, onStageComplete, onPipelineUpdate, auditLog = [], highlightStage = null, onStageStatusChange }: EncryptionPipelineProps) {
   const [useRealCrypto, setUseRealCrypto] = useState(false)
   const [useIdentityMode, setUseIdentityMode] = useState(false)
   const [currentStage, setCurrentStage] = useState(0)
-  const [stageData, setStageData] = useState({})
+  const [stageData, setStageData] = useState<PipelineOutputs>({})
   const [isProcessing, setIsProcessing] = useState(false)
-  const [runId, setRunId] = useState(null)
 
   const runPipeline = async () => {
     if (!data) return
     setIsProcessing(true)
     const pipelineRunId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-    setRunId(pipelineRunId)
 
-    // If using real crypto, compute all outputs upfront via helper
-    const computed = useRealCrypto ? await runPipelineSteps(data, true, useIdentityMode) : null
+    try {
+      // If using real crypto, compute all outputs upfront via helper
+      const computed = useRealCrypto ? await runPipelineSteps(data, true, useIdentityMode) : null
+
+      // Accumulate locally so parent updates happen outside React state updaters
+      let accumulated: PipelineOutputs = {}
+      setStageData({})
 
       for (let i = 0; i < STAGES.length; i++) {
         await new Promise((resolve) => setTimeout(resolve, 600))
@@ -61,18 +85,13 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
         // notify start
         onStageStatusChange?.({ stageId: STAGES[i].id, status: "running", pipelineId: pipelineRunId })
 
-        const stageOutput = useRealCrypto ? computed?.[STAGES[i].id] : { value: generateStageOutput(STAGES[i].id, i), timestamp: new Date().toISOString(), provenance: { source: "simulated" } }
+        const stageOutput: StageOutput | undefined = useRealCrypto
+          ? computed?.[STAGES[i].id]
+          : { value: generateStageOutput(i), timestamp: new Date().toISOString(), provenance: { source: "simulated" } }
 
-        setStageData((prev) => {
-          const next = { ...prev, [STAGES[i].id]: stageOutput }
-          try {
-            // Defer parent updates to avoid updating parent state during child render
-            Promise.resolve().then(() => onPipelineUpdate?.(next))
-          } catch (e) {
-            // noop
-          }
-          return next
-        })
+        accumulated = { ...accumulated, [STAGES[i].id]: stageOutput }
+        setStageData(accumulated)
+        onPipelineUpdate?.(accumulated)
 
         // emit structured stage complete
         onStageComplete?.({
@@ -90,10 +109,16 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
         onStageStatusChange?.({ stageId: STAGES[i].id, status: "success", pipelineId: pipelineRunId })
       }
 
-    setIsProcessing(false)
+      // Mark every stage (including the last) as completed
+      setCurrentStage(STAGES.length)
+    } catch (error) {
+      console.error("[GSP] Pipeline failed:", error)
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
-  const generateStageOutput = (stageId, index) => {
+  const generateStageOutput = (index: number): string => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
     const length = 20 + index * 5
     let result = ""
@@ -296,7 +321,7 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
                           <button
                             onClick={() => {
                               // find audit entries if any using passed auditLog or window fallback
-                              const logs = (auditLog && auditLog.length) ? auditLog : (window.__GSP_AUDIT__ || [])
+                              const logs: AuditLogEntry[] = (auditLog && auditLog.length) ? auditLog : (window.__GSP_AUDIT__ || [])
                               const matches = logs.filter((l) => l.stageId === s.id || (l.details && l.details.includes(s.name)) || l.action === s.id.toUpperCase())
                               alert(matches.length ? JSON.stringify(matches, null, 2) : 'No matching audit logs')
                             }}

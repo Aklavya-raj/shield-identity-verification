@@ -2,10 +2,21 @@
 
 import { motion } from "framer-motion"
 import { useMemo } from "react"
+import type { AuditLogEntry } from "@/lib/types"
 
-export default function SecurityAuditTrail({ logs }) {
+interface SecurityAuditTrailProps {
+  logs: AuditLogEntry[]
+}
+
+interface ActionColor {
+  bg: string
+  border: string
+  text: string
+}
+
+export default function SecurityAuditTrail({ logs }: SecurityAuditTrailProps) {
   const groupedLogs = useMemo(() => {
-    const grouped = {}
+    const grouped: Record<string, AuditLogEntry[]> = {}
     logs.forEach((log) => {
       const action = log.action
       if (!grouped[action]) {
@@ -16,7 +27,7 @@ export default function SecurityAuditTrail({ logs }) {
     return grouped
   }, [logs])
 
-  const actionColors = {
+  const actionColors: Record<string, ActionColor> = {
     INPUT_VALIDATION: { bg: "from-blue-500/10", border: "border-blue-500/30", text: "text-blue-400" },
     BIOMETRIC_CAPTURE: { bg: "from-purple-500/10", border: "border-purple-500/30", text: "text-purple-400" },
     ENCRYPTION_STAGE: { bg: "from-cyan-500/10", border: "border-cyan-500/30", text: "text-cyan-400" },
