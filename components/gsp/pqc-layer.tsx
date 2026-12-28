@@ -42,6 +42,7 @@ import {
   generateKemKeyPair,
   kemEncapsulate,
   kemDecapsulate,
+  toHex,
   type DsaKeyPair,
   type DsaSignResult,
   type DsaVerifyResult,
@@ -49,6 +50,7 @@ import {
   type KemEncapResult,
   type KemDecapResult,
 } from "@/lib/pqc"
+import { openSealed, seal } from "@/lib/shield/key-establishment"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -619,12 +621,16 @@ function MlKemPanel({ onLog }: { onLog?: PqcLayerProps["onLog"] }) {
   const [keyPair, setKeyPair] = useState<KemKeyPair | null>(null)
   const [encapResult, setEncapResult] = useState<KemEncapResult | null>(null)
   const [decapResult, setDecapResult] = useState<KemDecapResult | null>(null)
+  const [message, setMessage] = useState("Demo message for the verifier")
+  const [changeOnTheWay, setChangeOnTheWay] = useState(false)
+  const [delivery, setDelivery] = useState<{ ciphertextHex: string; opened: string | null } | null>(null)
   const [loading, setLoading] = useState<string | null>(null)
 
   const handleGenerateKeys = useCallback(() => {
     setLoading("keygen")
     setEncapResult(null)
     setDecapResult(null)
+    setDelivery(null)
     setTimeout(() => {
       setKeyPair(generateKemKeyPair())
       setLoading(null)
@@ -670,6 +676,27 @@ function MlKemPanel({ onLog }: { onLog?: PqcLayerProps["onLog"] }) {
       })
     }, 500)
   }, [keyPair, encapResult, onLog])
+
+  const handleSend = async () => {
+    if (!keyPair) return
+    setLoading("send")
+    try {
+      const sealed = await seal(keyPair.publicKey, new TextEncoder().encode(message))
+      if (changeOnTheWay) sealed.ciphertext[0] ^= 1
+      const opened = await openSealed(keyPair.secretKey, sealed)
+      setDelivery({
+        ciphertextHex: toHex(sealed.ciphertext),
+        opened: opened && new TextDecoder().decode(opened),
+      })
+      onLog?.({
+        action: "PQC_KEM_MESSAGE",
+        status: opened ? "success" : "failure",
+        details: opened ? "Encrypted message opened by the verifier" : "Encrypted message refused: it was changed",
+      })
+    } finally {
+      setLoading(null)
+    }
+  }
 
   // Tenable-style bar chart for ciphertext sizes
   const ctBars = [
@@ -734,7 +761,7 @@ function MlKemPanel({ onLog }: { onLog?: PqcLayerProps["onLog"] }) {
           ))}
         </div>
         <p className="text-[10px] text-slate-500 mt-3">
-          Both sides end up with the same 32-byte sharedSecret → derive AES-256 key → encrypt passport payload
+          Both sides end up with the same 32-byte sharedSecret → HKDF-SHA-256 derives an AES-256-GCM key → encrypt a message (step 4)
         </p>
       </div>
 
@@ -859,7 +886,7 @@ function MlKemPanel({ onLog }: { onLog?: PqcLayerProps["onLog"] }) {
                     }`}
                   >
                     {decapResult.matches
-                      ? "SHARED SECRETS MATCH ✓ — Secure channel established"
+                      ? "SHARED SECRETS MATCH ✓"
                       : "SECRETS DO NOT MATCH ✗"}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -867,7 +894,7 @@ function MlKemPanel({ onLog }: { onLog?: PqcLayerProps["onLog"] }) {
                   </p>
                   {decapResult.matches && (
                     <p className="text-xs text-emerald-400/70 mt-1">
-                      Both sides now hold the same 32-byte secret → derive AES-256-GCM key → encrypt passport payload
+                      Both sides now hold the same 32-byte secret. Step 4 uses a new one to encrypt a message.
                     </p>
                   )}
                 </div>
@@ -875,6 +902,60 @@ function MlKemPanel({ onLog }: { onLog?: PqcLayerProps["onLog"] }) {
             </motion.div>
           )}
         </AnimatePresence>
+      </SectionCard>
+
+      {/* Step 4: Encrypt a message */}
+      <SectionCard accent="navy">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-white flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-blue-900/60 border border-blue-700/50 flex items-center justify-center text-[10px] text-sky-400 font-bold">
+              4
+            </span>
+            Sender: Encrypt a Message
+          </span>
+          <button
+            onClick={handleSend}
+            disabled={!keyPair || loading === "send"}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-900/50 border border-blue-700/40 text-sky-300 hover:bg-blue-800/50 text-xs font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Lock className="w-3 h-3" />
+            Encrypt and Send
+          </button>
+        </div>
+        <input
+          type="text"
+          aria-label="Message to encrypt"
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value)
+            setDelivery(null)
+          }}
+          className="w-full px-3 py-2 rounded-md bg-slate-950/60 border border-blue-900/50 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-500/50"
+        />
+        <label className="flex items-center gap-2 text-xs text-slate-400">
+          <input
+            type="checkbox"
+            checked={changeOnTheWay}
+            onChange={(e) => {
+              setChangeOnTheWay(e.target.checked)
+              setDelivery(null)
+            }}
+          />
+          Change one bit on the way
+        </label>
+        {delivery && (
+          <div className="space-y-3" role="status">
+            <HashDisplay label="What travels: AES-256-GCM ciphertext" value={delivery.ciphertextHex} accent="sky" />
+            <p className={`text-sm font-bold ${delivery.opened === null ? "text-red-400" : "text-emerald-300"}`}>
+              {delivery.opened === null
+                ? "REFUSED ✗ The message was changed"
+                : `OPENED ✓ The verifier reads: ${delivery.opened}`}
+            </p>
+          </div>
+        )}
+        <p className="text-[10px] text-slate-500">
+          Uses a fresh ML-KEM-768 secret for each message. This hides the message but does not show who sent it.
+        </p>
       </SectionCard>
 
       {/* Tenable-style bar chart for KEM */}
