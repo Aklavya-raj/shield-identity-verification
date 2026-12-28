@@ -1,0 +1,47 @@
+from datetime import UTC, datetime
+from typing import Annotated
+
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from backend.config import Settings
+from backend.database.engine import Database
+from backend.errors import ApiError
+from backend.services.issuer_auth import IssuerSessions
+
+bearer = HTTPBearer(auto_error=False)
+
+
+def current_time() -> datetime:
+    return datetime.now(UTC)
+
+
+def get_database(request: Request) -> Database:
+    return request.app.state.database
+
+
+def get_settings(request: Request) -> Settings:
+    return request.app.state.settings
+
+
+def get_issuer_sessions(request: Request) -> IssuerSessions:
+    return request.app.state.issuer_sessions
+
+
+Now = Annotated[datetime, Depends(current_time)]
+Register = Annotated[Database, Depends(get_database)]
+Config = Annotated[Settings, Depends(get_settings)]
+Sessions = Annotated[IssuerSessions, Depends(get_issuer_sessions)]
+
+
+def require_issuer(
+    now: Now,
+    sessions: Sessions,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> str:
+    if credentials is None or not sessions.is_valid(credentials.credentials, now):
+        raise ApiError(401, "issuer_sign_in_required", "Sign in as the issuer to do this.")
+    return credentials.credentials
+
+
+IssuerAccess = Annotated[str, Depends(require_issuer)]

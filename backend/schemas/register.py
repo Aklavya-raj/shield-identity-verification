@@ -1,0 +1,109 @@
+"""Shapes for students, keys, credentials and the issuer."""
+
+import base64
+import binascii
+from typing import Annotated, Literal
+
+from pydantic import AwareDatetime, Field, SecretStr, field_validator
+
+from backend.schemas.common import CredentialId, KeyId, RequestModel, ResponseModel, StudentId
+
+ML_DSA_65_PUBLIC_KEY_BYTES = 1952
+ML_DSA_65_PRIVATE_KEY_BYTES = 4032
+
+# The required prefix keeps real enrolment and identity numbers out.
+Reference = Annotated[str, Field(pattern=r"^DEMO-[A-Z0-9]{3,16}$")]
+
+
+class IssuerLogin(RequestModel):
+    password: SecretStr = Field(max_length=256)
+
+
+class IssuerToken(ResponseModel):
+    token: str
+    expires_at: AwareDatetime
+
+
+class StudentCreate(RequestModel):
+    reference: Reference
+    display_name: str = Field(min_length=1, max_length=80)
+
+    @field_validator("display_name")
+    @classmethod
+    def no_numbers(cls, value: str) -> str:
+        if any(character.isdigit() for character in value) or not value.isprintable():
+            raise ValueError("Use a made-up name without digits")
+        return value
+
+
+class ReferenceChange(RequestModel):
+    reference: Reference
+
+
+class StudentOut(ResponseModel):
+    id: StudentId
+    reference: str
+    display_name: str
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+class PublicKeyCreate(RequestModel):
+    algorithm: Literal["ML-DSA-65"]
+    public_key: str = Field(max_length=8192, description="Standard base64")
+
+    @field_validator("public_key")
+    @classmethod
+    def right_kind_of_key(cls, value: str) -> str:
+        try:
+            size = len(base64.b64decode(value, validate=True))
+        except (binascii.Error, ValueError):
+            raise ValueError("Must be standard base64") from None
+        if size == ML_DSA_65_PRIVATE_KEY_BYTES:
+            raise ValueError("This has the size of a private key. Never send a private key")
+        if size != ML_DSA_65_PUBLIC_KEY_BYTES:
+            raise ValueError(f"Must decode to {ML_DSA_65_PUBLIC_KEY_BYTES} bytes")
+        return value
+
+    def key_bytes(self) -> bytes:
+        return base64.b64decode(self.public_key, validate=True)
+
+
+class PublicKeyOut(ResponseModel):
+    id: KeyId
+    student_id: StudentId
+    algorithm: Literal["ML-DSA-65"]
+    fingerprint: str
+    created_at: AwareDatetime
+
+
+class CredentialCreate(RequestModel):
+    key_id: KeyId
+    expires_at: AwareDatetime
+
+
+RevocationReason = Literal["key_compromised", "left_university", "issued_in_error", "replaced"]
+
+
+class CredentialRevoke(RequestModel):
+    reason: RevocationReason
+
+
+class CredentialStatus(ResponseModel):
+    """What a verifier may see: no student details."""
+
+    id: CredentialId
+    state: Literal["active", "expired", "revoked"]
+    checked_at: AwareDatetime
+
+
+class CredentialOut(ResponseModel):
+    id: CredentialId
+    student_id: StudentId
+    key_id: KeyId
+    version: int
+    state: Literal["active", "expired", "revoked"]
+    issued_at: AwareDatetime
+    expires_at: AwareDatetime
+    revoked_at: AwareDatetime | None
+    revocation_reason: RevocationReason | None
