@@ -68,7 +68,10 @@ export default function SecurityAuditTrail({ logs }: SecurityAuditTrailProps) {
         transition={{ duration: 0.5, delay: 0.2 }}
         className="rounded-xl p-8 backdrop-blur-xl bg-gradient-to-br from-slate-900/50 to-slate-900/30 border border-slate-700/50"
       >
-        <h3 className="text-xl font-bold text-white mb-6">Activity Timeline</h3>
+        <h3 className="text-xl font-bold text-white mb-2">Activity Timeline</h3>
+        <p className="text-sm text-slate-400 mb-6">
+          Activity on this page only, cleared when you refresh. The saved audit log is in the Identity Register tab.
+        </p>
 
         {logs.length === 0 ? (
           <div className="text-center py-12">

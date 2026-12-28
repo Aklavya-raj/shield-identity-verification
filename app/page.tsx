@@ -12,6 +12,8 @@ import MentorReport from "@/components/gsp/mentor-report"
 import IDCard from "@/components/gsp/id-card"
 import IdentitySlide from "@/components/gsp/identity-slide"
 import PqcLayer from "@/components/gsp/pqc-layer"
+import RegisterPanel from "@/components/shield/register-panel"
+import type { IssuerToken } from "@/lib/shield/api/types"
 import type {
   AuditLogEntry,
   BiometricData,
@@ -33,6 +35,8 @@ export default function GSPPage() {
   const [highlightStage] = useState<StageId | null>(null)
   // Live card details — updated as user types in Input Validator
   const [cardDetails, setCardDetails] = useState<CardDetails>({})
+  // Issuer sign-in for the local register. Kept in memory only, never in browser storage.
+  const [issuerSession, setIssuerSession] = useState<IssuerToken | null>(null)
   // Monotonic counter so log ids stay unique even when several logs share a millisecond
   const logSeq = useRef(0)
 
@@ -45,6 +49,7 @@ export default function GSPPage() {
     { id: "qr", label: "QR Generator" },
     { id: "audit", label: "Audit Trail" },
     { id: "pqc", label: "⚛ PQC Layer" },
+    { id: "register", label: "Identity Register" },
   ]
 
   const handleAddLog = useCallback((log: NewAuditLog) => {
@@ -217,6 +222,9 @@ export default function GSPPage() {
             />
           )}
           {activeTab === "audit" && <SecurityAuditTrail logs={auditLog} />}
+          {activeTab === "register" && (
+            <RegisterPanel issuerSession={issuerSession} onIssuerSessionChange={setIssuerSession} />
+          )}
           {activeTab === "pqc" && (
             <PqcLayer
               gspData={{ gspId: pipelineOutputs?.output?.value, inputHash: gspData?.hash }}

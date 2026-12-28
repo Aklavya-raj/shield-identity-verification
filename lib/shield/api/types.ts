@@ -1,0 +1,119 @@
+// Shapes returned by the local SHIELD service. Each reply is checked against
+// these at run time, so a mismatch is reported instead of shown as real data.
+// Keep in step with backend/schemas/.
+
+import { z } from "zod"
+
+const time = z.string().datetime({ offset: true })
+
+export const healthSchema = z.object({
+  status: z.enum(["ok", "not_ready"]),
+  database: z.enum(["ok", "needs_migration", "unavailable"]),
+  issuer_configured: z.boolean(),
+  version: z.string(),
+})
+
+export const issuerTokenSchema = z.object({ token: z.string().min(1), expires_at: time })
+
+export const studentSchema = z.object({
+  id: z.string(),
+  reference: z.string(),
+  display_name: z.string(),
+  created_at: time,
+  updated_at: time,
+})
+
+export const publicKeySchema = z.object({
+  id: z.string(),
+  student_id: z.string(),
+  algorithm: z.literal("ML-DSA-65"),
+  fingerprint: z.string(),
+  created_at: time,
+})
+
+const credentialState = z.enum(["active", "expired", "revoked"])
+
+export const revocationReasons = ["key_compromised", "left_university", "issued_in_error", "replaced"] as const
+
+export const credentialSchema = z.object({
+  id: z.string(),
+  student_id: z.string(),
+  key_id: z.string(),
+  version: z.number().int(),
+  state: credentialState,
+  issued_at: time,
+  expires_at: time,
+  revoked_at: time.nullable(),
+  revocation_reason: z.enum(revocationReasons).nullable(),
+})
+
+export const credentialStatusSchema = z.object({ id: z.string(), state: credentialState, checked_at: time })
+
+export const decisionSchema = z.object({
+  id: z.string(),
+  session_id: z.string(),
+  credential_id: z.string().nullable(),
+  result: z.enum(["GRANT", "DENY", "REVIEW"]),
+  reason: z.string(),
+  policy_version: z.string(),
+  decided_at: time,
+})
+
+export const verificationSessionSchema = z.object({
+  id: z.string(),
+  verifier_id: z.string(),
+  purpose: z.string(),
+  state: z.enum(["open", "decided", "expired"]),
+  created_at: time,
+  expires_at: time,
+  decision: decisionSchema.nullable(),
+})
+
+export const challengeSchema = z.object({
+  id: z.string(),
+  session_id: z.string(),
+  nonce: z.string(),
+  expires_at: time,
+})
+
+export const challengeConsumedSchema = z.object({ id: z.string(), consumed: z.literal(true) })
+
+export const auditEventSchema = z.object({
+  sequence: z.number().int(),
+  occurred_at: time,
+  action: z.string(),
+  result: z.enum(["success", "rejected"]),
+  reason: z.string().nullable(),
+  subject_id: z.string().nullable(),
+  previous_hash: z.string(),
+  hash: z.string(),
+})
+
+export const auditCheckSchema = z.object({
+  valid: z.boolean(),
+  events: z.number().int(),
+  first_invalid_sequence: z.number().int().nullable(),
+})
+
+export const errorSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    fields: z.array(z.object({ field: z.string(), message: z.string() })),
+  }),
+})
+
+export type Health = z.infer<typeof healthSchema>
+export type IssuerToken = z.infer<typeof issuerTokenSchema>
+export type Student = z.infer<typeof studentSchema>
+export type PublicKey = z.infer<typeof publicKeySchema>
+export type Credential = z.infer<typeof credentialSchema>
+export type CredentialStatus = z.infer<typeof credentialStatusSchema>
+export type RevocationReason = (typeof revocationReasons)[number]
+export type Decision = z.infer<typeof decisionSchema>
+export type VerificationSession = z.infer<typeof verificationSessionSchema>
+export type Challenge = z.infer<typeof challengeSchema>
+export type ChallengeConsumed = z.infer<typeof challengeConsumedSchema>
+export type AuditEvent = z.infer<typeof auditEventSchema>
+export type AuditCheck = z.infer<typeof auditCheckSchema>
+export type ErrorField = z.infer<typeof errorSchema>["error"]["fields"][number]

@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from "vitest"
+import { createShieldClient, ShieldApiError } from "../lib/shield/api/client"
+
+const STUDENT = {
+  id: "stu_1",
+  reference: "DEMO-0001",
+  display_name: "Asha Example",
+  created_at: "2026-12-28T09:00:00Z",
+  updated_at: "2026-12-28T09:00:00Z",
+}
+
+function replyWith(status: number, body: unknown) {
+  const text = typeof body === "string" ? body : JSON.stringify(body)
+  const fetcher = vi.fn<Parameters<typeof fetch>, ReturnType<typeof fetch>>(
+    async () => new Response(status === 204 ? null : text, { status }),
+  )
+  return { client: createShieldClient(undefined, fetcher), fetcher }
+}
+
+async function failure(promise: Promise<unknown>): Promise<ShieldApiError> {
+  const error = await promise.then(
+    () => null,
+    (reason: unknown) => reason,
+  )
+  expect(error).toBeInstanceOf(ShieldApiError)
+  return error as ShieldApiError
+}
+
+describe("createShieldClient", () => {
+  it("refuses any address outside this computer", () => {
+    for (const url of ["https://example.com", "http://192.168.1.5:8000", "http://127.0.0.1.example.com"]) {
+      expect(() => createShieldClient(url)).toThrow("must run on this computer")
+    }
+  })
+
+  it("sends the sign-in token and the expected body", async () => {
+    const { client, fetcher } = replyWith(201, STUDENT)
+    const student = await client.registerStudent("secret", { reference: "DEMO-0001", displayName: "Asha Example" })
+    expect(student).toEqual(STUDENT)
+    const [url, options] = fetcher.mock.calls[0]
+    expect(url).toBe("http://127.0.0.1:8000/students")
+    expect(options).toMatchObject({
+      method: "POST",
+      cache: "no-store",
+      headers: { Authorization: "Bearer secret", "Content-Type": "application/json" },
+    })
+    expect(JSON.parse(String(options?.body))).toEqual({ reference: "DEMO-0001", display_name: "Asha Example" })
+  })
+
+  it("passes on the service's error code and fields", async () => {
+    const fields = [{ field: "body.reference", message: "Wrong format" }]
+    const { client } = replyWith(422, { error: { code: "invalid_request", message: "Not valid.", fields } })
+    const error = await failure(client.listStudents("secret"))
+    expect(error).toMatchObject({ status: 422, code: "invalid_request", message: "Not valid.", fields })
+  })
+
+  it("rejects a reply that does not have the expected shape", async () => {
+    const { client } = replyWith(200, { id: "crd_1", state: "probably fine", checked_at: STUDENT.created_at })
+    expect((await failure(client.credentialStatus("crd_1"))).code).toBe("unexpected_reply")
+    expect((await failure(replyWith(502, "<html>").client.health())).code).toBe("unexpected_reply")
+  })
+
+  it("reports a service that is not running", async () => {
+    const client = createShieldClient(undefined, async () => {
+      throw new TypeError("fetch failed")
+    })
+    expect(await failure(client.health())).toMatchObject({ status: 0, code: "service_unreachable" })
+  })
+
+  it("reads the health details even when the service is not ready", async () => {
+    const health = { status: "not_ready", database: "needs_migration", issuer_configured: false, version: "0.2.0" }
+    expect(await replyWith(503, health).client.health()).toEqual(health)
+  })
+
+  it("accepts an empty reply when signing out", async () => {
+    await expect(replyWith(204, "").client.signOut("secret")).resolves.toBeUndefined()
+  })
+})
