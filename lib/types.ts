@@ -29,6 +29,7 @@ export interface GspData {
   company?: string
   validFrom?: string
   validTo?: string
+  /** Masked: only the last four digits, e.g. "XXXX XXXX 7058" */
   aadhaar?: string
 }
 

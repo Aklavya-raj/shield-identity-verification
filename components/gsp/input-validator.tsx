@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react"
 import { motion } from "framer-motion"
 import type { CardDetails, GspData } from "@/lib/types"
+import { ageOn, hasValidVerhoeffChecksum, maskAadhaar } from "@/lib/validation"
 
 type InputType = "aadhaar" | "pan" | "dob" | "email" | "phone"
 
@@ -32,6 +33,8 @@ const VALIDATORS: Record<InputType, Validator> = {
         return { valid: false, error: "Must be exactly 12 digits" }
       if (/^[01]/.test(value))
         return { valid: false, error: "Aadhaar cannot start with 0 or 1" }
+      if (!hasValidVerhoeffChecksum(value))
+        return { valid: false, error: "Checksum does not match. For a demo, use 999941057058" }
       return { valid: true }
     },
   },
@@ -49,11 +52,8 @@ const VALIDATORS: Record<InputType, Validator> = {
     pattern: /^\d{4}-\d{2}-\d{2}$/,
     label: "Date of Birth (YYYY-MM-DD)",
     validate: (value) => {
-      const date = new Date(value)
-      if (isNaN(date.getTime())) {
-        return { valid: false, error: "Invalid date format" }
-      }
-      const age = new Date().getFullYear() - date.getFullYear()
+      const age = ageOn(value, new Date())
+      if (age === null) return { valid: false, error: "Enter a real date as YYYY-MM-DD" }
       if (age < 18) return { valid: false, error: "Must be 18+ years old" }
       if (age > 120) return { valid: false, error: "Invalid age" }
       return { valid: true }
@@ -107,7 +107,7 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
   useEffect(() => {
     const aadhaarLive =
       inputType === "aadhaar" && /^\d{12}$/.test(value)
-        ? value.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3")
+        ? maskAadhaar(value)
         : undefined
     onCardDetailsChange?.({
       name: name.trim() || undefined,
@@ -156,14 +156,12 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
     expiry.setFullYear(expiry.getFullYear() + 5)
     const validTo = expiry.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 
-    // Format Aadhaar as XXXX XXXX XXXX
-    const aadhaarFormatted = inputType === "aadhaar"
-      ? value.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3")
-      : undefined
+    // The full Aadhaar number never leaves this component
+    const aadhaarMasked = inputType === "aadhaar" ? maskAadhaar(value) : undefined
 
     onDataGenerated({
       inputType,
-      value: value.substring(0, 4) + "****" + value.substring(value.length - 2),
+      value: aadhaarMasked ?? value.substring(0, 4) + "****" + value.substring(value.length - 2),
       hash,
       timestamp: new Date().toISOString(),
       // ID Card fields
@@ -173,7 +171,7 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
       company: company.trim() || undefined,
       validFrom,
       validTo,
-      aadhaar: aadhaarFormatted,
+      aadhaar: aadhaarMasked,
     })
 
     setLoading(false)
