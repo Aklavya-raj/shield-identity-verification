@@ -168,3 +168,41 @@ page.tsx (gspData state)
 | — | Framer Motion for animations | Owner | Fine-grained animation control for pipeline stages |
 | — | Vitest over Jest | Owner | Faster, native ESM support, simpler config with Vite-style setup |
 | — | js-sha3 over native SHA3 | Owner | Web Crypto API does not expose SHA3/HMAC-SHA3 natively |
+
+---
+
+## 11. Final Research Paper (saved 28 December 2026)
+
+**Title:** Module-Lattice Post-Quantum Cryptography in JavaScript: Arithmetic Costs, Rejection Sampling, and Deployment Limits of ML-KEM-768 and ML-DSA-65
+
+**Artifacts:** `pqc-js-benchmarks`, release v1.0.2-paper, Zenodo doi:10.5281/zenodo.25490949. Published: do not change that repository or its releases. The PDF is the final version and is kept outside this repository because it has the authors' contact details.
+
+**Questions:** (1) What do the two number-theoretic transforms (NTTs) cost in JavaScript engines? (2) How does ML-DSA-65's rejection loop shape signing time? (3) How much do message size and memory grow?
+
+**Library tested:** `@noble/post-quantum` 0.7.1, the version this project uses.
+
+### Main results
+
+| Finding | Value |
+|---|---|
+| ML-KEM-768 on the cloud VM (Node.js 22, medians) | keygen 0.338 ms, encapsulate 0.371 ms, decapsulate 0.478 ms |
+| ML-DSA-65 on the cloud VM (batch medians) | keygen 1.268 ms, sign 6.063 ms, verify 1.349 ms |
+| ML-DSA-65 signing, per call | median 5.04 ms, 95th percentile 15.3 ms, 99th 22.5 ms, maximum 42.3 ms |
+| Signing attempts, 10,000 signatures | mean 5.16 (95% CI 5.07–5.25), median 4, 99th percentile 21, maximum 44; expected mean 5.14 |
+| ML-DSA NTT against ML-KEM NTT | 3.0 times slower on the VM; 2.4 to 9.6 times across engines. Cause not found |
+| Both schemes in one process | NTTs 2.2 to 5.6 times slower, whole operations 8 to 62% slower |
+| ML-DSA-65 on the M1, Chrome 158 (medians) | library: sign 3.819 ms, verify 0.993 ms; native Web Crypto: sign 0.183 ms, verify 0.053 ms |
+| Chrome's native Web Crypto against the library | 14 to 38 times faster |
+| ML-DSA-65 sizes | public key 1,952 bytes, private key 4,032, signature 3,309 |
+| Largest QR code (version 40, level L) | 2,953 bytes, so one signature is 356 bytes too big |
+| Memory kept per session | ML-KEM-768 4,800 bytes, ML-DSA-65 9,357 bytes |
+
+**Limits stated in the paper:** two shared cloud VMs of one type and one laptop on pre-release macOS; no phones, WebAssembly or side-channel tests; peak memory is an estimate.
+
+### What it means for SHIELD
+
+- **QR (Phase 11):** a signed credential cannot fit in one QR code. Use several frames, or fetch the signature by reference.
+- **Issuer key (Phase 3):** pure JavaScript guarantees neither constant time nor erasing secrets, and the paper says long-term issuer keys belong in FIPS 140-3 hardware. SHIELD's issuer key is a software key in the Python service, so state this as a limitation.
+- **Wallet (Phase 4):** native Web Crypto is faster where available. Firefox 162 and Node.js 22 do not offer it by default, so keep the library as the fallback.
+- **Benchmarks (Phase 10):** report high percentiles for signing, and test both isolated and shared processes. Do not mix the paper's numbers with SHIELD's own measurements.
+- **Correction to section 10:** the library's maintainers audited version 0.6.1 themselves. It has had no independent security audit.
