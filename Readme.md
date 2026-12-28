@@ -2,7 +2,7 @@
 
 > **Gig Security Passport** — A military-grade encryption & biometric verification platform demonstrating sovereign digital identity derivation entirely in the browser.
 
-![Next.js](https://img.shields.io/badge/Next.js-16.0.10-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-38BDF8?logo=tailwindcss)
@@ -67,7 +67,7 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 
 | Category | Technology | Version |
 |---|---|---|
-| **Framework** | [Next.js](https://nextjs.org/) App Router | 16.0.10 |
+| **Framework** | [Next.js](https://nextjs.org/) App Router | 16.5.3 |
 | **Language** | TypeScript | 5 |
 | **UI Library** | React | 19.2.0 |
 | **Styling** | TailwindCSS + `tw-animate-css` | 4 |

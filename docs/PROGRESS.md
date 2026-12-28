@@ -101,3 +101,20 @@ No SHIELD feature code was written in this phase.
 | Expiry in headless Chrome | Records cleared with no request sent; verifier could still check. Used a 15-second sign-in; the one-minute option was checked separately |
 
 **No automatic test:** clearing the screen at expiry. The trace used Chrome's test pattern, not a real camera.
+
+### Maintenance: 28 December 2026
+
+- Committed Phases 1 and 2 on `major-project-shield`. Nothing was pushed.
+- Removed `pnpm-lock.yaml` (D9).
+- Upgraded Next.js, its compiler package and its ESLint rules from 16.0.10 to 16.5.3. Turned off its new habit of writing an `AGENTS.md` file.
+
+| Check on 16.5.3 | Result |
+|---|---|
+| Backend and frontend tests | 78 of 78 and 56 of 56 passed |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, as before |
+| Record trace and demos 1 and 2, production build | Passed; no page errors |
+| Demo 3 (expiry), `npm run dev` | Passed; no page errors |
+| `npm audit` | 12 affected packages, down from 18. None is Next.js |
+
+**Still reported by `npm audit`:** jsPDF, zod and Vitest need major-version upgrades. browserslist, cross-spawn, lodash and source-map-js have compatible fixes. None of these were changed.
