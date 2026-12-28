@@ -74,7 +74,7 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 | **Animations** | [Framer Motion](https://www.framer.com/motion/) | 12.23.26 |
 | **Component Primitives** | [Radix UI](https://www.radix-ui.com/) full suite + shadcn/ui | — |
 | **Icons** | [Lucide React](https://lucide.dev/) | 0.454.0 |
-| **Cryptography (classical)** | Web Crypto API (`SHA-256`, `SubtleCrypto`) + [`js-sha3`](https://npmjs.com/package/js-sha3) (SHA3-256/512, HMAC-SHA3) | js-sha3 0.8.x |
+| **Cryptography (classical)** | Web Crypto API (`SHA-256`, `SubtleCrypto`) + [`js-sha3`](https://npmjs.com/package/js-sha3) (SHA3-256/512) + [`@noble/hashes`](https://npmjs.com/package/@noble/hashes) (HMAC-SHA3) | js-sha3 0.8.x, @noble/hashes 2.4.0 |
 | **Cryptography (PQC)** | [`@noble/post-quantum`](https://npmjs.com/package/@noble/post-quantum) — ML-DSA-65 (FIPS 204), ML-KEM-768 (FIPS 203) | 0.7.1 |
 | **QR Code** | [`qrcode.react`](https://npmjs.com/package/qrcode.react) | 4.2.0 |
 | **PDF Export** | [`jspdf`](https://npmjs.com/package/jspdf) | 2.5.x |
@@ -115,12 +115,14 @@ Algorithms/
 │   ├── crypto.ts            # sha256Hex, hmacSha3Hex, crc32Hex, generateCIVHex
 │   ├── identity.ts          # generateIdentity (7-layer), crc16Hex, base32Encode
 │   ├── pipeline.ts          # runPipelineSteps, STAGES constant
+│   ├── page-secrets.ts      # Random keys for one page visit, input reference
 │   ├── pqc.ts               # ML-DSA-65 sign/verify · ML-KEM-768 encap/decap
 │   └── utils.ts             # cn() helper (clsx + tailwind-merge)
 │
-├── lib/shield/api/          # Typed client for the local service
+├── lib/shield/              # Typed service client, wallet, ML-KEM-768 message encryption
 ├── components/shield/       # Identity Register screen
 ├── backend/                 # FastAPI service: routes, services, database, schemas, tests
+├── research/                # Experiments and their results
 ├── hooks/
 │   └── use-toast.ts         # Toast notification hook
 │
@@ -129,7 +131,7 @@ Algorithms/
 │   ├── identity.test.ts     # 7-layer identity, CRC16, Base32
 │   ├── pipeline.test.ts     # Pipeline stage orchestration (SIM + REAL)
 │   ├── id-card.test.ts      # formatGspId output formatting
-│   ├── pqc.test.ts          # 31 tests: ML-DSA-65 + ML-KEM-768 round-trips
+│   ├── pqc.test.ts          # ML-DSA-65 + ML-KEM-768 round-trips, NIST vectors
 │   └── e2e.test.ts          # End-to-end integration
 │
 ├── public/                  # Static assets (icons, card watermark)
@@ -197,7 +199,7 @@ Input Data (Aadhaar / PAN / DOB / Email / Phone)
         │
         ▼
 ┌──────────────────┐
-│  Stage 1: INPUT  │  SHA-256(input JSON)                     → inputHash
+│  Stage 1: INPUT  │  HMAC-SHA3-256(key=page key, msg=input)   → inputHash
 └────────┬─────────┘
          │
          ▼
@@ -207,7 +209,7 @@ Input Data (Aadhaar / PAN / DOB / Email / Phone)
          │
          ▼
 ┌──────────────────┐
-│  Stage 3: HMAC   │  HMAC-SHA3-256(key=inputHash, msg=CIV)   → H1
+│  Stage 3: HMAC   │  HMAC-SHA3-256(key=page key 2, msg=CIV)   → H1
 └────────┬─────────┘
          │
          ▼
@@ -227,9 +229,9 @@ Input Data (Aadhaar / PAN / DOB / Email / Phone)
 Layer 1: Aadhaar Proof Verification  — external / simulated proof check
 Layer 2: Biometric Binding           — SHA3-512(embedding | deviceSalt | issuerSalt)
 Layer 3: CIV Generation              — SHA3-512(proof | dob | gender | bioHash | issuerSalt)
-Layer 4: Sovereign Root Key          — HMAC-SHA3(CIV, nationalRootKey)                → H1
+Layer 4: Sovereign Root Key          — HMAC-SHA3(key=nationalRootKey, msg=CIV)        → H1
 Layer 5: Time-Evolving Salt          — SHA3-256(masterTimeSalt | epochYear)            → timeSalt
-                                       HMAC-SHA3(H1, timeSalt)                        → H2
+                                       HMAC-SHA3(key=timeSalt, msg=H1)                → H2
 Layer 6: Namespace Binding           — SHA3-256(H2 | role | region)                   → H3
 Layer 7: Human-Safe ID Encoding      — Base32-Crockford(H3[0:5 bytes]) + CRC16
                                        → {ROLE}-{REGION}-{base32}-{crc16}
@@ -243,7 +245,7 @@ Layer 7: Human-Safe ID Encoding      — Base32-Crockford(H3[0:5 bytes]) + CRC16
 |---|---|---|---|
 | SHA-256 | Web Crypto API (`crypto.subtle`) | **async** | `lib/crypto.ts` — input hash, CIV, final GSP ID |
 | SHA3-256 / SHA3-512 | `js-sha3` | sync | `lib/crypto.ts`, `lib/identity.ts` |
-| HMAC-SHA3-256 | `js-sha3` (custom, block size 136 B) | sync | `lib/crypto.ts` — stage 3 |
+| HMAC-SHA3-256 | `@noble/hashes` | sync | `lib/crypto.ts` — stage 3 |
 | CRC32 | Custom lookup table | sync | `lib/crypto.ts` — stage 4 checksum |
 | CRC16 CCITT-FALSE | Custom | sync | `lib/identity.ts` — human-safe ID suffix |
 | Base32 Crockford | Custom | sync | `lib/identity.ts` — human-safe ID body |
@@ -290,9 +292,9 @@ The **⚛ PQC Layer** tab demonstrates NIST-standardised post-quantum algorithms
 
 ```typescript
 interface GspData {
-  inputHash: string;            // SHA-256 of validated input
+  inputHash: string;            // HMAC-SHA3-256 of validated input, random page key
   biometricHash: string;        // SHA-256 of captured JPEG frame
-  maskedInput: string;          // Masked display value (e.g. "1234****56")
+  maskedInput: string;          // Masked display value (e.g. "XXXXXXXX56")
   inputType: string;            // "aadhaar" | "pan" | "dob" | "email" | "phone"
   pipelineResult: PipelineResult | null;
   gspId: string;                // Final human-safe GSP ID
@@ -468,7 +470,7 @@ The **Security Dashboard** tab shows live stats and system component status. The
 | Function | Signature | Description |
 |---|---|---|
 | `sha256Hex` | `(input: string \| Uint8Array) => Promise<string>` | SHA-256 via Web Crypto API → hex string. **Async — always await.** |
-| `hmacSha3Hex` | `(key: string \| Uint8Array, msg: string \| Uint8Array) => string` | HMAC-SHA3-256 via js-sha3 (block size 136 B). Sync. |
+| `hmacSha3Hex` | `(key: string \| Uint8Array, msg: string \| Uint8Array) => string` | HMAC-SHA3-256 via `@noble/hashes`. Sync. |
 | `crc32Hex` | `(input: string \| Uint8Array) => string` | CRC32 checksum → 8-char padded hex. Sync. |
 | `generateCIVHex` | `({ inputHash, biometricHash, timestamp }) => Promise<string>` | SHA-256 of `inputHash\|biometricHash\|timestamp` → CIV hex. Async. |
 
@@ -520,9 +522,10 @@ npx vitest --watch
 |---|---|
 | `test/crypto.test.ts` | `sha256Hex`, `hmacSha3Hex`, `crc32Hex`, `generateCIVHex` |
 | `test/identity.test.ts` | 7-layer identity derivation, `crc16Hex`, `base32Encode` |
-| `test/pipeline.test.ts` | `runPipelineSteps` — simulated + real crypto modes |
+| `test/pipeline.test.ts` | `runPipelineSteps` — simulated + real crypto modes, known values, page secrets |
 | `test/id-card.test.ts` | `formatGspId` output formatting |
 | `test/pqc.test.ts` | **47 tests**: ML-DSA-65 keygen / sign / verify (incl. tamper detection); ML-KEM-768 keygen / encap / decap round-trip; `toHex` / `fromHex` utils. 40 official NIST ML-DSA-65 vectors. Tests with random keys assert on sizes and logical outcomes, never on exact byte values. |
+| `test/key-establishment.test.ts` | Published ML-KEM-768 vectors; encrypted messages, changed ones refused |
 | `test/validation.test.ts` | Aadhaar checksum and masking, age calculation |
 | `test/shield-client.test.ts` | Typed client for the local service, and the wallet |
 | `test/e2e.test.ts` | End-to-end integration: input → pipeline → GSP ID output |
@@ -560,10 +563,10 @@ npx vitest --watch
 > This platform is an **educational and demonstration tool** for cryptographic identity systems. It is not production-ready as-is.
 
 - **Nothing leaves this computer.** Only the Identity Register tab uses a backend, and it runs on `127.0.0.1`.
-- **Input values are masked** before they leave the input form. For Aadhaar only the last four digits are kept. The unsalted SHA-256 of the input is still kept and exported, and could be reversed by guessing, so never enter real numbers.
+- **Input values are masked** before they leave the input form. For Aadhaar only the last four digits are kept. Exports carry a keyed reference to the input (HMAC-SHA3-256). Its random key stays in the page, so the input cannot be guessed from the reference. PAN and phone numbers keep only the last two characters, and dates and email addresses are hidden completely. Still use only made-up data.
 - **Biometric images are never transmitted.** Processed via Canvas API in the browser only.
 - **Simulated mode** (`SIM`) generates random values — always clearly distinguished from real crypto (`REAL`) via badges in the Stage Inspector.
-- **Demo salts** (`demo_national_root_key`, `master_salt`) are intentionally committed as insecure demo values. Replace with cryptographically random 32-byte values for any real deployment.
+- **Demo salts** (`demo_national_root_key`, `master_salt`) are insecure defaults in `lib/identity.ts`. The app does not use them: it passes random values made for each page visit. For any real deployment, use lasting cryptographically random 32-byte values for any real deployment.
 - **PQC keypairs are ephemeral.** For production: store ML-DSA secret keys in an HSM; distribute ML-KEM public keys via a trusted certificate authority.
 - **Two audit logs.** The Audit Trail tab shows this page's activity and is cleared on refresh. The register's log is saved in SQLite and each entry is linked to the one before it by a hash.
 - **`sha256Hex` is async.** Never call it synchronously. PQC operations (`signGspId`, `verifyGspId`, `kemEncapsulate`, etc.) are **synchronous** — do not `await` them.

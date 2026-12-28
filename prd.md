@@ -44,7 +44,7 @@ Modern gig workers and freelancers lack a portable, tamper-evident digital ident
 - **FR-003**: System MUST validate Date of Birth and enforce an 18+ age requirement
 - **FR-004**: System MUST validate email addresses via RFC 5322 pattern matching
 - **FR-005**: System MUST validate Indian phone numbers (10-digit, valid operator prefixes)
-- **FR-006**: System MUST mask sensitive input values before storing in state (e.g., `1234****56`)
+- **FR-006**: System MUST mask sensitive input values before storing in state (e.g., `XXXXXXXX56`)
 - **FR-007**: System MUST compute SHA-256 of validated inputs using the Web Crypto API
 
 ### 3.2 Biometric Capture

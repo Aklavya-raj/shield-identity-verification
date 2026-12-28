@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 28 December 2026, after the main part of Phase 3. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 29 December 2026, after Phase 3. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -47,11 +47,13 @@ app/issuer|wallet|verifier/     planned
 components/gsp|ui/              exists, reused
 components/shield/              exists (issuer, wallet and verifier views)
 lib/crypto|identity|pipeline|pqc.ts   exists
-lib/shield/api/, wallet.ts      exists
+lib/shield/api/, wallet.ts, key-establishment.ts   exists
+lib/page-secrets.ts             exists
 lib/shield/challenges|qr/       planned
 backend/main.py, manage.py, requirements.txt   exists
 backend/database|routes|services|schemas|tests/   exists
 backend/policy|biometrics/      planned
+research/key_establishment/     exists, separate experiment
 research/datasets|simulation|models|training|evaluation|benchmarks|results|figures/   planned
 docs/                           exists
 ```
@@ -60,7 +62,7 @@ docs/                           exists
 
 | Existing part | Use in SHIELD |
 |---|---|
-| `lib/pqc.ts` | Starting point for signatures and key establishment. Needs general message signing and official test vectors |
+| `lib/pqc.ts` | Starting point for signatures and key establishment. Official vectors are tested. The PQC tab uses it; credentials do not |
 | `components/ui/` | All new screens |
 | `biometric-capture.tsx` | Camera handling only. Its image hash is not a match score |
 | `id-card.tsx` | Card layout, without the Aadhaar field |

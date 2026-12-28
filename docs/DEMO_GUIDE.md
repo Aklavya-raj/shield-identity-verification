@@ -54,6 +54,17 @@ Show the diagram in [IDENTITY_RECORD_TRACE.md](IDENTITY_RECORD_TRACE.md). To sho
 
 Expired and wrongly signed credentials are easier to show with the tests: `npm run test:backend`. The seeded `DEMO-0003` is expired, and its **Copy to verifier** button shows that case on screen.
 
+## Demo 5: two people, two IDs, and an encrypted message
+
+This uses the older tabs and does not need the service.
+
+1. In **Input Validator**, enter `999941057058` and generate the hash. In **Encryption Pipeline**, tick both boxes and run it. Note the GSP ID.
+2. Repeat with `234567890124`. The ID is different. Before Phase 3 it was the same for everyone with the same role and region.
+3. Open **PQC Layer**, then **ML-KEM-768**. Generate a key pair and choose **Encrypt and Send** in step 4. The verifier reads the message.
+4. Tick **Change one bit on the way** and send again. The message is refused.
+
+**Point:** the ID is still only a label. Encryption hides a message but does not show who sent it. See `research/key_establishment/README.md`.
+
 ## Automatic checks
 
-`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.
+`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

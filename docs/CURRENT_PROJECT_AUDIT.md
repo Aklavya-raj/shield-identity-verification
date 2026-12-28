@@ -84,17 +84,22 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 
 | ID | Status |
 |---|---|
-| D2 | Register uses random identifiers. The 7-layer demo ID is unchanged (Phase 3) |
+| D2 | Fixed in Phase 3. The register uses random identifiers. The 7-layer demo ID now depends on the input, the photo and random page secrets. It has only 40 bits, so a repeat becomes likely at about 1.2 million IDs, and it changes with each new photo or refresh. It remains a label |
 | D3 | Fixed: only the last four digits leave the input form |
+| D4 | Fixed in Phase 3: the hand-written code was replaced by `@noble/hashes`. All 150 NIST vectors pass, 75 with keys over 136 bytes |
+| D7 | Fixed in Phase 3: the key is random, made for each page visit and never exported |
 | D8 | Fixed: lint runs. Two React rules are warnings in older code |
 | D9 | Fixed: npm is the only tool, and `pnpm-lock.yaml` was removed |
 | D10 | Fixed: both are 16.5.3 |
 | D11 | Partly fixed: Vercel Analytics was removed, and the page makes no outside request in dev or production mode. Google Fonts are still fetched when building (Phase 11) |
+| D12 | Crypto part fixed in Phase 3: NIST vectors for ML-DSA-65, ML-KEM-768 and HMAC-SHA3-256, and known values for the pipeline and GSP ID. `e2e.test.ts` still rebuilds the logic (Phase 11) |
 | D13 | Fixed: Verhoeff checksum and exact age |
 | D14 | Register events are saved and hash-linked. The Audit Trail tab still shows page activity only, and says so |
 | D15 | `.nvmrc` names Node.js 22; 26 is still installed |
-| D16 | **New.** The unsalted SHA-256 of the input is kept and exported. An Aadhaar number could be recovered from it by guessing. Phase 3 |
+| D16 | Found in Phase 2, fixed in Phase 3. The plain SHA-256 of the input was kept and exported, so an Aadhaar number could be found by guessing. It is now an HMAC with a random page key |
 | D17 | **New.** Generating a QR code logs "generated and verified" before any check (`app/page.tsx`). Phase 4, with D1 |
+| D18 | Found and fixed in Phase 3. Masked PAN, phone and date of birth values kept the first four and last two characters and were exported, so a phone number left 10,000 possibilities. PAN and phone now keep only the last two; dates and email addresses are hidden completely |
+| D19 | Found and fixed in Phase 3. The 7-layer flow gave the root key and time salt to HMAC as the message instead of the key. The code, the training data generator, its notebook and the identity data were corrected together, so 7-layer IDs from before 29 December 2026 differ |
 
 See `IDENTITY_RECORD_TRACE.md` for one record followed through every tab.
 

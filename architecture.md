@@ -74,7 +74,7 @@ Algorithms/
 │   ├── identity.test.ts
 │   ├── pipeline.test.ts
 │   ├── id-card.test.ts
-│   ├── pqc.test.ts          # 31 tests: ML-DSA + ML-KEM round-trips
+│   ├── pqc.test.ts          # ML-DSA + ML-KEM round-trips, NIST vectors
 │   └── e2e.test.ts
 │
 ├── public/                  # Static assets
@@ -96,9 +96,9 @@ Algorithms/
 
 ```typescript
 interface GspData {
-  inputHash: string;          // SHA-256 of validated input
+  inputHash: string;          // HMAC-SHA3-256 of validated input, random page key
   biometricHash: string;      // SHA-256 of captured JPEG frame
-  maskedInput: string;        // Masked display value (e.g., "1234****56")
+  maskedInput: string;        // Masked display value (e.g., "XXXXXXXX56")
   inputType: string;          // "aadhaar" | "pan" | "dob" | "email" | "phone"
   pipelineResult: PipelineResult | null;
   gspId: string;              // Final human-safe GSP ID
@@ -118,7 +118,7 @@ BiometricCapture
     ▼
 EncryptionPipeline (lib/pipeline.ts)
     │ Runs 5 stages sequentially
-    │ Stage 1: SHA-256(inputJSON)          → inputHash
+    │ Stage 1: HMAC-SHA3-256(key, input)   → inputHash
     │ Stage 2: SHA-256(inputHash|bio|ts)  → CIV
     │ Stage 3: HMAC-SHA3-256(key, CIV)    → H1
     │ Stage 4: CRC32(CIV + H1)            → checksum
@@ -138,9 +138,9 @@ AuditTrail (append-only event log)
 
 | Stage | Operation | Primitive |
 |---|---|---|
-| 1 — Input Processing | Hash of input JSON | SHA-256 (Web Crypto) |
+| 1 — Input Processing | HMAC of the input with a random page key | HMAC-SHA3-256 (@noble/hashes) |
 | 2 — CIV Generation | Hash of `inputHash \| biometricHash \| timestamp` | SHA-256 (Web Crypto) |
-| 3 — HMAC-SHA3 | HMAC of CIV with inputHash as key | HMAC-SHA3-256 (js-sha3) |
+| 3 — HMAC-SHA3 | HMAC of CIV with a second random page key | HMAC-SHA3-256 (@noble/hashes) |
 | 4 — CRC Checksum | Checksum of CIV + H1 | CRC32 (custom) |
 | 5 — GSP ID Output | Hash of all stage outputs | SHA-256 (Web Crypto) |
 
@@ -151,8 +151,8 @@ AuditTrail (append-only event log)
 | 1 | Aadhaar proof verification | External/simulated |
 | 2 | Biometric binding | SHA3-512(embedding \| deviceSalt \| issuerSalt) |
 | 3 | CIV generation | SHA3-512(proof \| dob \| gender \| bioHash \| salt) |
-| 4 | Sovereign root key | HMAC-SHA3(CIV, nationalRootKey) → H1 |
-| 5 | Time-evolving salt | SHA3-256(masterTimeSalt \| epochYear) → timeSalt; HMAC-SHA3(H1, timeSalt) → H2 |
+| 4 | Sovereign root key | HMAC-SHA3(key=nationalRootKey, msg=CIV) → H1 |
+| 5 | Time-evolving salt | SHA3-256(masterTimeSalt \| epochYear) → timeSalt; HMAC-SHA3(key=timeSalt, msg=H1) → H2 |
 | 6 | Namespace binding | SHA3-256(H2 \| role \| region) → H3 |
 | 7 | Human-safe ID | Base32-Crockford(H3[0:5]) + CRC16 → `{ROLE}-{REGION}-{base32}-{crc16}` |
 
@@ -163,7 +163,8 @@ AuditTrail (append-only event log)
 | Library | Usage |
 |---|---|
 | `Web Crypto API` | SHA-256, SubtleCrypto |
-| `js-sha3` | SHA3-256, SHA3-512, HMAC-SHA3 |
+| `js-sha3` | SHA3-256, SHA3-512 |
+| `@noble/hashes` | HMAC-SHA3 |
 | `@noble/post-quantum` | ML-KEM-768 (FIPS 203), ML-DSA-65 (FIPS 204) |
 | `qrcode.react` | QR code rendering (level H error correction) |
 | `jspdf` | PDF export for mentor report |

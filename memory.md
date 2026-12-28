@@ -77,7 +77,7 @@
 |---|---|---|
 | SHA-256 | Web Crypto API (`crypto.subtle`) | `lib/crypto.ts` — input hash, CIV, final GSP ID |
 | SHA3-256 / SHA3-512 | `js-sha3` | `lib/crypto.ts`, `lib/identity.ts` |
-| HMAC-SHA3-256 | `js-sha3` (custom HMAC impl) | `lib/crypto.ts` — stage 3 |
+| HMAC-SHA3-256 | `@noble/hashes` | `lib/crypto.ts` — stage 3 |
 | CRC32 | Custom (lookup table) | `lib/crypto.ts` — stage 4 checksum |
 | CRC16 CCITT-FALSE | Custom | `lib/identity.ts` — human-safe ID suffix |
 | Base32 Crockford | Custom | `lib/identity.ts` — human-safe ID body |

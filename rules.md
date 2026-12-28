@@ -58,7 +58,7 @@ export function BiometricCapture(props: any) { … }
 ## 4. Cryptographic Rules
 
 - **Web Crypto API for SHA-256**: Always use `crypto.subtle.digest('SHA-256', …)` — never a userland SHA-256 implementation.
-- **js-sha3 for SHA3/HMAC**: Use the `js-sha3` library for SHA3-256, SHA3-512, and HMAC-SHA3. Do not hand-roll SHA3.
+- **js-sha3 for SHA3, @noble/hashes for HMAC-SHA3**: Use the `js-sha3` library for SHA3-256 and SHA3-512, and `@noble/hashes` for HMAC-SHA3. Do not hand-roll SHA3 or HMAC.
 - **No MD5, SHA-1**: These are forbidden for any identity-related hash.
 - **Hex encoding**: All hashes MUST be returned as lowercase hex strings.
 - **Simulated vs Real mode**: Simulated outputs MUST be visually labeled `SIM`. Real outputs MUST be labeled `REAL`. The distinction must never be ambiguous.

@@ -20,7 +20,8 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `docs/FINAL_IMPLEMENTATION_PLAN.md` | 13 phases, dates, checkpoints, open decisions |
 | `docs/ARCHITECTURE.md` | SHIELD design (mostly planned) |
 | `docs/CREDENTIAL_FORMAT.md` | What the issuer signs, how it is checked, and the trust assumptions |
-| `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D17 |
+| `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D19 |
+| `research/key_establishment/README.md` | ML-KEM-768 experiment: method, results and limits |
 | `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 3 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
@@ -40,7 +41,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 4. **Three separate roles:** issuer, wallet (holder) and verifier, each with its own keys. The verifier's trusted issuer key is installed in advance and never taken from the credential or QR code.
 5. **The backend never trusts a browser's claim** that a signature is valid.
 6. **ML-DSA-65** signs credentials and holder proofs. **ML-KEM-768** is a separate key-establishment experiment.
-7. **The GSP ID is a label, not proof of identity.** It is not unique today (audit D2). SHIELD uses its own random identifiers.
+7. **The GSP ID is a label, not proof of identity.** It is short and changes on refresh (audit D2). SHIELD uses its own random identifiers.
 8. SQLite holds the register, challenges, decisions and hash-linked audit log.
 
 ## Coding conventions

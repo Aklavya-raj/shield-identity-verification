@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 and 2 complete. The main part of Phase 3 is done and its checkpoint is met. **Next:** the rest of Phase 3, listed at the end of this file.
+**Current state:** Phases 1 to 3 complete. **Next:** Phase 4, holder proof and replay protection.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -8,7 +8,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 |---|---|---|---|
 | 1 Audit and planning | 14–20 Dec 2026 | Complete | 28 Dec 2026 |
 | 2 Identity register | 21–27 Dec 2026 | Complete | 28 Dec 2026 |
-| 3 Signed credentials | 28 Dec–3 Jan | Main part done, rest open | |
+| 3 Signed credentials | 28 Dec–3 Jan | Complete | 29 Dec 2026 |
 | 4 Holder proof | 4–10 Jan | Not started | |
 | 5 Policy and Z3 | 11–17 Jan | Not started | |
 | 6 Face comparison | 18–24 Jan | Not started | |
@@ -189,4 +189,29 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 
 **Not tested:** Node.js 22, Safari and Firefox, running with the network off.
 
-**Remaining in Phase 3:** the ML-KEM-768 experiment with HKDF and AES-256-GCM, D2, D4, D7, D16 and the rest of the crypto part of D12.
+## Phase 3, remaining part: 29 December 2026
+
+**Done**
+- ML-KEM-768 experiment with HKDF-SHA-256 and AES-256-GCM, in TypeScript and Python. Method, results and limits are in `research/key_establishment/README.md`. The PQC tab has a step that encrypts a message.
+- D4: HMAC-SHA3 now comes from `@noble/hashes` 2.4.0, already installed as part of `@noble/post-quantum` and now listed directly.
+- D2, D7, D16: the pipeline uses random secrets made for each page visit (`lib/page-secrets.ts`). They are never exported.
+- D12, crypto part: published vectors for ML-KEM-768 and HMAC-SHA3-256, and known values worked out separately in Python for the pipeline and GSP ID.
+- D18: masked phone and PAN values keep only the last two characters. Dates and email addresses are hidden completely.
+- D19: the 7-layer formula now uses the root key and time salt as HMAC keys. The identity training data, its generator and notebook were updated to match, including the D4 fix. The other three datasets came out unchanged.
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 195 of 195 passed |
+| Frontend tests | 162 of 162 passed |
+| Experiment, 200 rounds in each of four directions | 800 of 800 opened; 3,200 of 3,200 changed or misdirected messages refused |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Twelve rules broken on purpose, one at a time | Tests failed each time, as they should |
+| App against the Python training data | All 45 identity records match |
+| Headless Chrome | All five input types were masked in both exports. Two people got different IDs, and the same person the same one; a refresh changed it; no plain hash in the export; changed message refused; no page errors or outside requests |
+
+**Limits:** the pipeline's hash and GSP ID now change on every refresh. The encrypted message does not show who sent it. Speed was not measured.
+
+**Not tested:** Node.js 22, Safari and Firefox, running with the network off.
