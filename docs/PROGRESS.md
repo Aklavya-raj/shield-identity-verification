@@ -117,4 +117,9 @@ No SHIELD feature code was written in this phase.
 | Demo 3 (expiry), `npm run dev` | Passed; no page errors |
 | `npm audit` | 12 affected packages, down from 18. None is Next.js |
 
-**Still reported by `npm audit`:** jsPDF, zod and Vitest need major-version upgrades. browserslist, cross-spawn, lodash and source-map-js have compatible fixes. None of these were changed.
+**Still reported by `npm audit`:** jsPDF, zod and Vitest need major-version upgrades. browserslist, cross-spawn, lodash and source-map-js have compatible fixes, applied below.
+
+**Later the same day**
+- Removed Vercel Analytics (D11). In headless Chrome, `npm run dev` now makes no outside request.
+- Applied the four compatible fixes. `npm audit` now lists 8 packages, all from jsPDF, zod and Vitest, which need major upgrades.
+- Tests (78 and 56), typecheck, lint, build, the record trace and demo 3 all passed again.
