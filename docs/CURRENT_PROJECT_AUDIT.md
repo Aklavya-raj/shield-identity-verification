@@ -87,7 +87,7 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 | D2 | Register uses random identifiers. The 7-layer demo ID is unchanged (Phase 3) |
 | D3 | Fixed: only the last four digits leave the input form |
 | D8 | Fixed: lint runs. Two React rules are warnings in older code |
-| D9 | npm is the chosen tool. The old pnpm lockfile is still present |
+| D9 | Fixed: npm is the only tool, and `pnpm-lock.yaml` was removed |
 | D10 | Fixed: both are 16.0.10 |
 | D13 | Fixed: Verhoeff checksum and exact age |
 | D14 | Register events are saved and hash-linked. The Audit Trail tab still shows page activity only, and says so |

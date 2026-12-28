@@ -12,7 +12,7 @@
 | **Project Name** | GSP Security Platform (Gig Security Passport) |
 | **Repo** | `Algorithms/` (local, Next.js 16 App Router) |
 | **Stack** | Next.js 16 · React 19 · TypeScript 5 · TailwindCSS 4 · Framer Motion 12 |
-| **Package Manager** | npm (primary) / pnpm (also supported) |
+| **Package Manager** | npm |
 | **Test Runner** | Vitest |
 | **Design Theme** | Cyberpunk dark mode · Glassmorphism · Cyan/Purple neon accents |
 
