@@ -86,7 +86,7 @@ Credential state is worked out from the revocation and expiry times at each quer
 
 | # | Decision | Needed by | Notes |
 |---|---|---|---|
-| O1 | Where are ML-DSA signatures verified? | Phase 3 | The synopsis names `@noble/post-quantum` on Node.js, but the policy engine is in Python. Options: a maintained Python library with ML-DSA, or a local Node.js verifier service. A result computed in the browser is not acceptable evidence |
+| O1 | **Settled: in the Python service**, with `cryptography` 51.0.1 (OpenSSL 4.1.1) | Phase 3 | Passed the official vectors and agrees with `@noble/post-quantum`; see `PROGRESS.md`. The synopsis names `@noble/post-quantum`, which stays on the wallet side. A result computed in the browser is not acceptable evidence |
 | O2 | **Settled: 22**, named in `.nvmrc`; not yet installed | Phase 2 | The documents and earlier benchmarks use 22; 26 is installed |
 | O3 | **Settled: npm** | Phase 2 | npm recommended: its lockfile is current |
 | O4 | **Settled:** the issuer, after signing in with a local password | Phase 2 | Any local program can call the service unless issuer actions are protected |

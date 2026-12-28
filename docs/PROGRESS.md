@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 and 2 complete. **Next:** Phase 3, signed credentials, when the user asks for it. Settle O1 first.
+**Current state:** Phases 1 and 2 complete. **Next:** Phase 3, signed credentials. Its library check is done (O1); the rest has not started.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -8,7 +8,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 |---|---|---|---|
 | 1 Audit and planning | 14–20 Dec 2026 | Complete | 28 Dec 2026 |
 | 2 Identity register | 21–27 Dec 2026 | Complete | 28 Dec 2026 |
-| 3 Signed credentials | 28 Dec–3 Jan | Not started | |
+| 3 Signed credentials | 28 Dec–3 Jan | Library check only | |
 | 4 Holder proof | 4–10 Jan | Not started | |
 | 5 Policy and Z3 | 11–17 Jan | Not started | |
 | 6 Face comparison | 18–24 Jan | Not started | |
@@ -123,3 +123,28 @@ No SHIELD feature code was written in this phase.
 - Removed Vercel Analytics (D11). In headless Chrome, `npm run dev` now makes no outside request.
 - Applied the four compatible fixes. `npm audit` now lists 8 packages, all from jsPDF, zod and Vitest, which need major upgrades.
 - Tests (78 and 56), typecheck, lint, build, the record trace and demo 3 all passed again.
+
+## Phase 3, library check only: 28 December 2026
+
+**Question (O1):** can the Python service check ML-DSA-65 signatures itself? **Answer: yes,** with `cryptography` 51.0.1. No SHIELD code was written and the library is not yet in `backend/requirements.txt`.
+
+Run in a separate environment on the M1 with Python 3.14.7, against `@noble/post-quantum` 0.7.1.
+
+| Check | `cryptography` | `@noble/post-quantum` |
+|---|---|---|
+| NIST ACVP key generation | 25 of 25 | 25 of 25 |
+| NIST ACVP signature checking, standard form | 15 of 15 | 15 of 15 |
+| NIST ACVP signatures accepted, standard form | 30 of 30 | Not run |
+| Wycheproof signature checking (79 valid, 131 invalid) | 210 of 210 | 210 of 210 |
+| Accepts the other library's signatures | 100 of 100 | 100 of 100 |
+| Same public key from the same seed | 100 of 100 | |
+| Changed signature, message, key or context | All refused | Changed signature refused, 100 of 100 |
+
+Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.08 ms. This is a quick measurement, not a Phase 10 benchmark.
+
+**Notes for the rest of Phase 3**
+- `verify` raises `InvalidSignature` for a bad signature, and loading a key or using a context over 255 bytes can raise `ValueError`. Treat both as a refusal.
+- `cryptography` keeps private keys as 32-byte seeds; `@noble/post-quantum` uses 4,032-byte expanded keys. Exchange seeds, or keep each key in one library.
+- Signing is randomised, so the same credential gives a different signature each time.
+- The same package has ML-KEM-768, HKDF and AES-256-GCM for the separate experiment. ML-KEM was not tested.
+- Not tested: the pre-hash form, which SHIELD does not use.
