@@ -10,8 +10,8 @@ export default function IdentitySlide() {
         <li><strong>Legal Identity Proof</strong> — Verify Aadhaar proof signature (no Aadhaar stored)</li>
         <li><strong>Biometric Presence</strong> — Live face embedding → cancelable transform → BioHash (SHA3-512)</li>
         <li><strong>CIV</strong> — SHA3-512(AadhaarProof||DOB||Gender||BioHash||IssuerSalt) — irreversible anchor (never exposed)</li>
-        <li><strong>Sovereign Root Key</strong> — HMAC-SHA3(CIV, NationalRootKey) (HSM-held)</li>
-        <li><strong>Time-Evolving Salt</strong> — HMAC-SHA3(H1, TimeSalt_t) (epoch-based HKDF-derived salts)</li>
+        <li><strong>Sovereign Root Key</strong> — HMAC-SHA3(key: NationalRootKey, message: CIV) (HSM-held)</li>
+        <li><strong>Time-Evolving Salt</strong> — HMAC-SHA3(key: TimeSalt_t, message: H1) (epoch-based HKDF-derived salts)</li>
         <li><strong>Namespace Binding</strong> — SHA3-256(H2||Role||Region) prevents cross-domain misuse</li>
         <li><strong>Human-Safe ID</strong> — Truncate to 40 bits, CRC16(Entropy||Role||Region) → GSP-ID (ROLE-REGION-ENTROPY-CHECKSUM)</li>
       </ol>

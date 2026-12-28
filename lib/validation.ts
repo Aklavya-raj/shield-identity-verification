@@ -39,6 +39,24 @@ export function maskAadhaar(digits: string): string {
   return `XXXX XXXX ${digits.slice(-4)}`
 }
 
+/**
+ * What may leave the input form. Aadhaar, PAN and phone numbers keep only their ending;
+ * a date or email address is hidden completely, because any part of it narrows it down.
+ */
+export function maskInput(inputType: "aadhaar" | "pan" | "dob" | "email" | "phone", value: string): string {
+  switch (inputType) {
+    case "aadhaar":
+      return maskAadhaar(value)
+    case "pan":
+    case "phone":
+      return "X".repeat(8) + value.slice(-2)
+    case "dob":
+      return "XXXX-XX-XX"
+    case "email":
+      return "XXXX@XXXX"
+  }
+}
+
 /** Completed years on `today`, or null if the text is not a real YYYY-MM-DD date. */
 export function ageOn(dateOfBirth: string, today: Date): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth)

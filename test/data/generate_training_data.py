@@ -54,21 +54,7 @@ def crc16_hex(text: str) -> str:
 # ── HMAC-SHA3-256 (matches TypeScript hmacSha3Hex) ────────────────────────────
 
 def hmac_sha3_256_hex(key: str, message: str) -> str:
-    # Python 3.6+ stdlib includes sha3_256 natively — no pysha3 needed
-    block_size = 136
-
-    key_bytes = key.encode()
-    msg_bytes = message.encode()
-
-    key_padded = bytearray(block_size)
-    key_padded[:min(len(key_bytes), block_size)] = key_bytes[:block_size]
-
-    ipad = bytes([b ^ 0x36 for b in key_padded])
-    opad = bytes([b ^ 0x5C for b in key_padded])
-
-    inner = hashlib.sha3_256(ipad + msg_bytes).digest()
-    outer = hashlib.sha3_256(opad + inner).hexdigest()
-    return outer
+    return hmac.new(key.encode(), message.encode(), hashlib.sha3_256).hexdigest()
 
 
 # ── SHA3-512 ──────────────────────────────────────────────────────────────────
@@ -121,11 +107,11 @@ def generate_identity(aadhaar_proof, dob, gender, embedding, device_salt,
     civ = hashlib.sha3_512(civ_input.encode()).hexdigest()
 
     root_key = national_root_key or "demo_national_root_key"
-    h1 = hmac_sha3_256_hex(civ, root_key)
+    h1 = hmac_sha3_256_hex(root_key, civ)
 
     time_salt_input = f"{master_time_salt or 'master_salt'}|{epoch_year}"
     time_salt = hashlib.sha3_256(time_salt_input.encode()).hexdigest()
-    h2 = hmac_sha3_256_hex(h1, time_salt)
+    h2 = hmac_sha3_256_hex(time_salt, h1)
 
     h3 = hashlib.sha3_256(f"{h2}|{role or ''}|{region or ''}".encode()).hexdigest()
 

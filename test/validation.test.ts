@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ageOn, hasValidVerhoeffChecksum, maskAadhaar } from "../lib/validation"
+import { ageOn, hasValidVerhoeffChecksum, maskAadhaar, maskInput } from "../lib/validation"
 
 describe("hasValidVerhoeffChecksum", () => {
   it("accepts numbers with a correct check digit", () => {
@@ -20,6 +20,18 @@ describe("hasValidVerhoeffChecksum", () => {
   it("rejects text", () => {
     expect(hasValidVerhoeffChecksum("")).toBe(false)
     expect(hasValidVerhoeffChecksum("99994105705a")).toBe(false)
+  })
+})
+
+describe("maskInput", () => {
+  it.each([
+    ["aadhaar", "999941057058", "XXXX XXXX 7058"],
+    ["pan", "ABCDE1234F", "XXXXXXXX4F"],
+    ["phone", "9876543210", "XXXXXXXX10"],
+    ["dob", "1990-04-15", "XXXX-XX-XX"],
+    ["email", "esha@example.com", "XXXX@XXXX"],
+  ] as const)("hides the %s value", (inputType, value, masked) => {
+    expect(maskInput(inputType, value)).toBe(masked)
   })
 })
 

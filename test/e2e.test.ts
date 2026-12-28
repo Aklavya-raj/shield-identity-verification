@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { sha256Hex } from '../lib/crypto'
 import { runPipelineSteps } from '../lib/pipeline'
+import { maskInput } from '../lib/validation'
 
 describe('E2E flow: Input -> Biometric -> Pipeline -> QR -> Mentor Checklist', () => {
   it('runs full flow and checklist is satisfied', async () => {
@@ -9,7 +10,7 @@ describe('E2E flow: Input -> Biometric -> Pipeline -> QR -> Mentor Checklist', (
     const hash = await sha256Hex(rawValue)
     const data = {
       inputType: 'aadhaar',
-      value: rawValue.substring(0, 4) + '****' + rawValue.substring(rawValue.length - 2),
+      value: maskInput('aadhaar', rawValue),
       hash,
       timestamp: new Date().toISOString(),
       biometricHash: 'b4d9c3',

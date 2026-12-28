@@ -76,11 +76,11 @@ export async function generateIdentity({ aadhaarProof, dob, gender, embedding, d
   const civ = sha3_512(civInput)
 
   const rootKey = nationalRootKey || 'demo_national_root_key'
-  const h1 = hmacSha3Hex(civ, rootKey)
+  const h1 = hmacSha3Hex(rootKey, civ)
 
   const epoch = epochYear || new Date().getUTCFullYear()
   const timeSalt = sha3_256((masterTimeSalt || 'master_salt') + '|' + epoch)
-  const h2 = hmacSha3Hex(h1, timeSalt)
+  const h2 = hmacSha3Hex(timeSalt, h1)
 
   const h3 = sha3_256(h2 + '|' + (role || '') + '|' + (region || ''))
 

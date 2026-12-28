@@ -3,7 +3,8 @@
 import { useState, useCallback, useMemo, useEffect } from "react"
 import { motion } from "framer-motion"
 import type { CardDetails, GspData } from "@/lib/types"
-import { ageOn, hasValidVerhoeffChecksum, maskAadhaar } from "@/lib/validation"
+import { inputReference } from "@/lib/page-secrets"
+import { ageOn, hasValidVerhoeffChecksum, maskAadhaar, maskInput } from "@/lib/validation"
 
 type InputType = "aadhaar" | "pan" | "dob" | "email" | "phone"
 
@@ -133,18 +134,7 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
     setLoading(true)
     await new Promise((resolve) => setTimeout(resolve, 800))
 
-    const encoder = new TextEncoder()
-    const data = encoder.encode(value)
-
-    if (!globalThis.crypto?.subtle) {
-      console.error("[GSP] Web Crypto API not available")
-      setLoading(false)
-      return
-    }
-
-    const hashBuffer = await globalThis.crypto.subtle.digest("SHA-256", data)
-    const hashArray = Array.from(new Uint8Array(hashBuffer))
-    const hash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("")
+    const hash = inputReference(inputType, value)
 
     setGeneratedHash(hash)
     setValidationResult({ valid: true, hash })
@@ -161,7 +151,7 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
 
     onDataGenerated({
       inputType,
-      value: aadhaarMasked ?? value.substring(0, 4) + "****" + value.substring(value.length - 2),
+      value: maskInput(inputType, value),
       hash,
       timestamp: new Date().toISOString(),
       // ID Card fields
@@ -363,13 +353,16 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-slate-400">Algorithm</p>
-                <p className="text-cyan-400 font-semibold">SHA-256</p>
+                <p className="text-cyan-400 font-semibold">HMAC-SHA3-256</p>
               </div>
               <div>
                 <p className="text-slate-400">Status</p>
                 <p className="text-emerald-400 font-semibold">Verified ✓</p>
               </div>
             </div>
+            <p className="text-xs text-slate-500 mt-2">
+              Made with a random key that stays in this page, so the input cannot be guessed from it. Refreshing the page changes it.
+            </p>
             <p className="text-xs text-slate-500 mt-2">
               Now go to <span className="text-cyan-400">Biometric Capture</span> → <span className="text-cyan-400">Encryption Pipeline</span> → <span className="text-cyan-400">ID Design</span> to see your card.
             </p>

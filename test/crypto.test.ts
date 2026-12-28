@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { sha256Hex, crc32Hex, generateCIVHex, hmacSha3Hex } from '../lib/crypto'
+import { fromHex } from '../lib/pqc'
+import vectors from './data/hmac-sha3-256-nist-vectors.json'
 
 describe('crypto helpers', () => {
   it('sha256Hex returns correct length and known vector', async () => {
@@ -12,6 +14,7 @@ describe('crypto helpers', () => {
   it('crc32Hex returns expected value for known input', () => {
     const res = crc32Hex('hello')
     expect(res).toBe('3610a686')
+    expect(crc32Hex('123456789')).toBe('cbf43926')
   })
 
   it('generateCIVHex combines parts deterministically', async () => {
@@ -21,8 +24,12 @@ describe('crypto helpers', () => {
     expect(a).toHaveLength(64)
   })
 
-  it('hmacSha3Hex returns hex of expected length', () => {
-    const res = hmacSha3Hex('key', 'message')
-    expect(res).toHaveLength(64)
+  it('hmacSha3Hex matches all NIST vectors, half of them with keys over 136 bytes', () => {
+    expect(vectors.tests).toHaveLength(150)
+    expect(vectors.tests.filter(({ key }) => key.length / 2 > 136)).toHaveLength(75)
+    for (const { tcId, key, msg, mac } of vectors.tests) {
+      const result = hmacSha3Hex(fromHex(key), fromHex(msg)).toUpperCase()
+      expect(result.slice(0, mac.length), `case ${tcId}`).toBe(mac)
+    }
   })
 })

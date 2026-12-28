@@ -1,5 +1,6 @@
 import { sha256Hex, hmacSha3Hex, crc32Hex, generateCIVHex } from "./crypto"
 import { generateIdentity } from './identity'
+import { inputReference, pageSecrets, type PageSecrets } from "./page-secrets"
 import type { PipelineOutputs, ProvenanceSource, StageId, StageOutput } from "./types"
 
 export const STAGES: { id: StageId; name: string }[] = [
@@ -32,6 +33,7 @@ export async function runPipelineSteps(
   rawData: PipelineInput | Record<string, unknown> | null | undefined,
   useRealCrypto = false,
   useIdentityFlow = false,
+  secrets: PageSecrets = pageSecrets(),
 ): Promise<PipelineOutputs> {
   const outputs: PipelineOutputs = {}
 
@@ -51,22 +53,27 @@ export async function runPipelineSteps(
     return outputs
   }
 
+  const inputVal = data.hash || inputReference("pipeline", JSON.stringify(data), secrets.inputKey)
+  const inputDetail = "hmac-sha3 of the input, with a random key kept in this page"
+
   if (useIdentityFlow) {
+    // No real Aadhaar proof or face embedding exists here, so the input reference and
+    // the photo's hash stand in for them. Without them every person gets the same ID.
     const id = await generateIdentity({
-      aadhaarProof: data.aadhaarProof || null,
+      aadhaarProof: data.aadhaarProof || inputVal,
       dob: data.dob || null,
       gender: data.gender || null,
-      embedding: data.embedding || null,
-      deviceSalt: data.deviceSalt || null,
-      issuerSalt: data.issuerSalt || null,
-      nationalRootKey: data.nationalRootKey || null,
-      masterTimeSalt: data.masterTimeSalt || null,
+      embedding: data.embedding || data.biometricHash || null,
+      deviceSalt: data.deviceSalt || secrets.deviceSalt,
+      issuerSalt: data.issuerSalt || secrets.issuerSalt,
+      nationalRootKey: data.nationalRootKey || secrets.nationalRootKey,
+      masterTimeSalt: data.masterTimeSalt || secrets.masterTimeSalt,
       epochYear: data.epochYear || null,
       role: data.role || 'GSP',
       region: data.region || 'GEN',
     })
 
-    outputs.input = mk(data.hash || (await sha256Hex(JSON.stringify(data))), 'derived', 'sha256 of input data')
+    outputs.input = mk(inputVal, 'derived', inputDetail)
     outputs.civ = mk(id.civ, 'derived', 'sha3-512 civ')
     outputs.hmac = mk(id.h1, 'derived', 'hmac-sha3 with national root')
     outputs.checksum = mk(id.crc, 'derived', 'crc16 of entropy|role|region')
@@ -75,14 +82,13 @@ export async function runPipelineSteps(
     return outputs
   }
 
-  const inputVal = data.hash || (await sha256Hex(JSON.stringify(data)))
-  outputs.input = mk(inputVal, "derived", "sha256 of input data")
+  outputs.input = mk(inputVal, "derived", inputDetail)
 
   const civVal = await generateCIVHex({ inputHash: inputVal, biometricHash: data.biometricHash, timestamp: data.timestamp })
   outputs.civ = mk(civVal, "derived", "generateCIVHex(inputHash|biometricHash|timestamp)")
 
-  const hmacVal = hmacSha3Hex(inputVal || data.hash || "gsp_demo_key", civVal)
-  outputs.hmac = mk(hmacVal, "derived", "hmac-sha3(key=inputHash, msg=civ)")
+  const hmacVal = hmacSha3Hex(secrets.pipelineKey, civVal)
+  outputs.hmac = mk(hmacVal, "derived", "hmac-sha3(key=random page key, msg=civ)")
 
   const checksumVal = crc32Hex((civVal || "") + (hmacVal || ""))
   outputs.checksum = mk(checksumVal, "derived", "crc32 of civ+hmac")

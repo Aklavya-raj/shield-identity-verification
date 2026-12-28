@@ -1,4 +1,6 @@
-import { sha3_256 } from "js-sha3"
+import { hmac } from "@noble/hashes/hmac.js"
+import { sha3_256 } from "@noble/hashes/sha3.js"
+import { bytesToHex } from "@noble/hashes/utils.js"
 
 export async function sha256Hex(input: string | Uint8Array): Promise<string> {
   // Copy into a fresh ArrayBuffer-backed view so it satisfies BufferSource
@@ -12,32 +14,10 @@ export async function sha256Hex(input: string | Uint8Array): Promise<string> {
     .join("")
 }
 
-// HMAC-SHA3-256 using js-sha3 (rate = 1088 bits → 136 bytes block size)
 export function hmacSha3Hex(key: string | Uint8Array, message: string | Uint8Array): string {
-  const blockSize = 136
-
-  const keyBytes = typeof key === "string" ? new TextEncoder().encode(key) : key
-  const msgBytes = typeof message === "string" ? new TextEncoder().encode(message) : message
-
-  const keyPadded = new Uint8Array(blockSize)
-  keyPadded.set(keyBytes.slice(0, blockSize))
-
-  const ipad = 0x36
-  const opad = 0x5c
-
-  const inner = new Uint8Array(blockSize + msgBytes.length)
-  for (let i = 0; i < blockSize; i++) inner[i] = keyPadded[i] ^ ipad
-  inner.set(msgBytes, blockSize)
-
-  const innerHash = sha3_256.arrayBuffer(inner)
-  const innerHashBytes = new Uint8Array(innerHash)
-
-  const outer = new Uint8Array(blockSize + innerHashBytes.length)
-  for (let i = 0; i < blockSize; i++) outer[i] = keyPadded[i] ^ opad
-  outer.set(innerHashBytes, blockSize)
-
-  const outerHash = sha3_256.arrayBuffer(outer)
-  return Array.from(new Uint8Array(outerHash)).map((b) => b.toString(16).padStart(2, "0")).join("")
+  const toBytes = (value: string | Uint8Array): Uint8Array =>
+    typeof value === "string" ? new TextEncoder().encode(value) : value
+  return bytesToHex(hmac(sha3_256, toBytes(key), toBytes(message)))
 }
 
 export function crc32Hex(input: string | Uint8Array): string {

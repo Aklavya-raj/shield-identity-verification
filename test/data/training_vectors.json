@@ -123,7 +123,7 @@
         "region": "DEL"
       },
       "expected": {
-        "gspId": "DLV-DEL-0W01C9G8-6B4B",
+        "gspId": "DLV-DEL-H4PVE9WV-D8FA",
         "gspId_pattern": "^DLV-DEL-[A-Z0-9]+-[0-9A-F]{4}$",
         "crc_length": 4,
         "entropy_truthy": true,
@@ -145,7 +145,7 @@
         "region": "MUM"
       },
       "expected": {
-        "gspId": "GSP-MUM-ZRSNC5DP-8AC7",
+        "gspId": "GSP-MUM-GGNMRNR6-9FC0",
         "gspId_pattern": "^GSP-MUM-[A-Z0-9]+-[0-9A-F]{4}$",
         "crc_length": 4,
         "entropy_truthy": true,
@@ -167,7 +167,7 @@
         "region": "BLR"
       },
       "expected": {
-        "gspId": "VTR-BLR-JFNZ6T6Q-E7B7",
+        "gspId": "VTR-BLR-GX4GZGMK-4156",
         "gspId_pattern": "^VTR-BLR-[A-Z0-9]+-[0-9A-F]{4}$",
         "aadhaarVerified": false,
         "crc_length": 4
@@ -188,7 +188,7 @@
         "region": "NDL"
       },
       "expected": {
-        "gspId": "ADM-NDL-D17KY0BE-FCB2",
+        "gspId": "ADM-NDL-VW0KH0K9-8141",
         "gspId_pattern": "^ADM-NDL-[A-Z0-9]+-[0-9A-F]{4}$",
         "aadhaarVerified": true
       }
@@ -208,7 +208,7 @@
         "region": "CHD"
       },
       "expected": {
-        "gspId": "VTR-CHD-4G4HZQN3-8E06",
+        "gspId": "VTR-CHD-8B56EAC0-60B2",
         "gspId_pattern": "^VTR-CHD-[A-Z0-9]+-[0-9A-F]{4}$",
         "aadhaarVerified": true
       }
@@ -292,8 +292,8 @@
     }
   ],
   "metadata": {
-    "version": "1.1",
-    "generated": "2026-09-29",
+    "version": "1.2",
+    "generated": "2026-12-29",
     "algorithms": {
       "sha256": "Web Crypto API SHA-256 (browser native)",
       "crc32": "CRC32 IEEE 802.3 polynomial 0xEDB88320",
