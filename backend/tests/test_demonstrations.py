@@ -9,6 +9,7 @@ from backend.config import Settings
 from backend.database.engine import Database
 from backend.seed import DEMO_STUDENTS, seed
 from backend.services import credentials, students
+from backend.services.issuer_key import IssuerSigner
 from backend.tests.conftest import Clock, Desk, code, running_service, sign_in
 
 
@@ -34,16 +35,16 @@ def test_reference_correction_keeps_the_student_and_credential(desk: Desk) -> No
 
 
 def test_seeding_again_after_a_reference_correction_adds_nothing(
-    settings: Settings, clock: Clock
+    settings: Settings, clock: Clock, signer: IssuerSigner
 ) -> None:
     database = Database(settings.database_path)
     with database.writing() as session:
-        seed(session, clock.now)
+        seed(session, clock.now, signer)
     with database.writing() as session:
         student = students.search(session, "DEMO-0001", 1, 0)[0]
         students.change_reference(session, clock.now, student.id, "DEMO-0009")
     with database.writing() as session:
-        assert seed(session, clock.now) == 0
+        assert seed(session, clock.now, signer) == 0
     with database.reading() as session:
         assert len(students.search(session, None, 50, 0)) == len(DEMO_STUDENTS)
         assert students.search(session, "DEMO-0001", 1, 0) == []

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from backend.database.models import HolderKey, Student
 from backend.services import credentials, students
+from backend.services.issuer_key import IssuerSigner
 
 # reference, name, issued days ago, valid for days, revoked
 DEMO_STUDENTS = (
@@ -32,7 +33,7 @@ def _already_added(session: Session, reference: str) -> bool:
     )
 
 
-def seed(session: Session, now: datetime) -> int:
+def seed(session: Session, now: datetime, signer: IssuerSigner) -> int:
     """Add any missing demonstration students and return how many were added."""
     added = 0
     for reference, name, issued_days_ago, valid_days, revoked in DEMO_STUDENTS:
@@ -46,6 +47,7 @@ def seed(session: Session, now: datetime) -> int:
         credential = credentials.issue(
             session,
             now,
+            signer,
             student.id,
             key.id,
             issued_at + timedelta(days=valid_days),

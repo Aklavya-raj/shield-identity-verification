@@ -1,4 +1,4 @@
-# Demonstrations for Phases 1 and 2
+# Demonstrations for Phases 1 to 3
 
 Use made-up details only. Set up the service first (see the README), then start both parts from the project folder:
 
@@ -7,7 +7,7 @@ npm run backend     # window 1
 npm run dev         # window 2, then open http://localhost:3000
 ```
 
-Demos 1 to 3 use the **Identity Register** tab. Sign in with the issuer password.
+Demos 1 to 4 use the **Identity Register** tab. Sign in with the issuer password.
 
 ## Phase 1: one record through the old app
 
@@ -15,13 +15,13 @@ Show the diagram in [IDENTITY_RECORD_TRACE.md](IDENTITY_RECORD_TRACE.md). To sho
 
 ## Demo 1: correct a reference
 
-1. Register `DEMO-TYP0` with a made-up name. Look it up and issue a credential.
+1. In **Student wallet**, choose **Create wallet key**. Register `DEMO-TYP0` with a made-up name, look it up and issue a credential.
 2. Note the student ID and credential ID.
 3. Enter `DEMO-TYPO` under **Corrected reference** and choose **Correct reference**.
 4. Look up `DEMO-TYP0`: no student is found.
 5. Look up `DEMO-TYPO`: same student ID, same credential ID, still active.
 
-**Point:** the reference is a label. The random ID is what identifies the record.
+**Point:** the reference is a label. The random ID is what identifies the record. The signed copy still shows the old reference, so the verifier refuses it until it is replaced (Demo 2, step 1).
 
 ## Demo 2: replace a credential and restart
 
@@ -43,6 +43,17 @@ Show the diagram in [IDENTITY_RECORD_TRACE.md](IDENTITY_RECORD_TRACE.md). To sho
 
 **Point:** each role sees only what it needs. The normal sign-in is 30 minutes; the option can shorten it but not extend it.
 
+## Demo 4: signed credentials
+
+1. Choose **Create wallet key** if the wallet is empty. Register a student, look them up and issue a credential.
+2. In the wallet, choose **Show to verifier**, then **Check credential**. Every check passes, and the result says the holder is not proven.
+3. In the verifier's text box, change one character of the reference and check again. The signature check fails.
+4. Choose **Show to verifier** again to restore it, then revoke the credential as the issuer. Check once more: it is refused as revoked, although its signature is still valid.
+
+**Point:** a signature shows who made the credential and that it is unchanged. The register shows whether it still counts. Neither shows who is holding it; that is Phase 4.
+
+Expired and wrongly signed credentials are easier to show with the tests: `npm run test:backend`. The seeded `DEMO-0003` is expired, and its **Copy to verifier** button shows that case on screen.
+
 ## Automatic checks
 
-`backend/tests/test_demonstrations.py` covers the service's part of all three demos, including running `seed` again after a correction. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.
+`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

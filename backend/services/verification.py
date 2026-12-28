@@ -1,7 +1,7 @@
 """Verification sessions, one-time challenges and decisions.
 
-This phase checks only the register. Issuer and holder signatures are not
-verified yet, so `decide` can return DENY or REVIEW but never GRANT.
+The issuer's signature and the register are checked. The holder does not prove
+possession of their key yet, so `decide` can return DENY or REVIEW, never GRANT.
 """
 
 import hmac
@@ -12,13 +12,13 @@ from typing import Literal
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from backend.database.models import Challenge, Credential, Decision, VerificationSession
+from backend.database.models import Challenge, Decision, VerificationSession
 from backend.errors import ApiError, not_found
 from backend.services import audit
-from backend.services.credentials import state_of
+from backend.services.credential_checks import CredentialCheck
 from backend.services.identifiers import new_id
 
-POLICY_VERSION = "register-checks-1"
+POLICY_VERSION = "issuer-signature-1"
 
 SessionState = Literal["open", "decided", "expired"]
 ChallengeRejection = Literal[
@@ -142,28 +142,25 @@ def consume_challenge(
     return rejection
 
 
-def decide(session: Session, now: datetime, session_id: str, credential_id: str) -> Decision:
+def decide(
+    session: Session, now: datetime, session_id: str, checked: CredentialCheck
+) -> Decision:
     """Record the one final decision for a session.
 
-    The caller supplies only which credential was presented, never a result.
+    `checked` must come from this service's own checks in the same transaction.
     """
     item = _require_open(session, session_id, now)
-    credential = session.get(Credential, credential_id)
 
     result: Literal["DENY", "REVIEW"] = "DENY"
-    if credential is None:
-        reason = "credential_unknown"
+    if checked.valid:
+        result, reason = "REVIEW", "holder_proof_not_available"
     else:
-        state = state_of(credential, now)
-        if state == "active":
-            result, reason = "REVIEW", "signature_checks_not_available"
-        else:
-            reason = f"credential_{state}"
+        reason = checked.reason or "checks_incomplete"
 
     decision = Decision(
         id=new_id("dec"),
         session_id=item.id,
-        credential_id=credential.id if credential else None,
+        credential_id=checked.credential_id,
         result=result,
         reason=reason,
         policy_version=POLICY_VERSION,

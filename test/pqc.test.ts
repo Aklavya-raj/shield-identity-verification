@@ -10,6 +10,8 @@ import {
   fromHex,
   formatBytesPreview,
 } from "../lib/pqc"
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js"
+import vectors from "./data/ml-dsa-65-nist-vectors.json"
 
 describe("toHex / fromHex", () => {
   it("round-trips arbitrary bytes correctly", () => {
@@ -243,5 +245,20 @@ describe("ML-KEM-768 Key Encapsulation (FIPS 203)", () => {
       const isAllZeros = Array.from(decap.sharedSecret).every((b) => b === 0)
       expect(isAllZeros).toBe(false)
     })
+  })
+})
+
+// The same file is run against the Python service in backend/tests/test_official_vectors.py.
+describe("NIST ML-DSA-65 vectors", () => {
+  it("derives the published public keys", () => {
+    expect(vectors.keyGen).toHaveLength(25)
+    for (const { seed, pk } of vectors.keyGen) {
+      expect(toHex(ml_dsa65.keygen(fromHex(seed)).publicKey).toUpperCase()).toBe(pk)
+    }
+  })
+
+  it.each(vectors.sigVer)("case $tcId: $reason", ({ pk, message, context, signature, valid }) => {
+    const result = ml_dsa65.verify(fromHex(signature), fromHex(message), fromHex(pk), { context: fromHex(context) })
+    expect(result).toBe(valid)
   })
 })

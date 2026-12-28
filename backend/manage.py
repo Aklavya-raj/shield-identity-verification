@@ -10,22 +10,53 @@ from backend.database.engine import Database
 from backend.database.migrate import is_current, migrate
 from backend.main import create_app
 from backend.seed import seed
-from backend.services import audit, issuer_auth
+from backend.services import audit, issuer_auth, issuer_key
 
 
-def set_issuer_password(database: Database) -> int:
+def set_issuer_password(database: Database, settings: Settings) -> int:
+    """Set the password. The first time, also create the issuer's signing key."""
+    signer = None
+    if settings.issuer_key_path.exists():
+        current = getpass.getpass("Current issuer password: ")
+        signer = issuer_key.unlock(settings.issuer_key_path, current)
+        if signer is None:
+            print("That password does not open the signing key. Nothing was changed.")
+            return 1
     password = getpass.getpass("New issuer password (12 or more characters): ")
     if password != getpass.getpass("Repeat it: "):
         print("The passwords do not match. Nothing was changed.")
         return 1
+    now = datetime.now(UTC)
     try:
         with database.writing() as session:
             issuer_auth.set_password(session, password)
-            audit.record(session, datetime.now(UTC), "issuer_password_set")
+            audit.record(session, now, "issuer_password_set")
+            if signer is None:
+                signer = issuer_key.create()
+                audit.record(session, now, "issuer_key_created", subject_id=signer.issuer_id)
+                issuer_key.install_trusted_key(
+                    settings.trusted_issuer_path, signer.key.public_key()
+                )
+                print("Created the issuer's signing key and installed its public half.")
+            # Last, so that a failure here also undoes the password change.
+            issuer_key.save(settings.issuer_key_path, signer, password)
     except ValueError as error:
         print(f"{error}. Nothing was changed.")
         return 1
     print("Issuer password saved. Restart the service if it is running.")
+    return 0
+
+
+def add_demo_students(database: Database, settings: Settings) -> int:
+    signer = issuer_key.unlock(
+        settings.issuer_key_path, getpass.getpass("Issuer password, to sign the credentials: ")
+    )
+    if signer is None:
+        print("There is no signing key for that password. Run set-issuer-password first.")
+        return 1
+    with database.writing() as session:
+        added = seed(session, datetime.now(UTC), signer)
+    print(f"Added {added} fictional students.")
     return 0
 
 
@@ -71,14 +102,11 @@ def main() -> int:
         return 1
 
     if command == "set-issuer-password":
-        return set_issuer_password(database)
+        return set_issuer_password(database, settings)
     if command == "check-audit":
         return check_audit(database)
     if command == "seed":
-        with database.writing() as session:
-            added = seed(session, datetime.now(UTC))
-        print(f"Added {added} fictional students.")
-        return 0
+        return add_demo_students(database, settings)
 
     import uvicorn
 

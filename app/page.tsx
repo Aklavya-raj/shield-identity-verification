@@ -14,6 +14,7 @@ import IdentitySlide from "@/components/gsp/identity-slide"
 import PqcLayer from "@/components/gsp/pqc-layer"
 import RegisterPanel from "@/components/shield/register-panel"
 import type { IssuerToken } from "@/lib/shield/api/types"
+import type { Wallet } from "@/lib/shield/wallet"
 import type {
   AuditLogEntry,
   BiometricData,
@@ -37,6 +38,8 @@ export default function GSPPage() {
   const [cardDetails, setCardDetails] = useState<CardDetails>({})
   // Issuer sign-in for the local register. Kept in memory only, never in browser storage.
   const [issuerSession, setIssuerSession] = useState<IssuerToken | null>(null)
+  // The student's wallet. Kept here so that switching tabs does not lose its key.
+  const [wallet, setWallet] = useState<Wallet | null>(null)
   // Monotonic counter so log ids stay unique even when several logs share a millisecond
   const logSeq = useRef(0)
 
@@ -223,7 +226,12 @@ export default function GSPPage() {
           )}
           {activeTab === "audit" && <SecurityAuditTrail logs={auditLog} />}
           {activeTab === "register" && (
-            <RegisterPanel issuerSession={issuerSession} onIssuerSessionChange={setIssuerSession} />
+            <RegisterPanel
+              issuerSession={issuerSession}
+              onIssuerSessionChange={setIssuerSession}
+              wallet={wallet}
+              onWalletChange={setWallet}
+            />
           )}
           {activeTab === "pqc" && (
             <PqcLayer

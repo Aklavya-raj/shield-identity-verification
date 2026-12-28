@@ -6,6 +6,7 @@ import {
   auditEventSchema,
   challengeConsumedSchema,
   challengeSchema,
+  credentialCheckSchema,
   credentialSchema,
   credentialStatusSchema,
   decisionSchema,
@@ -13,6 +14,7 @@ import {
   healthSchema,
   issuerTokenSchema,
   publicKeySchema,
+  signedCredentialSchema,
   studentSchema,
   verificationSessionSchema,
 } from "./types"
@@ -22,6 +24,7 @@ import type {
   Challenge,
   ChallengeConsumed,
   Credential,
+  CredentialCheck,
   CredentialStatus,
   Decision,
   ErrorField,
@@ -29,6 +32,7 @@ import type {
   IssuerToken,
   PublicKey,
   RevocationReason,
+  SignedCredential,
   Student,
   VerificationSession,
 } from "./types"
@@ -70,11 +74,14 @@ export interface ShieldClient {
   listCredentials(token: string, studentId: string): Promise<Credential[]>
   revokeCredential(token: string, credentialId: string, reason: RevocationReason): Promise<Credential>
   credentialStatus(credentialId: string): Promise<CredentialStatus>
+  /** The signed credential, for the issuer to hand to the wallet. */
+  credentialDocument(token: string, credentialId: string): Promise<SignedCredential>
+  checkCredential(credential: SignedCredential): Promise<CredentialCheck>
   startVerification(verifierId: string): Promise<VerificationSession>
   getVerification(sessionId: string): Promise<VerificationSession>
   issueChallenge(sessionId: string): Promise<Challenge>
   consumeChallenge(challenge: Challenge): Promise<ChallengeConsumed>
-  decide(sessionId: string, credentialId: string): Promise<Decision>
+  decide(sessionId: string, credential: SignedCredential): Promise<Decision>
   listAuditEvents(token: string, filter?: { limit?: number; before?: number }): Promise<AuditEvent[]>
   checkAuditLog(token: string): Promise<AuditCheck>
 }
@@ -189,6 +196,10 @@ export function createShieldClient(
         body: { reason },
       }),
     credentialStatus: (credentialId) => call(credentialStatusSchema, `/credentials/${id(credentialId)}/status`),
+    credentialDocument: (token, credentialId) =>
+      call(signedCredentialSchema, `/credentials/${id(credentialId)}/document`, { token }),
+    checkCredential: ({ payload, signature }) =>
+      call(credentialCheckSchema, "/credentials/check", { method: "POST", body: { payload, signature } }),
 
     startVerification: (verifierId) =>
       call(verificationSessionSchema, "/verification-sessions", {
@@ -204,10 +215,10 @@ export function createShieldClient(
         `/verification-sessions/${id(challenge.session_id)}/challenges/${id(challenge.id)}/consumption`,
         { method: "POST", body: { nonce: challenge.nonce } },
       ),
-    decide: (sessionId, credentialId) =>
+    decide: (sessionId, { payload, signature }) =>
       call(decisionSchema, `/verification-sessions/${id(sessionId)}/decision`, {
         method: "POST",
-        body: { credential_id: credentialId },
+        body: { credential: { payload, signature } },
       }),
 
     listAuditEvents: (token, filter = {}) =>

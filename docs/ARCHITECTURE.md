@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 28 December 2026, after Phase 2. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 28 December 2026, after the main part of Phase 3. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -45,10 +45,10 @@ Folders are created in the phase that first needs them.
 app/page.tsx                    exists
 app/issuer|wallet|verifier/     planned
 components/gsp|ui/              exists, reused
-components/shield/              exists (issuer and verifier views)
+components/shield/              exists (issuer, wallet and verifier views)
 lib/crypto|identity|pipeline|pqc.ts   exists
-lib/shield/api/                 exists
-lib/shield/credentials|challenges|qr/   planned
+lib/shield/api/, wallet.ts      exists
+lib/shield/challenges|qr/       planned
 backend/main.py, manage.py, requirements.txt   exists
 backend/database|routes|services|schemas|tests/   exists
 backend/policy|biometrics/      planned
@@ -73,14 +73,14 @@ docs/                           exists
 |---|---|---|
 | `students` | random ID, fictional reference | Reference is unique |
 | `holder_keys` | student, algorithm, public key | Public key is unique; ML-DSA-65 keys are 1,952 bytes |
-| `credentials` | random ID, student, key, version, issued, expires, revoked, reason | Revocation is permanent |
+| `credentials` | random ID, student, key, version, issued, expires, revoked, reason, signed text, signature | Revocation is permanent |
 | `verification_sessions` | verifier, purpose, expires | State is worked out, not stored |
 | `challenges` | session, nonce, expires, consumed | Nonce is unique and consumed once |
 | `decisions` | session, result, reason, policy version | One final decision per session |
 | `issuer_account` | password salt and scrypt hash | One row |
 | `audit_events` | sequence, time, action, result, reason, subject ID, previous hash, hash | Append only. No raw identity or face data |
 
-Credential state is worked out from the revocation and expiry times at each query, with revoked taking priority over expired. No private keys are stored in this database.
+Credential state is worked out from the revocation and expiry times at each query, with revoked taking priority over expired. No private keys are stored in this database. The signed text and the keys are described in `CREDENTIAL_FORMAT.md`.
 
 ## Open decisions
 

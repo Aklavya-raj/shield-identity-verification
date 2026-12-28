@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { describe, FIELD_STYLE, readable, Section, StateBadge } from "@/components/shield/shared"
-import StatusCheck from "@/components/shield/status-check"
-import { generateDsaKeyPair } from "@/lib/pqc"
+import VerifierView from "@/components/shield/verifier-view"
+import WalletView from "@/components/shield/wallet-view"
 import { createShieldClient, ShieldApiError } from "@/lib/shield/api/client"
+import type { Wallet } from "@/lib/shield/wallet"
 import { revocationReasons } from "@/lib/shield/api/types"
 import type {
   AuditCheck,
@@ -17,6 +18,7 @@ import type {
   Health,
   IssuerToken,
   RevocationReason,
+  SignedCredential,
   Student,
 } from "@/lib/shield/api/types"
 
@@ -27,6 +29,8 @@ const DAY_MS = 86_400_000
 interface RegisterPanelProps {
   issuerSession: IssuerToken | null
   onIssuerSessionChange: (session: IssuerToken | null) => void
+  wallet: Wallet | null
+  onWalletChange: (wallet: Wallet) => void
 }
 
 interface RegisterData {
@@ -39,6 +43,8 @@ interface RegisterData {
 export default function RegisterPanel({
   issuerSession,
   onIssuerSessionChange,
+  wallet,
+  onWalletChange,
 }: RegisterPanelProps): React.JSX.Element {
   const [health, setHealth] = useState<Health | null>(null)
   const [data, setData] = useState<RegisterData | null>(null)
@@ -50,6 +56,7 @@ export default function RegisterPanel({
   const [displayName, setDisplayName] = useState("")
   const [lookup, setLookup] = useState("")
   const [correction, setCorrection] = useState("")
+  const [presented, setPresented] = useState("")
   const [validDays, setValidDays] = useState("365")
   const [reason, setReason] = useState<RevocationReason>("left_university")
   const [busy, setBusy] = useState(false)
@@ -210,21 +217,39 @@ export default function RegisterPanel({
     void perform(async () => {
       const changed = await client.changeReference(issuerToken, student.id, correction)
       await show(changed, issuerToken)
-      return `Corrected ${student.reference} to ${changed.reference}.`
+      const stale = credentials.some((item) => item.state === "active")
+      return (
+        `Corrected ${student.reference} to ${changed.reference}.` +
+        (stale ? " The signed credential still shows the old reference, so revoke it as replaced and issue a new one." : "")
+      )
     })
   }
 
   function issue(student: Student, issuerToken: string): void {
     void perform(async () => {
       const keys = await client.listPublicKeys(issuerToken, student.id)
-      // Phase 2 has no wallet: only the public half is kept, the private half is dropped here.
-      const key =
-        keys.at(-1) ??
-        (await client.registerPublicKey(issuerToken, student.id, generateDsaKeyPair().publicKey))
+      // Only the wallet's public key comes here. It is registered the first time it is used.
+      const key = wallet
+        ? (keys.find((item) => item.fingerprint === wallet.fingerprint) ??
+          (await client.registerPublicKey(issuerToken, student.id, wallet.publicKey)))
+        : keys.at(-1)
+      if (!key) throw new ShieldApiError(0, "wallet_key_missing", "Create a key in the student wallet first.")
       const expiresAt = new Date(Date.now() + Number(validDays) * DAY_MS)
       const credential = await client.issueCredential(issuerToken, student.id, key.id, expiresAt)
+      if (wallet) onWalletChange({ ...wallet, credential: await client.credentialDocument(issuerToken, credential.id) })
       setCredentials(await client.listCredentials(issuerToken, student.id))
-      return `Issued credential version ${credential.version}.`
+      return `Issued and signed credential version ${credential.version}${wallet ? ", now in the wallet" : ""}.`
+    })
+  }
+
+  function present(credential: SignedCredential): void {
+    setPresented(JSON.stringify(credential, null, 2))
+  }
+
+  function copyToVerifier(credential: Credential, issuerToken: string): void {
+    void perform(async () => {
+      present(await client.credentialDocument(issuerToken, credential.id))
+      return "Copied the signed credential to the verifier."
     })
   }
 
@@ -244,8 +269,8 @@ export default function RegisterPanel({
     <div className="space-y-6 text-slate-300">
       <Section title="Identity Register">
         <p className="text-sm mb-4">
-          Student records saved on this computer by the local SHIELD service. Use made-up details only. Credential
-          signatures are not checked yet, so an active record is not proof of identity.
+          Student records saved on this computer by the local SHIELD service. Use made-up details only. The
+          issuer, wallet and verifier are separate roles with separate keys, shown on one page for demonstration.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className={ready ? "text-emerald-300" : "text-amber-300"}>
@@ -432,6 +457,19 @@ export default function RegisterPanel({
                       )}
                     </div>
                     <p className="mt-2 font-mono text-xs text-slate-400 break-all">{credential.id}</p>
+                    {credential.signed ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="mt-3"
+                        disabled={busy}
+                        onClick={() => copyToVerifier(credential, token)}
+                      >
+                        Copy to verifier
+                      </Button>
+                    ) : (
+                      <p className="mt-2 text-xs text-amber-300">Not signed. Revoke it and issue a replacement.</p>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -457,7 +495,8 @@ export default function RegisterPanel({
         </>
       )}
 
-      <StatusCheck />
+      <WalletView wallet={wallet} onWalletChange={onWalletChange} onPresent={present} />
+      <VerifierView presented={presented} onPresentedChange={setPresented} />
 
       {ready && token && data && (
         <Section title="Saved audit log">

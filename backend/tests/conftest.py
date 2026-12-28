@@ -15,7 +15,7 @@ from backend.database.engine import Database
 from backend.database.migrate import migrate
 from backend.main import create_app
 from backend.routes.dependencies import current_time
-from backend.services import issuer_auth
+from backend.services import issuer_auth, issuer_key
 
 PASSWORD = "correct horse battery"
 
@@ -31,6 +31,10 @@ class Clock:
 @pytest.fixture(scope="session")
 def prepared_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
     path = tmp_path_factory.mktemp("template") / "register.db"
+    settings = Settings(database_path=path)
+    signer = issuer_key.create()
+    issuer_key.save(settings.issuer_key_path, signer, PASSWORD)
+    issuer_key.install_trusted_key(settings.trusted_issuer_path, signer.key.public_key())
     migrate(path)
     database = Database(path)
     with database.writing() as session:
@@ -41,9 +45,15 @@ def prepared_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture
 def settings(prepared_database: Path, tmp_path: Path) -> Settings:
-    path = tmp_path / "register.db"
-    shutil.copy(prepared_database, path)
-    return Settings(database_path=path)
+    shutil.copytree(prepared_database.parent, tmp_path, dirs_exist_ok=True)
+    return Settings(database_path=tmp_path / "register.db")
+
+
+@pytest.fixture
+def signer(settings: Settings) -> issuer_key.IssuerSigner:
+    unlocked = issuer_key.unlock(settings.issuer_key_path, PASSWORD)
+    assert unlocked is not None
+    return unlocked
 
 
 @pytest.fixture
@@ -131,6 +141,16 @@ class Desk:
         assert reply.status_code == 200
         return reply.json()["state"]
 
+    def document(self, credential_id: str) -> dict[str, str]:
+        reply = self.client.get(f"/credentials/{credential_id}/document", headers=self.headers)
+        assert reply.status_code == 200, reply.text
+        return reply.json()
+
+    def check(self, document: dict[str, str]) -> dict[str, Any]:
+        reply = self.client.post("/credentials/check", json=document)
+        assert reply.status_code == 200, reply.text
+        return reply.json()
+
     def session(self) -> str:
         reply = self.client.post("/verification-sessions", json={"verifier_id": "records-desk-1"})
         assert reply.status_code == 201
@@ -148,10 +168,10 @@ class Desk:
             json={"nonce": nonce or challenge["nonce"]},
         )
 
-    def decide(self, session_id: str, credential_id: str) -> Any:
+    def decide(self, session_id: str, document: dict[str, str]) -> Any:
         return self.client.post(
             f"/verification-sessions/{session_id}/decision",
-            json={"credential_id": credential_id},
+            json={"credential": document},
         )
 
     def audit(self) -> list[dict[str, Any]]:

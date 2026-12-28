@@ -45,6 +45,42 @@ export const credentialSchema = z.object({
   expires_at: time,
   revoked_at: time.nullable(),
   revocation_reason: z.enum(revocationReasons).nullable(),
+  signed: z.boolean(),
+})
+
+/** The exact signed text and its base64 signature. */
+export const signedCredentialSchema = z.object({ payload: z.string(), signature: z.string() })
+
+export const credentialCheckSchema = z.object({
+  valid: z.boolean(),
+  reason: z
+    .enum([
+      "credential_malformed",
+      "issuer_not_trusted",
+      "signature_invalid",
+      "credential_unknown",
+      "register_mismatch",
+      "credential_revoked",
+      "credential_expired",
+      "reference_out_of_date",
+    ])
+    .nullable(),
+  checks: z.array(
+    z.object({
+      name: z.enum([
+        "format",
+        "trusted_issuer",
+        "issuer_signature",
+        "in_register",
+        "not_revoked",
+        "not_expired",
+        "details_current",
+      ]),
+      passed: z.boolean(),
+    }),
+  ),
+  credential_id: z.string().nullable(),
+  checked_at: time,
 })
 
 export const credentialStatusSchema = z.object({ id: z.string(), state: credentialState, checked_at: time })
@@ -108,6 +144,8 @@ export type IssuerToken = z.infer<typeof issuerTokenSchema>
 export type Student = z.infer<typeof studentSchema>
 export type PublicKey = z.infer<typeof publicKeySchema>
 export type Credential = z.infer<typeof credentialSchema>
+export type SignedCredential = z.infer<typeof signedCredentialSchema>
+export type CredentialCheck = z.infer<typeof credentialCheckSchema>
 export type CredentialStatus = z.infer<typeof credentialStatusSchema>
 export type RevocationReason = (typeof revocationReasons)[number]
 export type Decision = z.infer<typeof decisionSchema>

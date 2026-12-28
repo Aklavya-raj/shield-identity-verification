@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
+from backend.schemas.register import SignedCredential
 from backend.schemas.common import (
     ChallengeId,
     CredentialId,
@@ -57,7 +58,9 @@ class ChallengeConsumed(ResponseModel):
 
 
 class DecisionCreate(RequestModel):
-    credential_id: CredentialId
+    """What was presented, never a result."""
+
+    credential: SignedCredential
 
 
 class AuditEventOut(ResponseModel):

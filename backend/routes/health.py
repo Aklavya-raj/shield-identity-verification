@@ -6,7 +6,7 @@ from backend.routes.dependencies import Register
 from backend.schemas.verification import Health
 from backend.services import issuer_auth
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 router = APIRouter(tags=["health"])
 

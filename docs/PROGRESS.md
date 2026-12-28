@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 and 2 complete. **Next:** Phase 3, signed credentials. Its library check is done (O1); the rest has not started.
+**Current state:** Phases 1 and 2 complete. The main part of Phase 3 is done and its checkpoint is met. **Next:** the rest of Phase 3, listed at the end of this file.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -8,7 +8,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 |---|---|---|---|
 | 1 Audit and planning | 14–20 Dec 2026 | Complete | 28 Dec 2026 |
 | 2 Identity register | 21–27 Dec 2026 | Complete | 28 Dec 2026 |
-| 3 Signed credentials | 28 Dec–3 Jan | Library check only | |
+| 3 Signed credentials | 28 Dec–3 Jan | Main part done, rest open | |
 | 4 Holder proof | 4–10 Jan | Not started | |
 | 5 Policy and Z3 | 11–17 Jan | Not started | |
 | 6 Face comparison | 18–24 Jan | Not started | |
@@ -148,3 +148,45 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 - Signing is randomised, so the same credential gives a different signature each time.
 - The same package has ML-KEM-768, HKDF and AES-256-GCM for the separate experiment. ML-KEM was not tested.
 - Not tested: the pre-hash form, which SHIELD does not use.
+
+## Phase 3, main part: 28 December 2026
+
+**Done**
+- The issuer signs each credential with ML-DSA-65. The signing key is encrypted with the issuer password and is in memory only while the issuer is signed in.
+- The verifier checks the exact signed text with an issuer key installed in advance, then asks the register. `CREDENTIAL_FORMAT.md` describes it.
+- A wallet on the Identity Register tab makes its own key and holds the credential. Only its public key is sent.
+- `POST /credentials/check` for the verifier. A decision now needs the whole signed credential, not only its ID.
+- Migration `0002`. `set-issuer-password` creates the signing key, and `seed` asks for that password.
+- NIST ML-DSA-65 vectors now run in both test suites from one file (part of D12).
+- The final research paper's findings are in `memory.md`, section 11.
+
+**Checkpoint met.** Each case ran in the automatic tests and in headless Chrome against the real service:
+
+| Credential | Expected | Result |
+|---|---|---|
+| Valid | All checks pass; `REVIEW`, holder not proven | As expected |
+| Modified (reference changed) | Refused, `signature_invalid` | As expected |
+| Expired | Refused, `credential_expired` | As expected |
+| Revoked | Refused, `credential_revoked` | As expected |
+| Signed by another key, naming our issuer | Refused, `signature_invalid` | As expected |
+| Signed by and naming another issuer | Refused, `issuer_not_trusted` | As expected |
+| Reference corrected after issue | Refused, `reference_out_of_date` | As expected |
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 133 of 133 passed |
+| Frontend tests | 75 of 75 passed |
+| NIST vectors, both suites | 25 key generation and 15 signature checks passed |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Eight safety rules broken on purpose, one at a time | Tests failed each time, as they should |
+| Upgrade of a Phase 2 register with the real commands | Records kept; old credentials marked as not signed |
+| Headless Chrome | No page errors, no outside requests, wallet's private key not sent |
+
+**Limits:** listed in `CREDENTIAL_FORMAT.md`. The main one is that a copied credential still passes these checks until Phase 4.
+
+**Not tested:** Node.js 22, Safari and Firefox, running with the network off.
+
+**Remaining in Phase 3:** the ML-KEM-768 experiment with HKDF and AES-256-GCM, D2, D4, D7, D16 and the rest of the crypto part of D12.

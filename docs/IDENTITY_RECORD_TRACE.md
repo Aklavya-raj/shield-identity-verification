@@ -37,4 +37,6 @@ This follows one made-up person through the existing app to show where the minor
 | Can someone else check it? | No, it is in one browser tab | Yes, by credential ID, without seeing the student's details |
 | What happened to it? | Lost on refresh | Saved, hash-linked audit log |
 
-**Not solved yet:** credentials are not signed (Phase 3), the holder does not prove they have the key and the QR check is still fake (Phase 4), and no face is compared (Phase 6).
+**Solved in Phase 3:** the issuer signs each credential, so a changed or made-up one is refused.
+
+**Not solved yet:** the holder does not prove they have the key and the QR check is still fake (Phase 4), and no face is compared (Phase 6).

@@ -347,7 +347,9 @@ npm run start
 
 A FastAPI service with a SQLite register for fictional students, public keys, credentials, expiry, revocation, verification sessions, one-time challenges, decisions and a hash-linked audit log. It listens only on `127.0.0.1` and accepts requests only from the local frontend.
 
-**What it does not do yet:** check issuer or holder signatures. It therefore answers only `DENY` or `REVIEW`, never `GRANT`.
+The issuer signs each credential with ML-DSA-65, and the verifier checks it with an issuer key installed in advance. See [docs/CREDENTIAL_FORMAT.md](docs/CREDENTIAL_FORMAT.md).
+
+**What it does not do yet:** check that the person showing a credential is its holder. It therefore answers only `DENY` or `REVIEW`, never `GRANT`.
 
 ### First-time setup
 
@@ -361,6 +363,8 @@ backend/.venv/bin/python -m backend.manage migrate
 backend/.venv/bin/python -m backend.manage set-issuer-password
 backend/.venv/bin/python -m backend.manage seed
 ```
+
+`set-issuer-password` also creates the issuer's signing key, encrypted with that password. If you forget the password, the key cannot be recovered. `seed` asks for the same password, because it signs the credentials it adds.
 
 `seed` adds four made-up students: two with active credentials, one expired and one revoked. Their keys are placeholders that cannot sign anything.
 
@@ -386,7 +390,7 @@ To show the sign-in expiring, start the service with `npm run backend -- --sign-
 
 Step-by-step demonstrations are in [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), and [docs/IDENTITY_RECORD_TRACE.md](docs/IDENTITY_RECORD_TRACE.md) shows where the minor project ends and SHIELD begins.
 
-The register is `backend/.data/shield.db`. Git ignores it. Run `migrate` again after updating the code.
+The register and the issuer's keys are in `backend/.data/`. Git ignores that folder. Run `migrate` again after updating the code. Credentials from before signing was added stay in the register but are marked as not signed.
 
 ---
 
@@ -518,9 +522,9 @@ npx vitest --watch
 | `test/identity.test.ts` | 7-layer identity derivation, `crc16Hex`, `base32Encode` |
 | `test/pipeline.test.ts` | `runPipelineSteps` — simulated + real crypto modes |
 | `test/id-card.test.ts` | `formatGspId` output formatting |
-| `test/pqc.test.ts` | **31 tests**: ML-DSA-65 keygen / sign / verify (incl. tamper detection); ML-KEM-768 keygen / encap / decap round-trip; `toHex` / `fromHex` utils. Tests assert on sizes and logical outcomes — never on exact byte values (keygen is random). |
+| `test/pqc.test.ts` | **47 tests**: ML-DSA-65 keygen / sign / verify (incl. tamper detection); ML-KEM-768 keygen / encap / decap round-trip; `toHex` / `fromHex` utils. 40 official NIST ML-DSA-65 vectors. Tests with random keys assert on sizes and logical outcomes, never on exact byte values. |
 | `test/validation.test.ts` | Aadhaar checksum and masking, age calculation |
-| `test/shield-client.test.ts` | Typed client for the local service |
+| `test/shield-client.test.ts` | Typed client for the local service, and the wallet |
 | `test/e2e.test.ts` | End-to-end integration: input → pipeline → GSP ID output |
 
 ---

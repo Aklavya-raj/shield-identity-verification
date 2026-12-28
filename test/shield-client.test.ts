@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto"
 import { describe, expect, it, vi } from "vitest"
 import { createShieldClient, ShieldApiError } from "../lib/shield/api/client"
+import { createWallet, parsePresented, readFields } from "../lib/shield/wallet"
 
 const STUDENT = {
   id: "stu_1",
@@ -74,5 +76,34 @@ describe("createShieldClient", () => {
 
   it("accepts an empty reply when signing out", async () => {
     await expect(replyWith(204, "").client.signOut("secret")).resolves.toBeUndefined()
+  })
+})
+
+describe("wallet", () => {
+  it("keeps a fresh key whose fingerprint is the SHA-256 of the public half", async () => {
+    const [first, second] = [await createWallet(), await createWallet()]
+    expect(first.fingerprint).toBe(createHash("sha256").update(first.publicKey).digest("hex"))
+    expect(first.fingerprint).not.toBe(second.fingerprint)
+    expect(first.credential).toBeNull()
+  })
+
+  it("sends the signed text exactly as given and nothing from the wallet", async () => {
+    const payload = '{"credential_id":"crd_1"} '
+    const { client, fetcher } = replyWith(200, {
+      valid: false,
+      reason: "credential_malformed",
+      checks: [{ name: "format", passed: false }],
+      credential_id: null,
+      checked_at: STUDENT.created_at,
+    })
+    const held = { payload, signature: "AAAA", secretKey: "must not be sent" }
+    expect((await client.checkCredential(held)).valid).toBe(false)
+    expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({ payload, signature: "AAAA" })
+  })
+
+  it("reads presented text without trusting its shape", () => {
+    expect(parsePresented('{"payload":"x","signature":"y"}')).toEqual({ payload: "x", signature: "y" })
+    for (const text of ["", "null", "[]", '{"payload":1,"signature":"y"}', "{broken"]) expect(parsePresented(text)).toBeNull()
+    expect(readFields({ payload: "not json", signature: "" })).toBeNull()
   })
 })

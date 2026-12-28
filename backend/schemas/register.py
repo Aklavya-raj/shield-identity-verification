@@ -4,9 +4,11 @@ import base64
 import binascii
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field, SecretStr, field_validator
+from pydantic import AwareDatetime, ConfigDict, Field, SecretStr, field_validator
 
 from backend.schemas.common import CredentialId, KeyId, RequestModel, ResponseModel, StudentId
+from backend.services.credential_checks import CheckName, Refusal
+from backend.services.credential_format import SignedDocument
 
 ML_DSA_65_PUBLIC_KEY_BYTES = 1952
 ML_DSA_65_PRIVATE_KEY_BYTES = 4032
@@ -107,3 +109,41 @@ class CredentialOut(ResponseModel):
     expires_at: AwareDatetime
     revoked_at: AwareDatetime | None
     revocation_reason: RevocationReason | None
+    signed: bool
+
+
+class SignedCredential(RequestModel):
+    """What the wallet holds and presents: the exact signed text and its signature."""
+
+    # The signature covers every character, so nothing may be trimmed.
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
+
+    payload: str = Field(max_length=8192)
+    signature: str = Field(max_length=8192, description="Standard base64")
+
+    @classmethod
+    def of(cls, document: SignedDocument) -> "SignedCredential":
+        signature = base64.b64encode(document.signature).decode()
+        return cls(payload=document.payload, signature=signature)
+
+    def document(self) -> SignedDocument:
+        try:
+            signature = base64.b64decode(self.signature, validate=True)
+        except (binascii.Error, ValueError):
+            signature = b""  # can never be valid
+        return SignedDocument(self.payload, signature)
+
+
+class CheckOut(ResponseModel):
+    name: CheckName
+    passed: bool
+
+
+class CredentialCheckOut(ResponseModel):
+    """`valid` covers the credential only, not who is presenting it."""
+
+    valid: bool
+    reason: Refusal | None
+    checks: list[CheckOut]
+    credential_id: CredentialId | None
+    checked_at: AwareDatetime

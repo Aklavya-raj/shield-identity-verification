@@ -1,10 +1,11 @@
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
 from backend.errors import ApiError
 from backend.routes.credentials import present
-from backend.routes.dependencies import Config, Now, Register, require_issuer
+from backend.routes.dependencies import Config, Now, Register, Signer, require_issuer
 from backend.schemas.common import StudentId
 from backend.schemas.register import (
     CredentialCreate,
@@ -79,14 +80,18 @@ def issue_credential(
     body: CredentialCreate,
     database: Register,
     config: Config,
+    signer: Signer,
     now: Now,
 ) -> CredentialOut:
-    if not now < body.expires_at <= now + config.max_credential_lifetime:
+    # At least a second ahead, because times are signed in whole seconds.
+    if not now + timedelta(seconds=1) <= body.expires_at <= now + config.max_credential_lifetime:
         raise ApiError(
             422, "invalid_expiry", "The expiry must be in the future and within five years."
         )
     with database.writing() as session:
-        credential = credentials.issue(session, now, student_id, body.key_id, body.expires_at)
+        credential = credentials.issue(
+            session, now, signer, student_id, body.key_id, body.expires_at
+        )
         return present(credential, now)
 
 

@@ -16,7 +16,7 @@ from backend.schemas.verification import (
     SessionCreate,
     SessionOut,
 )
-from backend.services import verification
+from backend.services import credential_checks, issuer_key, verification
 
 router = APIRouter(prefix="/verification-sessions", tags=["verification"])
 
@@ -87,8 +87,10 @@ def consume_challenge(
 
 @router.post("/{session_id}/decision", status_code=201)
 def decide(
-    session_id: SessionId, body: DecisionCreate, database: Register, now: Now
+    session_id: SessionId, body: DecisionCreate, database: Register, config: Config, now: Now
 ) -> DecisionOut:
+    trusted = issuer_key.trusted_key(config.trusted_issuer_path)
     with database.writing() as session:
-        decision = verification.decide(session, now, session_id, body.credential_id)
+        checked = credential_checks.check(session, now, trusted, body.credential.document())
+        decision = verification.decide(session, now, session_id, checked)
         return DecisionOut.model_validate(decision)

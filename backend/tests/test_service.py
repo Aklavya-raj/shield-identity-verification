@@ -10,10 +10,12 @@ from fastapi.testclient import TestClient
 
 from backend.config import Settings
 from backend.database.engine import Database
+from backend.database.migrate import migrate
 from backend.database.models import Base
 from backend.main import create_app
 from backend.seed import DEMO_STUDENTS, seed
 from backend.services import credentials, students
+from backend.services.issuer_key import IssuerSigner
 from backend.tests.conftest import PASSWORD, Clock, Desk, code
 
 
@@ -42,6 +44,7 @@ ISSUER_ONLY = [
     ("POST", f"/students/stu_{'0' * 32}/credentials"),
     ("GET", f"/students/stu_{'0' * 32}/credentials"),
     ("POST", f"/credentials/crd_{'0' * 32}/revocation"),
+    ("GET", f"/credentials/crd_{'0' * 32}/document"),
     ("GET", "/audit-events"),
     ("GET", "/audit-events/check"),
     ("DELETE", "/issuer/session"),
@@ -127,12 +130,12 @@ def test_migration_matches_the_models(settings: Settings) -> None:
 
 
 def test_demonstration_records_cover_each_state_and_load_once(
-    settings: Settings, clock: Clock
+    settings: Settings, clock: Clock, signer: IssuerSigner
 ) -> None:
     database = Database(settings.database_path)
     with database.writing() as session:
-        assert seed(session, clock.now) == len(DEMO_STUDENTS)
-        assert seed(session, clock.now) == 0
+        assert seed(session, clock.now, signer) == len(DEMO_STUDENTS)
+        assert seed(session, clock.now, signer) == 0
     with database.reading() as session:
         states = [
             credentials.state_of(credentials.list_for_student(session, s.id)[0], clock.now)
@@ -147,3 +150,32 @@ def test_database_stores_no_password_text(settings: Settings) -> None:
     dump = "\n".join(connection.iterdump())
     connection.close()
     assert PASSWORD not in dump
+
+
+def test_upgrading_a_phase_2_register_keeps_its_records_and_rules(tmp_path: Path) -> None:
+    path = tmp_path / "old.db"
+    migrate(path, "0001")
+
+    def contents() -> tuple[list[tuple[str, int]], list[tuple[str]]]:
+        connection = sqlite3.connect(path)
+        credentials = connection.execute("SELECT id, version FROM credentials").fetchall()
+        triggers = connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'trigger' ORDER BY name"
+        ).fetchall()
+        connection.close()
+        return credentials, triggers
+
+    connection = sqlite3.connect(path)
+    connection.execute("INSERT INTO students VALUES ('stu_1', 'DEMO-0001', 'A', '2027', '2027')")
+    connection.execute(
+        "INSERT INTO holder_keys VALUES ('key_1', 'stu_1', 'ML-DSA-65', zeroblob(1952), 'f', '2027')"
+    )
+    connection.execute(
+        "INSERT INTO credentials VALUES ('crd_1', 'stu_1', 'key_1', 1, '2027', '2028', NULL, NULL)"
+    )
+    connection.commit()
+    connection.close()
+    before = contents()
+    migrate(path)
+    assert contents() == before
+    assert before[0] == [("crd_1", 1)] and len(before[1]) == 5

@@ -23,3 +23,12 @@ class Settings:
     challenge_lifetime: timedelta = timedelta(seconds=60)
     max_credential_lifetime: timedelta = field(default=timedelta(days=5 * 366))
     max_body_bytes: int = 64 * 1024
+
+    # Two folders, because the issuer and the verifier are separate roles.
+    @property
+    def issuer_key_path(self) -> Path:
+        return self.database_path.parent / "issuer" / "signing-key.json"
+
+    @property
+    def trusted_issuer_path(self) -> Path:
+        return self.database_path.parent / "verifier" / "trusted-issuer.pem"

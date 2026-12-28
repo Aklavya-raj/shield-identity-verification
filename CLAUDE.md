@@ -19,8 +19,9 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `docs/PROGRESS.md` | What is done, with evidence, and what is next |
 | `docs/FINAL_IMPLEMENTATION_PLAN.md` | 13 phases, dates, checkpoints, open decisions |
 | `docs/ARCHITECTURE.md` | SHIELD design (mostly planned) |
+| `docs/CREDENTIAL_FORMAT.md` | What the issuer signs, how it is checked, and the trust assumptions |
 | `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D17 |
-| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 and 2 |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 3 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
 ## Working rules

@@ -62,41 +62,44 @@ def test_challenge_belongs_to_its_session(desk: Desk) -> None:
 @pytest.mark.parametrize(
     ("situation", "result", "reason"),
     [
-        ("active", "REVIEW", "signature_checks_not_available"),
+        ("active", "REVIEW", "holder_proof_not_available"),
         ("expired", "DENY", "credential_expired"),
         ("revoked", "DENY", "credential_revoked"),
-        ("unknown", "DENY", "credential_unknown"),
+        ("forged", "DENY", "signature_invalid"),
     ],
 )
 def test_decision_never_grants_in_this_phase(
     desk: Desk, situation: str, result: str, reason: str
 ) -> None:
     credential_id = desk.credential(hours=1)["id"]
+    document = desk.document(credential_id)
     if situation == "expired":
         desk.clock.advance(hours=1)
     elif situation == "revoked":
         desk.revoke(credential_id)
-    elif situation == "unknown":
-        credential_id = f"crd_{'0' * 32}"
-    decision = desk.decide(desk.session(), credential_id)
+    elif situation == "forged":
+        document["payload"] = document["payload"].replace('"version":1', '"version":2')
+    decision = desk.decide(desk.session(), document)
     assert decision.status_code == 201
     assert (decision.json()["result"], decision.json()["reason"]) == (result, reason)
+    # A forged document must not be recorded against the real credential.
+    assert decision.json()["credential_id"] == (None if situation == "forged" else credential_id)
 
 
 def test_client_cannot_supply_a_result(desk: Desk) -> None:
     session, credential = desk.session(), desk.credential()
     reply = desk.client.post(
         f"/verification-sessions/{session}/decision",
-        json={"credential_id": credential["id"], "result": "GRANT"},
+        json={"credential": desk.document(credential["id"]), "result": "GRANT"},
     )
     assert reply.status_code == 422
     assert desk.client.get(f"/verification-sessions/{session}").json()["decision"] is None
 
 
 def test_session_has_one_final_decision(desk: Desk) -> None:
-    session, credential = desk.session(), desk.credential()
-    first = desk.decide(session, credential["id"]).json()
-    assert code(desk.decide(session, credential["id"])) == "session_decided"
+    session, document = desk.session(), desk.document(desk.credential()["id"])
+    first = desk.decide(session, document).json()
+    assert code(desk.decide(session, document)) == "session_decided"
     stored = desk.client.get(f"/verification-sessions/{session}").json()
     assert (stored["state"], stored["decision"]) == ("decided", first)
     late = desk.client.post(f"/verification-sessions/{session}/challenges")
@@ -104,9 +107,9 @@ def test_session_has_one_final_decision(desk: Desk) -> None:
 
 
 def test_expired_session_accepts_nothing(desk: Desk) -> None:
-    session, credential = desk.session(), desk.credential()
+    session, document = desk.session(), desk.document(desk.credential()["id"])
     desk.clock.advance(minutes=10)
     assert desk.client.get(f"/verification-sessions/{session}").json()["state"] == "expired"
-    assert code(desk.decide(session, credential["id"])) == "session_expired"
+    assert code(desk.decide(session, document)) == "session_expired"
     late = desk.client.post(f"/verification-sessions/{session}/challenges")
     assert code(late) == "session_expired"

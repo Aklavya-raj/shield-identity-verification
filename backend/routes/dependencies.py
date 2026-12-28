@@ -8,6 +8,7 @@ from backend.config import Settings
 from backend.database.engine import Database
 from backend.errors import ApiError
 from backend.services.issuer_auth import IssuerSessions
+from backend.services.issuer_key import IssuerSigner
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -45,3 +46,15 @@ def require_issuer(
 
 
 IssuerAccess = Annotated[str, Depends(require_issuer)]
+
+
+def require_signer(token: IssuerAccess, sessions: Sessions) -> IssuerSigner:
+    signer = sessions.signer(token)
+    if signer is None:
+        raise ApiError(
+            503, "issuer_key_missing", "There is no signing key for this password. See the README."
+        )
+    return signer
+
+
+Signer = Annotated[IssuerSigner, Depends(require_signer)]
