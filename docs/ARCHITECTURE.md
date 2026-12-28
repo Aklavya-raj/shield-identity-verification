@@ -1,0 +1,93 @@
+# SHIELD architecture
+
+**Status:** 28 December 2026, after Phase 2. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+
+## Overview
+
+```mermaid
+flowchart TD
+  I[Issuer: signs credential] --> API
+  W[Wallet: signs fresh challenge] --> API
+  V[Verifier: starts request] --> API
+  API[FastAPI service on 127.0.0.1] --> C[Credential checks]
+  C --> P[Policy engine]
+  P -->|permitted optional checks| R[AI ranking]
+  R -->|suggested order| P
+  P --> D{GRANT / DENY / REVIEW}
+  API <--> DB[(SQLite)]
+```
+
+## Verification flow
+
+1. The verifier creates a request with a fresh, random, short-lived challenge.
+2. The wallet signs the challenge together with the credential, verifier, request and session identifiers.
+3. The verifier checks the issuer signature, expiry, revocation status and holder signature, then consumes the challenge once, atomically.
+4. The policy engine denies if a mandatory check fails. If policy asks for more evidence, the AI ranks only the permitted checks.
+5. The policy engine decides, and the audit log records the result and reason.
+
+## Roles and trust
+
+| Role | Holds | Must not |
+|---|---|---|
+| Issuer | Issuer private key | Hold the student's private key |
+| Wallet | Holder private key, credential | Decide whether it is valid |
+| Verifier | Trusted issuer public key, installed in advance | Trust a key carried in the credential or QR code |
+| Policy engine | Compiled rules | Accept missing mandatory evidence |
+| AI ranking | Current evidence, measured costs | Grant, deny or skip a mandatory check |
+
+**Limits.** All roles run on one Mac, so this shows separate keys, not separate hardware. Software keys are not equivalent to hardware-protected keys. A hash-linked log shows that an entry was edited, but cannot by itself show that the latest entries were removed.
+
+## Folder layout
+
+Folders are created in the phase that first needs them.
+
+```text
+app/page.tsx                    exists
+app/issuer|wallet|verifier/     planned
+components/gsp|ui/              exists, reused
+components/shield/              exists (issuer and verifier views)
+lib/crypto|identity|pipeline|pqc.ts   exists
+lib/shield/api/                 exists
+lib/shield/credentials|challenges|qr/   planned
+backend/main.py, manage.py, requirements.txt   exists
+backend/database|routes|services|schemas|tests/   exists
+backend/policy|biometrics/      planned
+research/datasets|simulation|models|training|evaluation|benchmarks|results|figures/   planned
+docs/                           exists
+```
+
+## Reuse
+
+| Existing part | Use in SHIELD |
+|---|---|
+| `lib/pqc.ts` | Starting point for signatures and key establishment. Needs general message signing and official test vectors |
+| `components/ui/` | All new screens |
+| `biometric-capture.tsx` | Camera handling only. Its image hash is not a match score |
+| `id-card.tsx` | Card layout, without the Aadhaar field |
+| `qr-generator.tsx` | QR drawing. The verification code is replaced |
+| `security-audit-trail.tsx` | Display, fed from the database |
+
+## Data model (exists)
+
+| Table | Main fields | Rules |
+|---|---|---|
+| `students` | random ID, fictional reference | Reference is unique |
+| `holder_keys` | student, algorithm, public key | Public key is unique; ML-DSA-65 keys are 1,952 bytes |
+| `credentials` | random ID, student, key, version, issued, expires, revoked, reason | Revocation is permanent |
+| `verification_sessions` | verifier, purpose, expires | State is worked out, not stored |
+| `challenges` | session, nonce, expires, consumed | Nonce is unique and consumed once |
+| `decisions` | session, result, reason, policy version | One final decision per session |
+| `issuer_account` | password salt and scrypt hash | One row |
+| `audit_events` | sequence, time, action, result, reason, subject ID, previous hash, hash | Append only. No raw identity or face data |
+
+Credential state is worked out from the revocation and expiry times at each query, with revoked taking priority over expired. No private keys are stored in this database.
+
+## Open decisions
+
+| # | Decision | Needed by | Notes |
+|---|---|---|---|
+| O1 | Where are ML-DSA signatures verified? | Phase 3 | The synopsis names `@noble/post-quantum` on Node.js, but the policy engine is in Python. Options: a maintained Python library with ML-DSA, or a local Node.js verifier service. A result computed in the browser is not acceptable evidence |
+| O2 | **Settled: 22**, named in `.nvmrc`; not yet installed | Phase 2 | The documents and earlier benchmarks use 22; 26 is installed |
+| O3 | **Settled: npm** | Phase 2 | npm recommended: its lockfile is current |
+| O4 | **Settled:** the issuer, after signing in with a local password | Phase 2 | Any local program can call the service unless issuer actions are protected |
+| O5 | Face model and dataset licences | Phase 6 | Start looking early; this can delay the phase |

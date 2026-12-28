@@ -1,0 +1,81 @@
+# SHIELD: working instructions
+
+**Official title (never change):** Layered Identity Verification Framework for Secure Digital Identity Management
+**Internal name:** SHIELD. B.Tech CSE major project, 14 Dec 2026 to 12 Mar 2027, team of two.
+It extends the minor project in this repository, the GSP Security Platform.
+
+**Problem.** A copied QR image must not be enough to pass a check at a university records desk. The person must also prove they hold the key linked to the credential.
+
+**Research question.** Can SHIELD reduce waiting time and prompts while keeping every mandatory check and comparable error rates?
+
+## Start of every session
+
+1. Read `docs/PROGRESS.md`, then the current phase in `docs/FINAL_IMPLEMENTATION_PLAN.md`.
+2. Run `git status` and confirm the branch is `major-project-shield`.
+3. If the records and the code disagree, describe the difference and resolve it before continuing.
+
+| Document | Purpose |
+|---|---|
+| `docs/PROGRESS.md` | What is done, with evidence, and what is next |
+| `docs/FINAL_IMPLEMENTATION_PLAN.md` | 13 phases, dates, checkpoints, open decisions |
+| `docs/ARCHITECTURE.md` | SHIELD design (mostly planned) |
+| `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D17 |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 and 2 |
+| `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
+
+## Working rules
+
+- Do one phase at a time. Test it, update `docs/PROGRESS.md`, report, then stop.
+- Preserve existing work. Do not modify `main`. Do not push, publish or create releases unless the user explicitly asks.
+- Do not create a second Next.js app. Reuse `components/ui/`, `components/gsp/` and `lib/`.
+- Leave the published `pqc-js-benchmarks` repository unchanged.
+- Never commit private keys, `.env` files, local databases, face images or templates, or documents with names or enrolment numbers (such as the synopsis).
+
+## Architecture decisions
+
+1. **Local backend is allowed.** `rules.md` and `prd.md` say "client-side only". For SHIELD, one exception applies: a FastAPI service bound to `127.0.0.1`. Nothing may be sent to an external service.
+2. **Only the policy engine decides** GRANT, DENY or REVIEW. AI may rank optional checks that the policy already permits. It can never waive or override a mandatory check.
+3. **Fail closed.** Missing, invalid or unavailable mandatory evidence never leads to GRANT.
+4. **Three separate roles:** issuer, wallet (holder) and verifier, each with its own keys. The verifier's trusted issuer key is installed in advance and never taken from the credential or QR code.
+5. **The backend never trusts a browser's claim** that a signature is valid.
+6. **ML-DSA-65** signs credentials and holder proofs. **ML-KEM-768** is a separate key-establishment experiment.
+7. **The GSP ID is a label, not proof of identity.** It is not unique today (audit D2). SHIELD uses its own random identifiers.
+8. SQLite holds the register, challenges, decisions and hash-linked audit log.
+
+## Coding conventions
+
+**TypeScript:** strict mode, no `any`, explicit return types on exports, function components, Tailwind for styling, Vitest for tests. `rules.md` still applies except where this file differs.
+
+**Python:** type hints; Pydantic at the API boundary; separate `routes/`, `services/`, `database/`; pytest. Use the virtual environment at `backend/.venv` and pin versions in `backend/requirements.txt`.
+
+**Cryptography:** maintained libraries only. Do not write primitives by hand or alter the algorithms. Use an unambiguous serialization for anything signed. Import noble modules with the `.js` suffix; argument orders are in `rules.md` section 12.
+
+**Commits:** `<type>(<scope>): <description>`, one logical change each.
+
+## Research integrity
+
+- Never fabricate features, test output, measurements, plots or citations.
+- Record failures, negative results and checks that could not be run.
+- Label simulated values as simulated in the interface and in reports.
+- Use only fictional identities. Never use real Aadhaar data. Use only consented or licensed face data.
+- Keep training, validation and test groups separate by subject. Do not tune on the test set.
+- Z3 results apply only to the modelled states and assumptions. Do not claim production readiness, certified liveness or standards compliance.
+- Record a milestone as complete only once its evidence exists, using the actual date.
+
+## Hardware limits
+
+MacBook Air M1, 8 GB memory, 256 GB SSD. Local and offline after installation, with no paid APIs or cloud GPU. Run one heavy job at a time (build, training or solver). Keep neural networks under 100,000 trainable parameters.
+
+## Commands
+
+```bash
+npm run dev            # development server
+npx vitest run         # frontend and library tests
+npx tsc --noEmit       # typecheck
+npm run build          # production build
+npm run lint           # ESLint: 0 errors expected, warnings remain in older code
+npm run test:backend   # backend tests
+npm run backend        # local service on 127.0.0.1:8000
+```
+
+Database set-up commands are in `README.md`. After changing a model, add an Alembic migration; a test compares the two.

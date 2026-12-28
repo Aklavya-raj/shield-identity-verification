@@ -23,6 +23,7 @@
 - [Post-Quantum Cryptography](#post-quantum-cryptography)
 - [Global State](#global-state)
 - [Getting Started](#getting-started)
+- [SHIELD local service](#shield-local-service)
 - [Usage Flow](#usage-flow)
 - [Component Reference](#component-reference)
 - [Library Reference](#library-reference)
@@ -35,9 +36,11 @@
 
 ## Overview
 
-The **GSP Security Platform** is a fully client-side Next.js 16 (App Router) web application that simulates a **Gig Security Passport (GSP)** — a multi-layered digital identity framework inspired by government-grade identity systems.
+> **Now being extended into SHIELD** (Layered Identity Verification Framework for Secure Digital Identity Management), a B.Tech major project. The **Identity Register** tab uses a local service on this computer; every other tab still runs only in the browser. See [SHIELD local service](#shield-local-service) and [docs/PROGRESS.md](docs/PROGRESS.md).
 
-**No identity data is ever transmitted to a server.** Every cryptographic operation runs in the browser using the Web Crypto API, `js-sha3`, and `@noble/post-quantum`.
+The **GSP Security Platform** is a client-side Next.js 16 (App Router) web application that simulates a **Gig Security Passport (GSP)** — a multi-layered digital identity framework inspired by government-grade identity systems.
+
+**No identity data leaves this computer.** The Identity Register tab sends made-up records to a local service on `127.0.0.1`. Every cryptographic operation runs in the browser using the Web Crypto API, `js-sha3`, and `@noble/post-quantum`.
 
 ---
 
@@ -45,11 +48,11 @@ The **GSP Security Platform** is a fully client-side Next.js 16 (App Router) web
 
 | Feature | Description |
 |---|---|
-| 🔐 **Input Validator** | Validates Aadhaar (Luhn-like checksum), PAN (`[A-Z]{5}[0-9]{4}[A-Z]`), DOB (18+ check), Email (RFC 5322), and Indian phone numbers (10-digit). Masks values before storing in state. |
+| 🔐 **Input Validator** | Validates Aadhaar (Verhoeff checksum), PAN (`[A-Z]{5}[0-9]{4}[A-Z]`), DOB (18+ check), Email (basic format), and Indian phone numbers (10-digit). Masks values before storing in state. |
 | 🧬 **Biometric Capture** | Live webcam feed (MediaDevices API) with CSS scan overlay; captures a JPEG frame via Canvas API and computes its SHA-256 hash entirely client-side. Image is never transmitted. |
 | ⚙️ **Encryption Pipeline** | Animated 5-stage pipeline: Input Processing → CIV Generation → HMAC-SHA3 → CRC32 Checksum → GSP ID Output. Supports **Simulated** (`SIM`) and **Real** (`REAL`) crypto modes. |
 | 🪪 **7-Layer Identity Mode** | Optional opt-in toggle. SHA3-512 biometric binding, HMAC-SHA3 sovereign root key, time-evolving salt, namespace binding, Base32-Crockford + CRC16 human-safe ID. |
-| 📱 **QR Generator** | H-level error-correction QR code (`qrcode.react`) encoding passport metadata; in-app integrity verification returning `VERIFIED` / `TAMPERED` status. |
+| 📱 **QR Generator** | H-level error-correction QR code (`qrcode.react`) encoding passport metadata; the in-app check is **simulated** and always returns `VERIFIED`. |
 | 🆔 **ID Card Designer** | Visual GSP card with biometric photo, GSP ID, masked Aadhaar, validity dates, and embedded QR. Print/Download and JSON export supported. |
 | 📊 **Security Dashboard** | Live stats: total operations, success rate, entropy level (220–260 bits), active sessions, and system component status grid. |
 | 🗂️ **Audit Trail** | Append-only, color-coded reverse-chronological event timeline. Events: `INPUT_VALIDATION`, `BIOMETRIC_CAPTURE`, `ENCRYPTION_STAGE`, `QR_GENERATION`, `PQC_*`. Accessible via `window.__GSP_AUDIT__`. |
@@ -80,7 +83,7 @@ The **GSP Security Platform** is a fully client-side Next.js 16 (App Router) web
 | **Testing** | [Vitest](https://vitest.dev/) | 1.x |
 | **Analytics** | Vercel Analytics | 1.3.1 |
 | **Fonts** | Geist Sans, Geist Mono, Source Serif 4 (via `next/font`) | — |
-| **Package Manager** | npm (primary) / pnpm | — |
+| **Package Manager** | npm | — |
 
 ---
 
@@ -116,6 +119,9 @@ Algorithms/
 │   ├── pqc.ts               # ML-DSA-65 sign/verify · ML-KEM-768 encap/decap
 │   └── utils.ts             # cn() helper (clsx + tailwind-merge)
 │
+├── lib/shield/api/          # Typed client for the local service
+├── components/shield/       # Identity Register screen
+├── backend/                 # FastAPI service: routes, services, database, schemas, tests
 ├── hooks/
 │   └── use-toast.ts         # Toast notification hook
 │
@@ -304,8 +310,9 @@ State is **not persisted** — refreshing the page resets everything. Do not int
 
 ### Prerequisites
 
-- **Node.js** >= 18
-- **npm** (primary) or **pnpm**
+- **Node.js** 22 or later
+- **npm**
+- **Python** 3.14 for the local service
 
 ### Install
 
@@ -316,17 +323,12 @@ cd Algorithms
 
 # Install with npm
 npm install
-
-# — or — pnpm
-pnpm install
 ```
 
 ### Development
 
 ```bash
 npm run dev
-# or
-pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -339,6 +341,53 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm run build
 npm run start
 ```
+
+---
+
+## SHIELD local service
+
+A FastAPI service with a SQLite register for fictional students, public keys, credentials, expiry, revocation, verification sessions, one-time challenges, decisions and a hash-linked audit log. It listens only on `127.0.0.1` and accepts requests only from the local frontend.
+
+**What it does not do yet:** check issuer or holder signatures. It therefore answers only `DENY` or `REVIEW`, never `GRANT`.
+
+### First-time setup
+
+Run from the project folder:
+
+```bash
+npm install
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+backend/.venv/bin/python -m backend.manage migrate
+backend/.venv/bin/python -m backend.manage set-issuer-password
+backend/.venv/bin/python -m backend.manage seed
+```
+
+`seed` adds four made-up students: two with active credentials, one expired and one revoked. Their keys are placeholders that cannot sign anything.
+
+### Start it
+
+Use two Terminal windows, both in the project folder:
+
+```bash
+npm run backend     # window 1: http://127.0.0.1:8000/health
+npm run dev         # window 2: http://localhost:3000
+```
+
+Open the **Identity Register** tab and sign in with the issuer password. Stop either one with Control-C.
+
+### Other commands
+
+```bash
+npm run test:backend                                  # backend tests
+backend/.venv/bin/python -m backend.manage check-audit  # check the audit log's links
+```
+
+To show the sign-in expiring, start the service with `npm run backend -- --sign-in-minutes 1`. The usual 30 minutes can be shortened, not extended.
+
+Step-by-step demonstrations are in [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), and [docs/IDENTITY_RECORD_TRACE.md](docs/IDENTITY_RECORD_TRACE.md) shows where the minor project ends and SHIELD begins.
+
+The register is `backend/.data/shield.db`. Git ignores it. Run `migrate` again after updating the code.
 
 ---
 
@@ -374,7 +423,7 @@ Follow this step-by-step sequence to generate a complete GSP passport:
 ### Step 5 — QR Generator
 1. Navigate to the **QR Generator** tab
 2. Click **Generate QR Code** → H-level error-correction QR is rendered
-3. Click **Verify & Scan QR** → returns `VERIFIED` or `TAMPERED` status
+3. Click **Verify & Scan QR** → simulated: always returns `VERIFIED`
 
 ### Step 6 — Audit Trail
 1. Navigate to the **Audit Trail** tab
@@ -454,7 +503,7 @@ The **Security Dashboard** tab shows live stats and system component status. The
 
 ## Testing
 
-The project uses **Vitest** (not Jest). Config is in `package.json` under `"test"`. Web Crypto API is available in Vitest via the `jsdom` environment. Node 20+ is required for `@noble/post-quantum` (uses `globalThis.crypto`).
+The project uses **Vitest** (not Jest). Config is in `package.json` under `"test"`. Web Crypto API is provided by Node.js. Node 20+ is required for `@noble/post-quantum` (uses `globalThis.crypto`).
 
 ```bash
 # Run all tests
@@ -471,6 +520,8 @@ npx vitest --watch
 | `test/pipeline.test.ts` | `runPipelineSteps` — simulated + real crypto modes |
 | `test/id-card.test.ts` | `formatGspId` output formatting |
 | `test/pqc.test.ts` | **31 tests**: ML-DSA-65 keygen / sign / verify (incl. tamper detection); ML-KEM-768 keygen / encap / decap round-trip; `toHex` / `fromHex` utils. Tests assert on sizes and logical outcomes — never on exact byte values (keygen is random). |
+| `test/validation.test.ts` | Aadhaar checksum and masking, age calculation |
+| `test/shield-client.test.ts` | Typed client for the local service |
 | `test/e2e.test.ts` | End-to-end integration: input → pipeline → GSP ID output |
 
 ---
@@ -483,7 +534,9 @@ npx vitest --watch
 | **build** | `npm run build` | Production build |
 | **start** | `npm run start` | Start production server |
 | **test** | `npm run test` | Run Vitest test suite |
-| **lint** | `npm run lint` | Run ESLint + TypeScript checks |
+| **lint** | `npm run lint` | Run ESLint |
+| **backend** | `npm run backend` | Start the local service |
+| **test:backend** | `npm run test:backend` | Run the backend tests |
 
 ---
 
@@ -503,13 +556,13 @@ npx vitest --watch
 
 > This platform is an **educational and demonstration tool** for cryptographic identity systems. It is not production-ready as-is.
 
-- **All crypto is client-side.** No identity data is ever sent over a network. No backend exists.
-- **Input values are masked** in state before storage (e.g. `1234****56`).
+- **Nothing leaves this computer.** Only the Identity Register tab uses a backend, and it runs on `127.0.0.1`.
+- **Input values are masked** before they leave the input form. For Aadhaar only the last four digits are kept. The unsalted SHA-256 of the input is still kept and exported, and could be reversed by guessing, so never enter real numbers.
 - **Biometric images are never transmitted.** Processed via Canvas API in the browser only.
 - **Simulated mode** (`SIM`) generates random values — always clearly distinguished from real crypto (`REAL`) via badges in the Stage Inspector.
 - **Demo salts** (`demo_national_root_key`, `master_salt`) are intentionally committed as insecure demo values. Replace with cryptographically random 32-byte values for any real deployment.
 - **PQC keypairs are ephemeral.** For production: store ML-DSA secret keys in an HSM; distribute ML-KEM public keys via a trusted certificate authority.
-- **Audit log is append-only.** Never filter or delete `gspData.auditEvents` — this would break tamper-evidence. Also synced to `window.__GSP_AUDIT__` for browser DevTools inspection.
+- **Two audit logs.** The Audit Trail tab shows this page's activity and is cleared on refresh. The register's log is saved in SQLite and each entry is linked to the one before it by a hash.
 - **`sha256Hex` is async.** Never call it synchronously. PQC operations (`signGspId`, `verifyGspId`, `kemEncapsulate`, etc.) are **synchronous** — do not `await` them.
 
 ---

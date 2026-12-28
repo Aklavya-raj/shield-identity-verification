@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 784" width="1140" height="784" role="img" aria-label="An identity record in the minor project lives only in page memory and its verified labels check little; SHIELD adds a local service and saved register that issuers and verifiers can both query." font-family="Helvetica, Arial, sans-serif"><defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e293b"/></marker><marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker></defs>
+<rect width="1140" height="784" fill="#ffffff"/>
+<text x="40" y="34" font-size="18" fill="#1e293b" font-weight="700" text-anchor="start">One fictional record through the minor project, and where SHIELD begins</text>
+<text x="40" y="55" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Red: what a label claims, then what is really checked. Traced on 28 December 2026.</text>
+<rect x="40" y="80" width="250" height="104" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="52" y="101" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Input form</text>
+<text x="52" y="119" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Number, name, role, region</text>
+<text x="52" y="135" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Checks digits and checksum</text>
+<text x="52" y="151" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">&quot;Verified ✓&quot;: the format is valid</text>
+<text x="52" y="167" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">Not whose number it is</text>
+<rect x="40" y="204" width="250" height="104" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="52" y="225" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Camera</text>
+<text x="52" y="243" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">One photo, hashed as a file</text>
+<text x="52" y="259" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">&quot;Confidence 98.5%&quot;: fixed text</text>
+<text x="52" y="275" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">No face is compared</text>
+<rect x="40" y="328" width="250" height="104" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="52" y="349" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Encryption pipeline</text>
+<text x="52" y="367" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Hashes the values it is given</text>
+<text x="52" y="383" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">Default mode: random characters</text>
+<text x="52" y="399" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">7-layer ID: only role, region, year</text>
+<rect x="430" y="80" width="230" height="352" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="442" y="102" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Page memory</text>
+<text x="442" y="124" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">The only place the record lives:</text>
+<text x="442" y="142" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="442" y="160" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Form data, number masked</text>
+<text x="442" y="178" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">SHA-256 of the full number</text>
+<text x="442" y="196" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Photo and its hash</text>
+<text x="442" y="214" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Pipeline values</text>
+<text x="442" y="232" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Event list</text>
+<text x="442" y="250" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="442" y="268" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">No cookies or browser storage</text>
+<text x="442" y="286" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">No requests to a service</text>
+<text x="442" y="304" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="442" y="322" font-size="11.5" fill="#1e293b" font-weight="700" text-anchor="start">A refresh erases all of it</text>
+<rect x="800" y="80" width="300" height="72" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="812" y="101" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">ID card</text>
+<text x="812" y="119" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Name, role, region, photo, masked number,</text>
+<text x="812" y="135" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">GSP ID. Its QR holds only the GSP ID</text>
+<rect x="800" y="168" width="300" height="88" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="812" y="189" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">QR code tab</text>
+<text x="812" y="207" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Input hash and &quot;encrypted: true&quot;, in plain JSON</text>
+<text x="812" y="223" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">&quot;VERIFIED, PASSED&quot;: always, after 1.5 s</text>
+<text x="812" y="239" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">The code is never read</text>
+<rect x="800" y="272" width="300" height="72" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="812" y="293" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Exports</text>
+<text x="812" y="311" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Card JSON: card fields, no number or photo</text>
+<text x="812" y="327" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Mentor JSON: hashes, form data, events</text>
+<rect x="800" y="360" width="300" height="72" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+<text x="812" y="381" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Audit trail tab</text>
+<text x="812" y="399" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Actions and stage values, page only</text>
+<text x="812" y="415" font-size="11.5" fill="#b91c1c" font-weight="600" text-anchor="start">&quot;generated and verified&quot;: logged unchecked</text>
+<line x1="290" y1="132" x2="427" y2="132" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="358.5" y="111" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">masked number,</text>
+<text x="358.5" y="125" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">hash, card fields</text>
+<line x1="290" y1="256" x2="427" y2="256" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="358.5" y="249" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">photo, file hash</text>
+<line x1="430" y1="366" x2="293" y2="366" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="361.5" y="359" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">hashes, role, region</text>
+<line x1="290" y1="400" x2="427" y2="400" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="358.5" y="393" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">five values</text>
+<line x1="660" y1="116" x2="797" y2="116" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="728.5" y="109" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">card fields, GSP ID</text>
+<line x1="660" y1="212" x2="797" y2="212" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="728.5" y="205" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">input hash</text>
+<line x1="660" y1="308" x2="797" y2="308" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="728.5" y="301" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">all but the photo</text>
+<line x1="660" y1="396" x2="797" y2="396" stroke="#1e293b" stroke-width="1.5" marker-end="url(#k)"/>
+<text x="728.5" y="389" font-size="11" fill="#1e293b" font-weight="400" text-anchor="middle">events</text>
+<line x1="40" y1="462" x2="1100" y2="462" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="40" y="484" font-size="12.5" fill="#b91c1c" font-weight="700" text-anchor="start">The minor project ends here. Nothing above crosses this line, so nobody else can check, expire or revoke a record.</text>
+<rect x="40" y="510" width="250" height="88" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="531" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Issuer, signed in</text>
+<text x="52" y="549" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Registers, corrects, issues, revokes</text>
+<text x="52" y="565" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Sees the student and full history</text>
+<text x="52" y="581" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Screen clears when the sign-in ends</text>
+<rect x="40" y="622" width="250" height="88" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="52" y="643" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">Verifier, no sign-in</text>
+<text x="52" y="661" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Asks about one credential ID</text>
+<text x="52" y="677" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Sees ID, status and time checked</text>
+<text x="52" y="693" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">No name, reference or reason</text>
+<rect x="430" y="510" width="230" height="200" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="442" y="531" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">SHIELD local service</text>
+<text x="442" y="549" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">127.0.0.1 only</text>
+<text x="442" y="565" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="442" y="581" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Works out the status afresh</text>
+<text x="442" y="597" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">for every question:</text>
+<text x="442" y="613" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">revoked, expired or active</text>
+<text x="442" y="629" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="442" y="645" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Decides DENY or REVIEW,</text>
+<text x="442" y="661" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">never GRANT yet</text>
+<rect x="800" y="510" width="300" height="200" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+<text x="812" y="531" font-size="13.5" fill="#1e293b" font-weight="700" text-anchor="start">SQLite register</text>
+<text x="812" y="549" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Survives refresh and restart</text>
+<text x="812" y="565" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="812" y="581" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Random student and credential IDs</text>
+<text x="812" y="597" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Reference: can be corrected</text>
+<text x="812" y="613" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Public keys only, no private keys</text>
+<text x="812" y="629" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Credential versions, expiry, revocation</text>
+<text x="812" y="645" font-size="11.5" fill="#475569" font-weight="400" text-anchor="start">Hash-linked audit log: codes and IDs only</text>
+<line x1="290" y1="554" x2="427" y2="554" stroke="#0f766e" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="358.5" y="547" font-size="11" fill="#0f766e" font-weight="400" text-anchor="middle">changes</text>
+<line x1="290" y1="650" x2="427" y2="650" stroke="#0f766e" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="358.5" y="643" font-size="11" fill="#0f766e" font-weight="400" text-anchor="middle">credential ID</text>
+<line x1="430" y1="684" x2="293" y2="684" stroke="#0f766e" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="361.5" y="677" font-size="11" fill="#0f766e" font-weight="400" text-anchor="middle">ID, status, time</text>
+<line x1="660" y1="554" x2="797" y2="554" stroke="#0f766e" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="728.5" y="547" font-size="11" fill="#0f766e" font-weight="400" text-anchor="middle">saves, logs</text>
+<line x1="800" y1="650" x2="663" y2="650" stroke="#0f766e" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="731.5" y="643" font-size="11" fill="#0f766e" font-weight="400" text-anchor="middle">current record</text>
+<text x="40" y="742" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Still missing below the line: signatures on credentials (Phase 3), proof that the holder has the key and a real QR check (Phase 4),</text>
+<text x="40" y="760" font-size="12" fill="#475569" font-weight="400" text-anchor="start">and face comparison (Phase 6). An active record is not yet proof of identity.</text>
+</svg>

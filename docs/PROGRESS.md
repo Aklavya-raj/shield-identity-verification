@@ -1,0 +1,103 @@
+# SHIELD progress log
+
+**Current state:** Phases 1 and 2 complete. **Next:** Phase 3, signed credentials, when the user asks for it. Settle O1 first.
+
+To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
+
+| Phase | Planned | Status | Finished |
+|---|---|---|---|
+| 1 Audit and planning | 14–20 Dec 2026 | Complete | 28 Dec 2026 |
+| 2 Identity register | 21–27 Dec 2026 | Complete | 28 Dec 2026 |
+| 3 Signed credentials | 28 Dec–3 Jan | Not started | |
+| 4 Holder proof | 4–10 Jan | Not started | |
+| 5 Policy and Z3 | 11–17 Jan | Not started | |
+| 6 Face comparison | 18–24 Jan | Not started | |
+| 7 Synthetic data | 25–31 Jan | Not started | |
+| 8 Risk models | 1–7 Feb | Not started | |
+| 9 Adaptive ranking | 8–14 Feb | Not started | |
+| 10 Benchmarking | 15–21 Feb | Not started | |
+| 11 QR and frontend | 22–28 Feb | Not started | |
+| 12 Experiments | 1–7 Mar | Not started | |
+| 13 Final review | 8–12 Mar | Not started | |
+
+## Phase 1: 28 December 2026
+
+**Done**
+- Created local branch `major-project-shield` and committed the earlier minor project work as a baseline (`b5134f6`). `main` is unchanged and nothing was pushed.
+- Audited the source, tests, documents and tooling. Found 15 defects, D1 to D15.
+- Wrote `CLAUDE.md` and four documents in `docs/`. Added an entry to `memory.md`.
+- Created a Python 3.14 virtual environment at `backend/.venv` with FastAPI, uvicorn, httpx and pytest, for Phase 2. Git ignores it.
+
+**Evidence**
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | 43 of 43 passed |
+| `npx tsc --noEmit` | Passed |
+| `npm run build` | Passed |
+| Built app, request `/` | HTTP 200 |
+| `npm run lint` | Failed: ESLint not installed |
+| 7-layer ID with two different people | Same ID both times (D2) |
+| HMAC-SHA3 against Python `hmac` | Differs for keys over 136 bytes (D4) |
+| Later Python packages on M1, Python 3.14 | All resolve in a dry run; not installed |
+
+**Not tested:** interface clicks, live camera, offline use, Node.js 22.
+
+No SHIELD feature code was written in this phase.
+
+## Phase 2: 28 December 2026
+
+**Done**
+- FastAPI service in `backend/` with separate routes, services, schemas, database models, an Alembic migration and tests.
+- Register for fictional students, references, ML-DSA-65 public keys, credentials, expiry, revocation, sessions, one-time challenges, decisions and hash-linked audit events.
+- Issuer password (scrypt) with a 30-minute sign-in, needed to enrol, issue, revoke and read the audit log.
+- Commands: `migrate`, `set-issuer-password`, `seed`, `check-audit`, `serve`.
+- Typed client in `lib/shield/api/` and an Identity Register tab. The existing tabs remain.
+- Fixed D3, D8, D10, D13. D2, D9, D14 and D15 are partly addressed; see `CURRENT_PROJECT_AUDIT.md`.
+
+**Checkpoint met:** in the browser, a credential was issued as active, then revoked, and a fresh status query returned revoked.
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 72 of 72 passed |
+| Frontend tests | 56 of 56 passed (43 earlier, 13 new) |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Six safety rules broken on purpose, one at a time | Tests failed each time, as they should |
+| Browser run in headless Chrome | Passed; no page errors and no requests to other computers |
+
+**Limits**
+- No signature is checked, so decisions are only DENY or REVIEW. Consuming a challenge does not show who replied.
+- Issuing in the interface creates a key pair and discards the private half, because there is no wallet yet.
+- The audit log cannot show by itself that its newest entries were removed. Someone who can edit the database file could rebuild it.
+- The verification routes need no sign-in. Any program on this computer can start sessions.
+
+**Not tested:** Node.js 22, live camera, Safari and Firefox, running with the network off.
+
+**Open:** `npm audit` reports known vulnerabilities in Next.js 16.0.10 and other packages. Upgrading is a separate decision. `pnpm-lock.yaml` is out of date and unused, and is kept until the user agrees to remove it.
+
+### Additions to Phases 1 and 2: 28 December 2026
+
+**Done**
+- `IDENTITY_RECORD_TRACE.md` and its diagram: one fictional record followed from the form to the card, QR code, exports and audit trail. Found D17.
+- Identity Register tab: look up and correct a reference, and a Verifier view that needs no sign-in.
+- The issuer's records now clear from the screen when the sign-in ends. Before, they stayed until the next request.
+- `serve --sign-in-minutes 1-30`, to demonstrate expiry. It can only shorten the sign-in.
+- Fixed: `seed` failed with `duplicate_public_key` if a demo student's reference had been corrected.
+- `DEMO_GUIDE.md` with the steps for each demonstration.
+
+**Evidence**
+
+| Check | Result |
+|---|---|
+| Backend tests | 78 of 78 passed (6 new). The new seed test fails with the old code |
+| Frontend tests | 56 of 56 passed |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Reference correction in headless Chrome | Old reference not found; same student ID, credential ID and status under the new one |
+| Restart in headless Chrome | Original still revoked, replacement active |
+| Expiry in headless Chrome | Records cleared with no request sent; verifier could still check. Used a 15-second sign-in; the one-minute option was checked separately |
+
+**No automatic test:** clearing the screen at expiry. The trace used Chrome's test pattern, not a real camera.

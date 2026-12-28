@@ -162,6 +162,7 @@ page.tsx (gspData state)
 | 2026-09-22 | Added PQC layer: `lib/pqc.ts`, `components/gsp/pqc-layer.tsx`, `test/pqc.test.ts` | AI + Owner | Demonstrate NIST FIPS 203 + FIPS 204 quantum-safe cryptography |
 | 2026-09-22 | Used `@noble/post-quantum` v0.7.1 for PQC | AI + Owner | Pure TS, audited, browser-safe, FIPS-compliant, no WASM overhead |
 | 2026-09-22 | Chose ML-DSA-65 + ML-KEM-768 (not SLH-DSA/SPHINCS+) | AI + Owner | Lattice-based algorithms have smaller key sizes and faster ops than hash-based SPHINCS+ |
+| 2026-12-28 | Started the major project, SHIELD, on branch `major-project-shield`. A local FastAPI service on 127.0.0.1 is now allowed (exception to 2.1). See `CLAUDE.md` and `docs/PROGRESS.md` | Owner + AI | Extends this project under the same official title; those files hold the current status |
 | — | Use TailwindCSS 4 (not v3) | Owner | Leverage modern CSS features (oklch, `@layer`, native nesting) |
 | — | Use Radix UI + shadcn/ui | Owner | Accessible primitives without reinventing components |
 | — | Framer Motion for animations | Owner | Fine-grained animation control for pipeline stages |
