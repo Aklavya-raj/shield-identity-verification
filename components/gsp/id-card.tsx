@@ -1,10 +1,10 @@
 "use client"
 
 import { QRCodeCanvas } from "qrcode.react"
-import type { IdCardData } from "@/lib/types"
+import type { IdCardData, ProvenanceSource } from "@/lib/types"
 
 /** Only the final stage's value is needed; full PipelineOutputs also satisfies this. */
-type GspIdSource = { output?: { value?: string } }
+type GspIdSource = { output?: { value?: string; provenance?: { source: ProvenanceSource } } }
 
 interface IDCardProps {
   data?: IdCardData
@@ -17,6 +17,7 @@ export function formatGspId(pipelineOutputs: GspIdSource | null | undefined): st
 
 export default function IDCard({ data = {}, pipelineOutputs = {} }: IDCardProps) {
   const gspId = formatGspId(pipelineOutputs)
+  const simulated = pipelineOutputs.output?.provenance?.source === "simulated"
   const name = data.name || "FULL NAME"
   const role = data.role || "ROLE"
   const region = data.region || "REGION"
@@ -45,7 +46,7 @@ export default function IDCard({ data = {}, pipelineOutputs = {} }: IDCardProps)
             </div>
 
             <div className="bg-white rounded p-2 shadow-md">
-              <QRCodeCanvas value={JSON.stringify({ id: gspId })} size={88} level="H" includeMargin={false} />
+              <QRCodeCanvas value={JSON.stringify(simulated ? { id: gspId, simulated } : { id: gspId })} size={88} level="H" includeMargin={false} />
             </div>
           </div>
 
@@ -74,7 +75,10 @@ export default function IDCard({ data = {}, pipelineOutputs = {} }: IDCardProps)
                 </div>
 
                 <div className="col-span-2 p-3 rounded bg-slate-800/10 border border-slate-700/10">
-                  <div className="text-xs text-slate-400">GSP ID</div>
+                  <div className="text-xs text-slate-400">
+                    GSP ID
+                    {simulated && <span className="ml-2 font-bold text-yellow-300">SIMULATED: random text, not a real ID</span>}
+                  </div>
                   <div className="mt-2 flex items-center justify-between">
                     <div className="px-4 py-2 bg-white/10 border border-slate-700/20 rounded-md font-mono text-lg tracking-wider text-slate-50">{gspId}</div>
                     <div className="w-10 h-8 bg-yellow-400 rounded shadow-inner border border-slate-600" />
@@ -105,7 +109,7 @@ export default function IDCard({ data = {}, pipelineOutputs = {} }: IDCardProps)
             <button
               className="px-4 py-2 rounded bg-slate-700 text-white text-sm"
               onClick={() => {
-                const payload = { id: gspId, name, role, region, validFrom, validTo, company }
+                const payload = { id: gspId, simulated, name, role, region, validFrom, validTo, company }
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
                 const url = URL.createObjectURL(blob)
                 const a = document.createElement('a')

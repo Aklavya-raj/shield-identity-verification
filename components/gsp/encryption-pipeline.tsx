@@ -53,7 +53,7 @@ const STAGES: { id: StageId; name: string; description: string; color: string }[
   {
     id: "output",
     name: "GSP ID Output",
-    description: "Final encrypted passport",
+    description: "ID label made from the earlier stages",
     color: "from-pink-500 to-red-500",
   },
 ]
@@ -99,7 +99,7 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
           stageId: STAGES[i].id,
           name: STAGES[i].name,
           status: "success",
-          details: `Completed: ${STAGES[i].name}`,
+          details: `Completed: ${STAGES[i].name}${useRealCrypto ? "" : " (simulated)"}`,
           pipelineId: pipelineRunId,
           value: stageOutput?.value || null,
           timestamp: stageOutput?.timestamp || new Date().toISOString(),
@@ -130,6 +130,19 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
 
   return (
     <div className="space-y-8">
+      <div
+        role="status"
+        className={`p-4 rounded-xl border text-sm ${
+          useRealCrypto
+            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+            : "bg-yellow-500/10 border-yellow-500/30 text-yellow-300"
+        }`}
+      >
+        {useRealCrypto
+          ? "Real mode: the next run computes every value from your input with the cryptographic libraries."
+          : "Simulated mode: the next run shows random text for demonstration. Nothing is computed from your input. Tick “Use real crypto” for real values."}
+      </div>
+
       {/* Pipeline Visualization */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -195,6 +208,9 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
                     transition={{ duration: 0.3 }}
                     className="mt-4 pt-4 border-t border-white/10"
                   >
+                    <p className="text-xs font-bold text-white mb-1">
+                      {stageData[stage.id]?.provenance.source === "simulated" ? "SIM: random text" : "REAL"}
+                    </p>
                     <p className="text-xs text-white/70 font-mono break-all">{stageData[stage.id]?.value}</p>
                   </motion.div>
                 )}
@@ -233,10 +249,11 @@ export default function EncryptionPipeline({ data, onStageComplete, onPipelineUp
           />
         </div>
         <div className="flex items-center gap-3 px-2">
-          <label className="text-sm text-slate-300">Use 7-layer ID flow (identity mode)</label>
+          <label className="text-sm text-slate-300">Use 7-layer ID flow (needs real crypto)</label>
           <input
             type="checkbox"
-            checked={useIdentityMode}
+            checked={useRealCrypto && useIdentityMode}
+            disabled={!useRealCrypto}
             onChange={(e) => setUseIdentityMode(e.target.checked)}
             className="w-5 h-5"
           />

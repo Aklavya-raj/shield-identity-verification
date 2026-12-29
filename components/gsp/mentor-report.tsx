@@ -1,7 +1,7 @@
 "use client"
 
 import { jsPDF } from "jspdf"
-import type { AuditLogEntry, GspData, PipelineOutputs } from "@/lib/types"
+import type { AuditLogEntry, GspData, PipelineOutputs, StageOutput } from "@/lib/types"
 
 interface MentorReportProps {
   pipelineOutputs: PipelineOutputs | null
@@ -11,12 +11,15 @@ interface MentorReportProps {
 
 export default function MentorReport({ pipelineOutputs, auditLog, gspData }: MentorReportProps) {
   const buildChecklist = () => {
-    const items = []
-    items.push({ name: "Input hash present", ok: !!pipelineOutputs?.input?.value })
-    items.push({ name: "CIV derived", ok: !!pipelineOutputs?.civ?.value })
-    items.push({ name: "HMAC computed", ok: !!pipelineOutputs?.hmac?.value })
-    items.push({ name: "Checksum computed", ok: !!pipelineOutputs?.checksum?.value })
-    items.push({ name: "Final output", ok: !!pipelineOutputs?.output?.value })
+    const items: { name: string; ok: boolean; simulated?: boolean }[] = []
+    const stage = (name: string, output: StageOutput | undefined): void => {
+      items.push({ name, ok: !!output?.value, simulated: output?.provenance.source === "simulated" })
+    }
+    stage("Input hash present", pipelineOutputs?.input)
+    stage("CIV derived", pipelineOutputs?.civ)
+    stage("HMAC computed", pipelineOutputs?.hmac)
+    stage("Checksum computed", pipelineOutputs?.checksum)
+    stage("Final output", pipelineOutputs?.output)
     items.push({ name: "Biometric linked", ok: !!gspData?.biometricHash })
     items.push({ name: "Audit entries", ok: (auditLog || []).length > 0 })
     return items
@@ -29,7 +32,7 @@ export default function MentorReport({ pipelineOutputs, auditLog, gspData }: Men
     const items = buildChecklist()
     doc.setFontSize(11)
     items.forEach((it, i) => {
-      doc.text(`${i + 1}. ${it.name} — ${it.ok ? "OK" : "MISSING"}`, 10, 30 + i * 8)
+      doc.text(`${i + 1}. ${it.name} — ${it.simulated ? "SIMULATED" : it.ok ? "OK" : "MISSING"}`, 10, 30 + i * 8)
     })
     doc.save(`gsp-checklist-${Date.now()}.pdf`)
   }
@@ -52,9 +55,9 @@ export default function MentorReport({ pipelineOutputs, auditLog, gspData }: Men
       <h3 className="text-lg font-bold text-white mb-4">Mentor Checklist</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
         {items.map((it, i) => (
-          <div key={i} className={`p-3 rounded border ${it.ok ? "border-emerald-500/30 bg-emerald-500/5" : "border-red-500/30 bg-red-500/5"}`}>
+          <div key={i} className={`p-3 rounded border ${it.simulated ? "border-yellow-500/30 bg-yellow-500/5" : it.ok ? "border-emerald-500/30 bg-emerald-500/5" : "border-red-500/30 bg-red-500/5"}`}>
             <p className="text-sm">{it.name}</p>
-            <p className={`text-xs font-semibold ${it.ok ? "text-emerald-400" : "text-red-400"}`}>{it.ok ? "OK" : "Missing"}</p>
+            <p className={`text-xs font-semibold ${it.simulated ? "text-yellow-300" : it.ok ? "text-emerald-400" : "text-red-400"}`}>{it.simulated ? "Simulated" : it.ok ? "OK" : "Missing"}</p>
           </div>
         ))}
       </div>

@@ -55,7 +55,7 @@ import { openSealed, seal } from "@/lib/shield/key-establishment"
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface PqcLayerProps {
-  gspData?: { gspId?: string; inputHash?: string } | null
+  gspData?: { gspId?: string; inputHash?: string; simulated?: boolean } | null
   onLog?: (log: {
     action: string
     status: string
@@ -1054,6 +1054,13 @@ export default function PqcLayer({ gspData, onLog }: PqcLayerProps) {
     gspData?.inputHash ||
     "GSP-DEMO-A3M9KQ2R-1F4C (run pipeline to use real GSP ID)"
 
+  // Real signatures say nothing about whether the signed text itself is real.
+  const messageNote = gspData?.simulated
+    ? "The text to sign is simulated: random text from the pipeline's simulated mode."
+    : !gspData?.gspId && !gspData?.inputHash
+      ? "The text to sign is a placeholder, because the pipeline has not been run."
+      : null
+
   const panels = [
     {
       id: "dsa" as const,
@@ -1122,6 +1129,15 @@ export default function PqcLayer({ gspData, onLog }: PqcLayerProps) {
           </div>
         </div>
       </motion.div>
+
+      <div role="note" className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm text-amber-200 space-y-1">
+        <p>
+          These are real library operations with temporary keys made in this tab. This is a demonstration, not the
+          university issuer: a “VALID” result here does not make a credential. Signed credentials are on the Identity
+          Register tab.
+        </p>
+        {messageNote && <p className="font-semibold">{messageNote}</p>}
+      </div>
 
       {/* Panel switcher */}
       <div className="flex gap-3">

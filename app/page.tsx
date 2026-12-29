@@ -235,7 +235,11 @@ export default function GSPPage() {
           )}
           {activeTab === "pqc" && (
             <PqcLayer
-              gspData={{ gspId: pipelineOutputs?.output?.value, inputHash: gspData?.hash }}
+              gspData={{
+                gspId: pipelineOutputs?.output?.value,
+                inputHash: gspData?.hash,
+                simulated: pipelineOutputs?.output?.provenance.source === "simulated",
+              }}
               onLog={handleAddLog}
             />
           )}

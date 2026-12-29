@@ -197,6 +197,7 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 - D2, D7, D16: the pipeline uses random secrets made for each page visit (`lib/page-secrets.ts`). They are never exported.
 - D12, crypto part: published vectors for ML-KEM-768 and HMAC-SHA3-256, and known values worked out separately in Python for the pipeline and GSP ID.
 - D18: masked phone and PAN values keep only the last two characters. Dates and email addresses are hidden completely.
+- Simulated pipeline values are labelled wherever they appear: the pipeline, ID card, its QR code and file, Mentor Checklist, activity log and PQC tab. The 7-layer option is off unless real crypto is on. The PQC tab says its keys are temporary and not the issuer's.
 - D19: the 7-layer formula now uses the root key and time salt as HMAC keys. The identity training data, its generator and notebook were updated to match, including the D4 fix. The other three datasets came out unchanged.
 
 **Evidence** (Node.js 26.1.0, Python 3.14.7)
@@ -204,13 +205,14 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 | Check | Result |
 |---|---|
 | Backend tests | 195 of 195 passed |
-| Frontend tests | 162 of 162 passed |
+| Frontend tests | 164 of 164 passed |
 | Experiment, 200 rounds in each of four directions | 800 of 800 opened; 3,200 of 3,200 changed or misdirected messages refused |
 | Typecheck, production build | Passed |
 | `npm run lint` | 0 errors, 22 warnings, all in earlier code |
 | Twelve rules broken on purpose, one at a time | Tests failed each time, as they should |
 | App against the Python training data | All 45 identity records match |
-| Headless Chrome | All five input types were masked in both exports. Two people got different IDs, and the same person the same one; a refresh changed it; no plain hash in the export; changed message refused; no page errors or outside requests |
+| Built page files searched for issuer key material | None found. No key, database or `.env` file is in Git history |
+| Headless Chrome | Simulated labels appear in simulated mode and not in real mode. All five input types were masked in both exports. Two people got different IDs, and the same person the same one; a refresh changed it; no plain hash in the export; changed message refused; no page errors or outside requests |
 
 **Limits:** the pipeline's hash and GSP ID now change on every refresh. The encrypted message does not show who sent it. Speed was not measured.
 
