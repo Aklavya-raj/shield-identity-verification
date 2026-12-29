@@ -65,6 +65,9 @@ function HolderCheckResult({ holderCheck }: { holderCheck: HolderCheck }): React
             {state.decision.checks?.holder_proof === "passed" ? "Holder proven. " : "Holder not proven. "}
             <span className="font-normal">{readable(state.decision.reason)}.</span>
           </p>
+          <p className="text-xs text-slate-400">
+            Decided by policy <span className="font-mono">{state.decision.policy_version}</span>
+          </p>
           <ul className="mt-2 space-y-1">
             {Object.entries(CHECK_LABELS).map(([name, label]) => {
               const outcome = OUTCOMES[state.decision.checks?.[name] ?? "missing"]

@@ -1,0 +1,11 @@
+# Rules for the records desk. The first rule that applies decides.
+# If no rule applies, the result is deny.
+
+policy records_desk version 1
+
+compulsory format, trusted_issuer, issuer_signature, in_register,
+           not_revoked, not_expired, details_current, holder_proof
+
+rule check_failed:         deny   when any compulsory is failed
+rule holder_proof_missing: review when holder_proof is missing
+rule all_checks_passed:    grant  when every compulsory is passed

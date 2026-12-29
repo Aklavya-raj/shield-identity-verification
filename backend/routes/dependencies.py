@@ -7,6 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from backend.config import Settings
 from backend.database.engine import Database
 from backend.errors import ApiError
+from backend.policy.engine import CheckedPolicy
 from backend.services.issuer_auth import IssuerSessions
 from backend.services.issuer_key import IssuerSigner
 
@@ -25,6 +26,10 @@ def get_settings(request: Request) -> Settings:
     return request.app.state.settings
 
 
+def get_policy(request: Request) -> CheckedPolicy:
+    return request.app.state.policy
+
+
 def get_issuer_sessions(request: Request) -> IssuerSessions:
     return request.app.state.issuer_sessions
 
@@ -32,6 +37,7 @@ def get_issuer_sessions(request: Request) -> IssuerSessions:
 Now = Annotated[datetime, Depends(current_time)]
 Register = Annotated[Database, Depends(get_database)]
 Config = Annotated[Settings, Depends(get_settings)]
+Policy = Annotated[CheckedPolicy, Depends(get_policy)]
 Sessions = Annotated[IssuerSessions, Depends(get_issuer_sessions)]
 
 

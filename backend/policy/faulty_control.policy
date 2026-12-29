@@ -1,0 +1,11 @@
+# DELIBERATELY WRONG. Used to show that the solver catches a dangerous policy.
+# holder_proof was left out, so a copied credential would be granted.
+# The service refuses to use this file.
+
+policy faulty_control version 1
+
+compulsory format, trusted_issuer, issuer_signature, in_register,
+           not_revoked, not_expired, details_current
+
+rule check_failed:      deny  when any compulsory is failed
+rule all_checks_passed: grant when every compulsory is passed

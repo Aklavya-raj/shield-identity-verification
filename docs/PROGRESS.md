@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 4 complete. **Next:** Phase 5, policy engine and formal checks.
+**Current state:** Phases 1 to 5 complete. **Next:** Phase 6, face comparison. Settle O5 (model and dataset licences) first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -10,7 +10,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 2 Identity register | 21–27 Dec 2026 | Complete | 28 Dec 2026 |
 | 3 Signed credentials | 28 Dec–3 Jan | Complete | 29 Dec 2026 |
 | 4 Holder proof | 4–10 Jan | Complete | 29 Dec 2026 |
-| 5 Policy and Z3 | 11–17 Jan | Not started | |
+| 5 Policy and Z3 | 11–17 Jan | Complete | 29 Dec 2026 |
 | 6 Face comparison | 18–24 Jan | Not started | |
 | 7 Synthetic data | 25–31 Jan | Not started | |
 | 8 Risk models | 1–7 Feb | Not started | |
@@ -254,3 +254,39 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 **Limits:** a borrowed wallet passes, relay attacks are not prevented, and verifiers do not sign in. See `CREDENTIAL_FORMAT.md`.
 
 **Not tested:** Node.js 22, Safari and Firefox, running with the network off. The 60-second limit was tested with a moved clock, not by waiting.
+
+## Phase 5: 29 December 2026
+
+**Done**
+- A small policy language read by Lark 1.3.1, turned into a state machine, and checked by Z3 5.5.0. `POLICY.md` describes it.
+- The policy now makes every decision. A good credential with a good holder proof gives the first `GRANT`.
+- The service does not start with a policy that is malformed, or that Z3 does not prove.
+- Each decision stores the version of the exact policy text, and the verifier sees it.
+- New command `check-policy`, which prints each result and any counterexample.
+
+**Checkpoint met**
+
+| Item | Result |
+|---|---|
+| Example policy | `records_desk.policy`, 19 states |
+| Checked property | "A grant needs every required check to have passed" is proved, with six other rules |
+| Faulty control policy | `faulty_control.policy` leaves out the holder proof. Z3 finds the grant without it, and the service refuses to start |
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 258 of 258 passed |
+| Frontend tests | 168 of 168 passed |
+| All 6,561 combinations of evidence, without Z3 | Decided as expected |
+| 200 random policies, Z3 against direct counting | Same answers |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Twelve rules broken on purpose, one at a time | Eleven caught at first. The twelfth, counting a check that never ran as passed, showed a missing test, now added; it is then caught |
+| Headless Chrome with the real service | Good proof `GRANT`; repeat refused; holder refuses `REVIEW`; copied and revoked credentials `DENY`; stopped service decides nothing. No page errors or outside requests |
+
+**Found and fixed while building:** the first version of the language accepted words run together, such as `failedor`. It now refuses them.
+
+**Limits:** the proof covers the policy, not the checks that feed it. The limits of Phase 4 still apply: a borrowed wallet would now get a `GRANT`. See `POLICY.md`.
+
+**Not tested:** Node.js 22, Safari and Firefox, running with the network off.

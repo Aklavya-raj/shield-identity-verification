@@ -1,6 +1,6 @@
 """Verification sessions, one-time challenges, holder proofs and decisions.
 
-There is no policy engine yet, so `decide` can return DENY or REVIEW, never GRANT.
+This module collects the evidence. Only the policy turns it into a result.
 """
 
 import secrets
@@ -19,12 +19,12 @@ from backend.database.models import (
     VerificationSession,
 )
 from backend.errors import ApiError, not_found
+from backend.policy.engine import CheckedPolicy
+from backend.policy.language import Outcome
 from backend.services import audit, credential_checks, holder_proof
 from backend.services.credential_format import SignedDocument
 from backend.services.holder_proof import HolderProof
 from backend.services.identifiers import new_id
-
-POLICY_VERSION = "holder-proof-1"
 
 SessionState = Literal["open", "decided", "expired"]
 ChallengeRejection = Literal["challenge_expired", "challenge_already_used"]
@@ -126,6 +126,7 @@ def decide(
     now: datetime,
     session_id: str,
     trusted: MLDSA65PublicKey,
+    policy: CheckedPolicy,
     document: SignedDocument,
     proof: HolderProof | None,
 ) -> Decision | ChallengeRejection:
@@ -155,38 +156,44 @@ def decide(
     checks.update(dict.fromkeys(checked.passed, "passed"))
     checks["holder_proof"] = "not_reached"
 
-    result: Literal["DENY", "REVIEW"] = "DENY"
+    failure: str | None = None
     if not checked.valid or checked.credential_id is None:
         if len(checked.passed) < len(credential_checks.CHECKS):
             checks[credential_checks.CHECKS[len(checked.passed)]] = "failed"
-        reason = checked.reason or "checks_incomplete"
+        failure = checked.reason
     elif proof is None or challenge is None:
         checks["holder_proof"] = "missing"
-        result, reason = "REVIEW", "holder_proof_missing"
     else:
         record = session.get_one(Credential, checked.credential_id)
         text = holder_proof.message(item, challenge, record.id, document.payload)
         key = session.get_one(HolderKey, record.key_id).public_key
         if holder_proof.is_valid(key, proof.signature, text):
             checks["holder_proof"] = "passed"
-            result, reason = "REVIEW", "policy_not_available"
         else:
             checks["holder_proof"] = "failed"
-            reason = "holder_proof_invalid"
+            failure = "holder_proof_invalid"
+
+    evidence: dict[str, Outcome] = {
+        name: "missing" if outcome == "not_reached" else outcome
+        for name, outcome in checks.items()
+    }
+    decided = policy.machine.run(evidence)
+    # Name the check that failed, if one did. Otherwise name the rule that decided.
+    reason = failure or decided.rule
 
     decision = Decision(
         id=new_id("dec"),
         session_id=item.id,
         credential_id=checked.credential_id,
-        result=result,
+        result=decided.result,
         reason=reason,
-        policy_version=POLICY_VERSION,
+        policy_version=policy.version,
         checks=checks,
         decided_at=now,
     )
     session.add(decision)
     session.flush()
     audit.record(
-        session, now, f"decision_{result.lower()}", reason=reason, subject_id=decision.id
+        session, now, f"decision_{decided.result.lower()}", reason=reason, subject_id=decision.id
     )
     return decision

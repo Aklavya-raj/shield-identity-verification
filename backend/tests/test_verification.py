@@ -6,6 +6,8 @@ from typing import Any
 
 import pytest
 
+from backend.config import Settings
+from backend.policy import engine
 from backend.services import credential_checks
 from backend.tests.conftest import Desk, code
 
@@ -32,9 +34,10 @@ def decision_of(desk: Desk, session: str) -> Any:
 def test_holder_proof_is_accepted(desk: Desk, presented: Presented) -> None:
     session, document, challenge = presented
     reply = desk.decide(session, document, desk.prove(challenge, document))
-    assert outcome(reply) == ("REVIEW", "policy_not_available")
+    assert outcome(reply) == ("GRANT", "all_checks_passed")
     names = [*credential_checks.CHECKS, "holder_proof"]
     assert reply.json()["checks"] == dict.fromkeys(names, "passed")
+    assert reply.json()["policy_version"] == engine.load(Settings().policy_path).version
     assert decision_of(desk, session) == reply.json()
 
 
@@ -58,7 +61,7 @@ def test_only_one_of_several_simultaneous_replies_succeeds(
         replies = list(pool.map(lambda _: desk.decide(session, document, proof), range(8)))
     assert sorted(r.status_code for r in replies) == [201] + [409] * 7
     actions = [e["action"] for e in desk.audit()]
-    assert actions.count("challenge_consumed") == actions.count("decision_review") == 1
+    assert actions.count("challenge_consumed") == actions.count("decision_grant") == 1
 
 
 def test_reply_cannot_be_repeated_in_another_session(desk: Desk, presented: Presented) -> None:
@@ -70,7 +73,7 @@ def test_reply_cannot_be_repeated_in_another_session(desk: Desk, presented: Pres
     # Naming the other session's own challenge does not help: the signature is for the first.
     moved = {**proof, "challenge_id": desk.challenge(other)["id"]}
     assert outcome(desk.decide(other, document, moved)) == ("DENY", "holder_proof_invalid")
-    assert outcome(desk.decide(session, document, proof))[1] == "policy_not_available"
+    assert outcome(desk.decide(session, document, proof))[1] == "all_checks_passed"
 
 
 def test_another_persons_key_is_refused(desk: Desk, presented: Presented) -> None:
@@ -116,7 +119,7 @@ def test_reply_to_one_verifier_is_no_use_to_another(desk: Desk, presented: Prese
 
     library = desk.session("library-desk")
     proof = desk.prove(desk.challenge(library), document)
-    assert outcome(desk.decide(library, document, proof))[1] == "policy_not_available"
+    assert outcome(desk.decide(library, document, proof))[1] == "all_checks_passed"
 
 
 def test_signature_made_for_another_purpose_is_no_proof(
@@ -145,7 +148,7 @@ def test_late_reply_is_refused_and_can_be_asked_for_again(
     assert (late.status_code, code(late)) == (409, "challenge_expired")
     assert decision_of(desk, session) is None
     fresh = desk.prove(desk.challenge(session), document)
-    assert outcome(desk.decide(session, document, fresh))[1] == "policy_not_available"
+    assert outcome(desk.decide(session, document, fresh))[1] == "all_checks_passed"
 
 
 def test_new_challenge_replaces_the_unused_one(desk: Desk, presented: Presented) -> None:
@@ -178,7 +181,7 @@ def test_simultaneous_registrations_keep_one_record_and_an_intact_log(desk: Desk
         ("forged", "DENY", "signature_invalid"),
     ],
 )
-def test_decision_never_grants_without_a_policy(
+def test_nothing_is_granted_without_all_the_evidence(
     desk: Desk, situation: str, result: str, reason: str
 ) -> None:
     credential_id = desk.credential(hours=1)["id"]
@@ -199,6 +202,18 @@ def test_decision_never_grants_without_a_policy(
     )
     # A forged document must not be recorded against the real credential.
     assert decision.json()["credential_id"] == (None if situation == "forged" else credential_id)
+
+
+def test_check_that_never_ran_is_not_counted_as_passed(
+    desk: Desk, presented: Presented, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A fault that skips the holder check must not lead to a grant."""
+    session, document, challenge = presented
+    faulty = credential_checks.CredentialCheck(None, credential_checks.CHECKS, None)
+    monkeypatch.setattr(credential_checks, "check", lambda *_: faulty)
+    decision = desk.decide(session, document, desk.prove(challenge, document))
+    assert outcome(decision) == ("REVIEW", "holder_proof_missing")
+    assert decision.json()["checks"]["holder_proof"] == "not_reached"
 
 
 def test_audit_log_holds_only_codes_and_random_identifiers(

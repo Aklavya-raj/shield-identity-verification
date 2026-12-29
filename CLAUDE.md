@@ -20,9 +20,10 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `docs/FINAL_IMPLEMENTATION_PLAN.md` | 13 phases, dates, checkpoints, open decisions |
 | `docs/ARCHITECTURE.md` | SHIELD design (mostly planned) |
 | `docs/CREDENTIAL_FORMAT.md` | What the issuer signs, how it is checked, and the trust assumptions |
+| `docs/POLICY.md` | The decision rules, what Z3 proves, and what it does not |
 | `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D19 |
 | `research/key_establishment/README.md` | ML-KEM-768 experiment: method, results and limits |
-| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 3 |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 5 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
 ## Working rules
@@ -78,6 +79,7 @@ npm run build          # production build
 npm run lint           # ESLint: 0 errors expected, warnings remain in older code
 npm run test:backend   # backend tests
 npm run backend        # local service on 127.0.0.1:8000
+backend/.venv/bin/python -m backend.manage check-policy   # prove the policy with Z3
 ```
 
 Database set-up commands are in `README.md`. After changing a model, add an Alembic migration; a test compares the two.

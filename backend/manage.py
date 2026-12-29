@@ -1,14 +1,17 @@
-"""Local commands: migrate, set-issuer-password, seed, check-audit, serve."""
+"""Local commands: migrate, set-issuer-password, seed, check-audit, check-policy, serve."""
 
 import argparse
 import getpass
 import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from backend.config import HOST, PORT, Settings
 from backend.database.engine import Database
 from backend.database.migrate import is_current, migrate
 from backend.main import create_app
+from backend.policy import engine
+from backend.policy.language import PolicyError
 from backend.seed import seed
 from backend.services import audit, issuer_auth, issuer_key
 
@@ -70,10 +73,37 @@ def check_audit(database: Database) -> int:
     return 1
 
 
+def check_policy(path: Path) -> int:
+    """Show what the solver found, with the combination that breaks a rule."""
+    try:
+        checked = engine.read(path)
+    except PolicyError as error:
+        print(f"Refused: {error}")
+        return 1
+    print(f"Policy {checked.version}: {len(checked.machine.states)} states.")
+    for finding in checked.findings:
+        print(f"{finding.status.upper():<13} {finding.statement}")
+        if finding.status == "violated" and finding.example:
+            print("              " + ", ".join(f"{k}={v}" for k, v in finding.example.items()))
+    print("The service can use this policy." if checked.proved else "The service refuses this policy.")
+    return 0 if checked.proved else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="backend.manage", description=__doc__)
     parser.add_argument(
-        "command", choices=["migrate", "set-issuer-password", "seed", "check-audit", "serve"]
+        "command",
+        choices=[
+            "migrate",
+            "set-issuer-password",
+            "seed",
+            "check-audit",
+            "check-policy",
+            "serve",
+        ],
+    )
+    parser.add_argument(
+        "--policy", type=Path, help="with check-policy: check this file instead of the one in use"
     )
     parser.add_argument(
         "--sign-in-minutes",
@@ -93,6 +123,9 @@ def main() -> int:
         print(f"Register is ready at {path}")
         return 0
 
+    if command == "check-policy":
+        return check_policy(arguments.policy or settings.policy_path)
+
     if not path.exists():
         print("There is no register yet. Run the migrate command first.")
         return 1
@@ -111,7 +144,12 @@ def main() -> int:
     import uvicorn
 
     database.engine.dispose()
-    uvicorn.run(create_app(settings), host=HOST, port=PORT)
+    try:
+        app = create_app(settings)
+    except PolicyError as error:
+        print(f"{error} The service was not started.")
+        return 1
+    uvicorn.run(app, host=HOST, port=PORT)
     return 0
 
 

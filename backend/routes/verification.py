@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.database.models import Decision, VerificationSession
 from backend.errors import ApiError
-from backend.routes.dependencies import Config, Now, Register
+from backend.routes.dependencies import Config, Now, Policy, Register
 from backend.schemas.common import SessionId
 from backend.schemas.verification import (
     ChallengeOut,
@@ -75,7 +75,12 @@ def issue_challenge(
 
 @router.post("/{session_id}/decision", status_code=201)
 def decide(
-    session_id: SessionId, body: DecisionCreate, database: Register, config: Config, now: Now
+    session_id: SessionId,
+    body: DecisionCreate,
+    database: Register,
+    config: Config,
+    policy: Policy,
+    now: Now,
 ) -> DecisionOut:
     trusted = issuer_key.trusted_key(config.trusted_issuer_path)
     with database.writing() as session:
@@ -84,6 +89,7 @@ def decide(
             now,
             session_id,
             trusted,
+            policy,
             body.credential.document(),
             body.holder_proof.proof() if body.holder_proof else None,
         )

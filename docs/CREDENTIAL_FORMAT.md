@@ -63,13 +63,13 @@ The text follows the same JSON rules as the credential. Using up the challenge, 
 
 | Reply | Result |
 |---|---|
-| Good proof | Holder proven |
+| Good proof | `GRANT`, `all_checks_passed` |
 | Signed with another key, or for another request | `DENY`, `holder_proof_invalid`. The session is over |
 | None, or the holder refused | `REVIEW`, `holder_proof_missing` |
 | Repeated | Refused, `challenge_already_used`. The first decision stands, and the attempt is logged |
 | Late | Refused, `challenge_expired`. The verifier can ask again |
 
-The audit log keeps codes and random identifiers only: no nonce, signature, name or reference.
+The policy makes the decision; see `POLICY.md`. The audit log keeps codes and random identifiers only: no nonce, signature, name or reference.
 
 ## Keys
 
@@ -84,7 +84,7 @@ Git ignores `backend/.data/`.
 
 ## Assumptions and limits
 
-- The proof shows that someone can use the wallet's key now. It does not show that this person is the student: a borrowed, unlocked wallet passes.
+- The proof shows that someone can use the wallet's key now. It does not show that this person is the student: a borrowed, unlocked wallet gets a `GRANT`.
 - The wallet cannot check who is really asking. A false desk could pass a real desk's request on to the holder and return the reply (a relay attack). The wallet shows the verifier's name so that the holder can refuse.
 - Verifiers do not sign in. Any program on this computer can start a session under any verifier name.
 - The verifier trusts the installed public key file. Someone who can replace that file, or edit the service, can make it accept their own credentials.

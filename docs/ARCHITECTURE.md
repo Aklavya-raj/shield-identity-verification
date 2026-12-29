@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 29 December 2026, after Phase 3. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 29 December 2026, after Phase 5. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -32,7 +32,7 @@ flowchart TD
 | Issuer | Issuer private key | Hold the student's private key |
 | Wallet | Holder private key, credential | Decide whether it is valid |
 | Verifier | Trusted issuer public key, installed in advance | Trust a key carried in the credential or QR code |
-| Policy engine | Compiled rules | Accept missing mandatory evidence |
+| Policy engine | Compiled rules, proved with Z3 at start-up; see `POLICY.md` | Accept missing mandatory evidence |
 | AI ranking | Current evidence, measured costs | Grant, deny or skip a mandatory check |
 
 **Limits.** All roles run on one Mac, so this shows separate keys, not separate hardware. Software keys are not equivalent to hardware-protected keys. A hash-linked log shows that an entry was edited, but cannot by itself show that the latest entries were removed.
@@ -52,7 +52,8 @@ lib/page-secrets.ts             exists
 lib/shield/qr/                  planned
 backend/main.py, manage.py, requirements.txt   exists
 backend/database|routes|services|schemas|tests/   exists
-backend/policy|biometrics/      planned
+backend/policy/                 exists
+backend/biometrics/             planned
 research/key_establishment/     exists, separate experiment
 research/datasets|simulation|models|training|evaluation|benchmarks|results|figures/   planned
 docs/                           exists

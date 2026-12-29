@@ -10,13 +10,16 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from backend.config import Settings
 from backend.database.engine import Database
 from backend.errors import error_response, install_error_handlers
+from backend.policy import engine
 from backend.routes import audit, credentials, health, issuer, students, verification
 from backend.schemas.common import ErrorBody
 from backend.services.issuer_auth import IssuerSessions
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
+    """Raises PolicyError if the policy is not proved, so the service cannot start."""
     settings = settings or Settings()
+    policy = engine.load(settings.policy_path)
     database = Database(settings.database_path)
 
     @asynccontextmanager
@@ -35,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.database = database
+    app.state.policy = policy
     app.state.issuer_sessions = IssuerSessions(settings)
     install_error_handlers(app)
 

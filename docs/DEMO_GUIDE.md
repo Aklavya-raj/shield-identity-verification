@@ -1,4 +1,4 @@
-# Demonstrations for Phases 1 to 3
+# Demonstrations for Phases 1 to 5
 
 Use made-up details only. Set up the service first (see the README), then start both parts from the project folder:
 
@@ -68,13 +68,23 @@ This uses the older tabs and does not need the service.
 ## Demo 6: a copied credential
 
 1. Create a wallet key, register a student and issue a credential. Choose **Show to verifier**, then **Ask holder for proof**.
-2. The wallet shows who is asking. Choose **Approve and sign** within 60 seconds. The verifier sees that the holder is proven.
+2. The wallet shows who is asking. Choose **Approve and sign** within 60 seconds. The decision is `GRANT`, with the policy version that made it.
 3. Choose **Send the same reply again**. The repeat is refused.
 4. Copy the text in the verifier's box. In the wallet, choose **Make a new key**, then register a second student and issue to them. This wallet is now somebody else's.
 5. Paste the first credential back and choose **Check credential**: it is valid. Then choose **Ask holder for proof** and approve. The decision is `DENY`, because this wallet does not have the right key.
 
 **Point:** copying a credential copies the text, not the key.
 
+## Demo 7: a dangerous policy is caught
+
+No service is needed.
+
+1. Run `backend/.venv/bin/python -m backend.manage check-policy`. All seven rules are proved.
+2. Open `backend/policy/faulty_control.policy`. It looks reasonable, but `holder_proof` is missing from the list.
+3. Run the same command with `--policy backend/policy/faulty_control.policy`. Z3 shows the exact case: every credential check passed, the holder proof failed, and the result is still a grant.
+
+**Point:** a small mistake in the rules would bring back the copied-credential attack. The solver finds it, and the service refuses to start with such a policy.
+
 ## Automatic checks
 
-`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.
+`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6 and `test_policy.py` covers demo 7. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

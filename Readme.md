@@ -386,6 +386,7 @@ Open the **Identity Register** tab and sign in with the issuer password. Stop ei
 ```bash
 npm run test:backend                                  # backend tests
 backend/.venv/bin/python -m backend.manage check-audit  # check the audit log's links
+backend/.venv/bin/python -m backend.manage check-policy # prove the decision rules with Z3
 ```
 
 To show the sign-in expiring, start the service with `npm run backend -- --sign-in-minutes 1`. The usual 30 minutes can be shortened, not extended.

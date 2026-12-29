@@ -14,6 +14,7 @@ PORT = 8000
 @dataclass(frozen=True)
 class Settings:
     database_path: Path = DEFAULT_DATABASE
+    policy_path: Path = BACKEND_DIR / "policy" / "records_desk.policy"
     allowed_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
     allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
     issuer_session_lifetime: timedelta = timedelta(minutes=30)
