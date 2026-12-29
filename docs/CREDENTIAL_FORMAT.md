@@ -1,6 +1,6 @@
 # SHIELD credential format
 
-**Status:** 28 December 2026, format `SHIELD-credential-1`. The code is `backend/services/credential_format.py` and `credential_checks.py`.
+**Status:** 29 December 2026, formats `SHIELD-credential-1` and `SHIELD-holder-proof-1`. The code is `credential_format.py`, `credential_checks.py` and `holder_proof.py` in `backend/services/`, and `lib/shield/holder-proof.ts` in the wallet.
 
 A credential is one text and one signature:
 
@@ -42,9 +42,34 @@ Checks run in this order and stop at the first failure.
 | Not expired | `credential_expired` |
 | Reference is up to date | `reference_out_of_date` |
 
-A credential that passes everything gives `REVIEW` with the reason `holder_proof_not_available`. It never gives `GRANT`, because anyone could be showing a copy.
+Passing all of these shows that the credential is good, not who is showing it. That needs the holder proof below.
 
 After a reference is corrected, the credential is still active in the register, but its signed copy shows the old reference and is refused. Revoke it as replaced and issue a new one.
+
+## Holder proof
+
+1. The verifier starts a session, which lasts 10 minutes, and asks for a challenge, which lasts 60 seconds. A newer challenge cancels the older one.
+2. The wallet shows who is asking and why. If the holder approves, it signs one text with the holder's private key and the ML-DSA-65 context `SHIELD holder proof 1`.
+3. The wallet sends only the challenge ID and the signature. The service rebuilds the text from its own records and checks the signature with the registered key.
+
+| Signed field | Ties the reply to |
+|---|---|
+| `session_id`, `challenge_id`, `nonce` | This request and no other |
+| `verifier_id`, `purpose` | Who asked, and why |
+| `credential_id`, `credential_sha256` | This exact credential |
+| `format` | This kind of message |
+
+The text follows the same JSON rules as the credential. Using up the challenge, checking and deciding happen in one database transaction, so of several simultaneous replies at most one is decided.
+
+| Reply | Result |
+|---|---|
+| Good proof | Holder proven |
+| Signed with another key, or for another request | `DENY`, `holder_proof_invalid`. The session is over |
+| None, or the holder refused | `REVIEW`, `holder_proof_missing` |
+| Repeated | Refused, `challenge_already_used`. The first decision stands, and the attempt is logged |
+| Late | Refused, `challenge_expired`. The verifier can ask again |
+
+The audit log keeps codes and random identifiers only: no nonce, signature, name or reference.
 
 ## Keys
 
@@ -59,6 +84,9 @@ Git ignores `backend/.data/`.
 
 ## Assumptions and limits
 
+- The proof shows that someone can use the wallet's key now. It does not show that this person is the student: a borrowed, unlocked wallet passes.
+- The wallet cannot check who is really asking. A false desk could pass a real desk's request on to the holder and return the reply (a relay attack). The wallet shows the verifier's name so that the holder can refuse.
+- Verifiers do not sign in. Any program on this computer can start a session under any verifier name.
 - The verifier trusts the installed public key file. Someone who can replace that file, or edit the service, can make it accept their own credentials.
 - All roles run on one Mac. The keys are separate, but the hardware is not, and a software key is weaker than one held in security hardware.
 - Python and JavaScript cannot reliably erase a key from memory.

@@ -112,6 +112,14 @@ class CredentialOut(ResponseModel):
     signed: bool
 
 
+def signature_bytes(text: str) -> bytes:
+    """Decode base64. Unreadable text becomes an empty signature, which is never valid."""
+    try:
+        return base64.b64decode(text, validate=True)
+    except (binascii.Error, ValueError):
+        return b""
+
+
 class SignedCredential(RequestModel):
     """What the wallet holds and presents: the exact signed text and its signature."""
 
@@ -127,11 +135,7 @@ class SignedCredential(RequestModel):
         return cls(payload=document.payload, signature=signature)
 
     def document(self) -> SignedDocument:
-        try:
-            signature = base64.b64decode(self.signature, validate=True)
-        except (binascii.Error, ValueError):
-            signature = b""  # can never be valid
-        return SignedDocument(self.payload, signature)
+        return SignedDocument(self.payload, signature_bytes(self.signature))
 
 
 class CheckOut(ResponseModel):

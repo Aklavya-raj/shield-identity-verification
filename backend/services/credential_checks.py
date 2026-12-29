@@ -2,7 +2,7 @@
 
 Checks run in a fixed order and stop at the first failure. Passing them all shows
 that the issuer made this credential and has not withdrawn it. It does not show
-that the person presenting it is its holder.
+that the person presenting it is its holder; holder_proof.py does.
 """
 
 from dataclasses import dataclass

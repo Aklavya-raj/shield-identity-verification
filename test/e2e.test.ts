@@ -22,7 +22,7 @@ describe('E2E flow: Input -> Biometric -> Pipeline -> QR -> Mentor Checklist', (
     expect(outputs.civ?.value).toHaveLength(64)
 
     // QR generation (as in QRGenerator)
-    const qrData = JSON.stringify({ type: 'GSP_PASSPORT', timestamp: new Date().toISOString(), inputType: data.inputType, hash: data.hash, version: '1.0', encrypted: true })
+    const qrData = JSON.stringify({ type: 'GSP_PASSPORT', timestamp: new Date().toISOString(), inputType: data.inputType, hash: data.hash, version: '1.0' })
     expect(qrData).toContain('GSP_PASSPORT')
 
     // Simulate audit log entries linked to pipeline run

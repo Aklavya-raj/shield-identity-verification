@@ -1,0 +1,82 @@
+import { useCallback, useState } from "react"
+import { describe } from "@/components/shield/shared"
+import { createShieldClient, ShieldApiError } from "@/lib/shield/api/client"
+import { proveHolder } from "@/lib/shield/holder-proof"
+import type { Challenge, Decision, HolderProof, SignedCredential } from "@/lib/shield/api/types"
+import type { Wallet } from "@/lib/shield/wallet"
+
+const client = createShieldClient()
+const VERIFIER_ID = "records-desk-1"
+
+export type HolderCheckState =
+  | { step: "idle" }
+  | { step: "working" }
+  | { step: "pending"; challenge: Challenge; credential: SignedCredential }
+  | { step: "decided"; decision: Decision; proof: HolderProof | null; credential: SignedCredential }
+  | { step: "refused"; message: string }
+  | { step: "unavailable"; message: string }
+
+export interface HolderCheck {
+  state: HolderCheckState
+  /** Verifier: start a session for this credential and ask the holder to prove their key. */
+  ask: (credential: SignedCredential) => Promise<void>
+  /** Wallet: sign the request. */
+  approve: (wallet: Wallet) => Promise<void>
+  /** Wallet refused, or nobody replied: decide without a proof. */
+  decline: () => Promise<void>
+  /** Demonstration: send the reply that was just used a second time. */
+  repeat: () => Promise<void>
+  reset: () => void
+}
+
+/** One check of one holder, from the verifier's request to the service's decision. */
+export function useHolderCheck(): HolderCheck {
+  const [state, setState] = useState<HolderCheckState>({ step: "idle" })
+
+  const run = useCallback(async (action: () => Promise<HolderCheckState>): Promise<void> => {
+    setState({ step: "working" })
+    try {
+      setState(await action())
+    } catch (error) {
+      // No answer, or one that makes no sense, is never shown as a result.
+      const refused = error instanceof ShieldApiError && error.status >= 400 && error.status < 500
+      setState({ step: refused ? "refused" : "unavailable", message: describe(error) })
+    }
+  }, [])
+
+  const submit = async (
+    sessionId: string,
+    credential: SignedCredential,
+    proof: HolderProof | null,
+  ): Promise<HolderCheckState> => ({
+    step: "decided",
+    decision: await client.decide(sessionId, credential, proof),
+    proof,
+    credential,
+  })
+
+  return {
+    state,
+    ask: (credential) =>
+      run(async () => {
+        const session = await client.startVerification(VERIFIER_ID)
+        return { step: "pending", challenge: await client.issueChallenge(session.id), credential }
+      }),
+    approve: async (wallet) => {
+      if (state.step !== "pending") return
+      const { challenge, credential } = state
+      await run(async () => submit(challenge.session_id, credential, await proveHolder(wallet, challenge)))
+    },
+    decline: async () => {
+      if (state.step !== "pending") return
+      const { challenge, credential } = state
+      await run(() => submit(challenge.session_id, credential, null))
+    },
+    repeat: async () => {
+      if (state.step !== "decided" || !state.proof) return
+      const { decision, credential, proof } = state
+      await run(() => submit(decision.session_id, credential, proof))
+    },
+    reset: useCallback(() => setState({ step: "idle" }), []),
+  }
+}

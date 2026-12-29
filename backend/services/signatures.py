@@ -6,6 +6,7 @@ from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey, M
 # Signed into every credential signature, so that a signature made for another
 # purpose can never be passed off as one on a credential.
 CREDENTIAL_CONTEXT = b"SHIELD credential 1"
+HOLDER_CONTEXT = b"SHIELD holder proof 1"
 
 
 def sign(key: MLDSA65PrivateKey, message: bytes, context: bytes) -> bytes:

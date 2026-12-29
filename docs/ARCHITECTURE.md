@@ -21,7 +21,7 @@ flowchart TD
 
 1. The verifier creates a request with a fresh, random, short-lived challenge.
 2. The wallet signs the challenge together with the credential, verifier, request and session identifiers.
-3. The verifier checks the issuer signature, expiry, revocation status and holder signature, then consumes the challenge once, atomically.
+3. The verifier checks the issuer signature, expiry, revocation status and holder signature, and consumes the challenge, all in one transaction.
 4. The policy engine denies if a mandatory check fails. If policy asks for more evidence, the AI ranks only the permitted checks.
 5. The policy engine decides, and the audit log records the result and reason.
 
@@ -47,9 +47,9 @@ app/issuer|wallet|verifier/     planned
 components/gsp|ui/              exists, reused
 components/shield/              exists (issuer, wallet and verifier views)
 lib/crypto|identity|pipeline|pqc.ts   exists
-lib/shield/api/, wallet.ts, key-establishment.ts   exists
+lib/shield/api/, wallet.ts, holder-proof.ts, key-establishment.ts   exists
 lib/page-secrets.ts             exists
-lib/shield/challenges|qr/       planned
+lib/shield/qr/                  planned
 backend/main.py, manage.py, requirements.txt   exists
 backend/database|routes|services|schemas|tests/   exists
 backend/policy|biometrics/      planned
@@ -66,7 +66,7 @@ docs/                           exists
 | `components/ui/` | All new screens |
 | `biometric-capture.tsx` | Camera handling only. Its image hash is not a match score |
 | `id-card.tsx` | Card layout, without the Aadhaar field |
-| `qr-generator.tsx` | QR drawing. The verification code is replaced |
+| `qr-generator.tsx` | QR drawing. Its fake check was removed in Phase 4 |
 | `security-audit-trail.tsx` | Display, fed from the database |
 
 ## Data model (exists)
@@ -78,7 +78,7 @@ docs/                           exists
 | `credentials` | random ID, student, key, version, issued, expires, revoked, reason, signed text, signature | Revocation is permanent |
 | `verification_sessions` | verifier, purpose, expires | State is worked out, not stored |
 | `challenges` | session, nonce, expires, consumed | Nonce is unique and consumed once |
-| `decisions` | session, result, reason, policy version | One final decision per session |
+| `decisions` | session, result, reason, policy version, outcome of each check | One final decision per session |
 | `issuer_account` | password salt and scrypt hash | One row |
 | `audit_events` | sequence, time, action, result, reason, subject ID, previous hash, hash | Append only. No raw identity or face data |
 

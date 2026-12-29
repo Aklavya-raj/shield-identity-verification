@@ -5,14 +5,15 @@ import type { FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { describe, FIELD_STYLE, Section, StateBadge } from "@/components/shield/shared"
+import { describe, FIELD_STYLE, readable, Section, StateBadge } from "@/components/shield/shared"
+import type { HolderCheck } from "@/components/shield/use-holder-check"
 import { createShieldClient } from "@/lib/shield/api/client"
 import { parsePresented } from "@/lib/shield/wallet"
-import type { CredentialCheck, CredentialStatus } from "@/lib/shield/api/types"
+import type { CredentialCheck, CredentialStatus, Decision } from "@/lib/shield/api/types"
 
 const client = createShieldClient()
 
-const CHECK_LABELS: Record<CredentialCheck["checks"][number]["name"], string> = {
+const CHECK_LABELS: Record<string, string> = {
   format: "Written in the expected form",
   trusted_issuer: "Names the trusted issuer",
   issuer_signature: "Issuer's signature is valid",
@@ -20,15 +21,82 @@ const CHECK_LABELS: Record<CredentialCheck["checks"][number]["name"], string> = 
   not_revoked: "Not revoked",
   not_expired: "Not expired",
   details_current: "Reference is up to date",
+  holder_proof: "Holder proved their key",
+}
+
+const OUTCOMES: Record<NonNullable<Decision["checks"]>[string], { label: string; style: string }> = {
+  passed: { label: "Passed", style: "text-emerald-300" },
+  failed: { label: "Failed", style: "text-red-300" },
+  missing: { label: "Missing", style: "text-amber-300" },
+  not_reached: { label: "Not reached", style: "text-slate-500" },
+}
+
+const RESULT_STYLES: Record<Decision["result"], string> = {
+  GRANT: "text-emerald-300",
+  REVIEW: "text-amber-300",
+  DENY: "text-red-300",
+}
+
+function HolderCheckResult({ holderCheck }: { holderCheck: HolderCheck }): React.JSX.Element | null {
+  const { state } = holderCheck
+  switch (state.step) {
+    case "idle":
+      return null
+    case "working":
+      return <p>Working...</p>
+    case "pending":
+      return (
+        <div>
+          <p className="font-semibold text-amber-300">Pending: waiting for the wallet to reply.</p>
+          <Button size="sm" variant="secondary" className="mt-2" onClick={() => void holderCheck.decline()}>
+            Decide without a reply
+          </Button>
+        </div>
+      )
+    case "refused":
+      return <p className="font-semibold text-red-300">Reply refused: {state.message}</p>
+    case "unavailable":
+      return <p className="font-semibold text-red-300">Unavailable, so nothing was decided: {state.message}</p>
+    case "decided":
+      return (
+        <div>
+          <p className={`font-semibold ${RESULT_STYLES[state.decision.result]}`}>
+            Decision: {state.decision.result}.{" "}
+            {state.decision.checks?.holder_proof === "passed" ? "Holder proven. " : "Holder not proven. "}
+            <span className="font-normal">{readable(state.decision.reason)}.</span>
+          </p>
+          <ul className="mt-2 space-y-1">
+            {Object.entries(CHECK_LABELS).map(([name, label]) => {
+              const outcome = OUTCOMES[state.decision.checks?.[name] ?? "missing"]
+              return (
+                <li key={name} className={outcome.style}>
+                  {outcome.label}: {label}
+                </li>
+              )
+            })}
+          </ul>
+          {state.proof && (
+            <Button size="sm" variant="secondary" className="mt-3" onClick={() => void holderCheck.repeat()}>
+              Send the same reply again
+            </Button>
+          )}
+        </div>
+      )
+  }
 }
 
 interface VerifierViewProps {
   presented: string
   onPresentedChange: (text: string) => void
+  holderCheck: HolderCheck
 }
 
 /** What a verifier can do without signing in. */
-export default function VerifierView({ presented, onPresentedChange }: VerifierViewProps): React.JSX.Element {
+export default function VerifierView({
+  presented,
+  onPresentedChange,
+  holderCheck,
+}: VerifierViewProps): React.JSX.Element {
   const [result, setResult] = useState<{ text: string; check: CredentialCheck } | null>(null)
   const [credentialId, setCredentialId] = useState("")
   const [statuses, setStatuses] = useState<CredentialStatus[]>([])
@@ -62,6 +130,16 @@ export default function VerifierView({ presented, onPresentedChange }: VerifierV
     void run(async () => setResult({ text: presented, check: await client.checkCredential(credential) }))
   }
 
+  function askHolder(): void {
+    setProblem("")
+    const credential = parsePresented(presented)
+    if (!credential) {
+      setProblem("This is not a signed credential.")
+      return
+    }
+    void holderCheck.ask(credential)
+  }
+
   function checkStatus(event: FormEvent): void {
     event.preventDefault()
     void run(async () => {
@@ -75,7 +153,7 @@ export default function VerifierView({ presented, onPresentedChange }: VerifierV
     <Section title="Verifier view">
       <p className="text-sm mb-4">
         No sign-in needed. The local service checks the ML-DSA-65 signature with the issuer key installed in advance,
-        then asks the register. It cannot yet tell whether the person showing the credential is its holder.
+        then asks the register. A copied credential passes that check, so ask the holder to prove they have its key.
       </p>
       <form onSubmit={checkCredential} className="space-y-3">
         <Label htmlFor="presented-credential">Signed credential</Label>
@@ -87,13 +165,25 @@ export default function VerifierView({ presented, onPresentedChange }: VerifierV
           onChange={(event) => onPresentedChange(event.target.value)}
           className="w-full rounded-md border p-3 font-mono text-xs bg-slate-800/50 border-slate-700 text-white"
         />
-        <Button type="submit" disabled={busy || !presented.trim()}>
-          Check credential
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" variant="secondary" disabled={busy || !presented.trim()}>
+            Check credential
+          </Button>
+          <Button
+            type="button"
+            disabled={!presented.trim() || ["working", "pending"].includes(holderCheck.state.step)}
+            onClick={askHolder}
+          >
+            Ask holder for proof
+          </Button>
+        </div>
       </form>
       <p role="status" className="mt-3 text-sm min-h-5 text-red-300">
         {problem}
       </p>
+      <div role="status" aria-label="Holder check" className="mb-6 text-sm">
+        <HolderCheckResult holderCheck={holderCheck} />
+      </div>
       {check && (
         <div className="mb-6 text-sm">
           <p className={`font-semibold ${check.valid ? "text-emerald-300" : "text-red-300"}`}>

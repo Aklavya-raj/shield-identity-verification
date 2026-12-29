@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import json
 import shutil
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -8,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
 from fastapi.testclient import TestClient
 
 from backend.config import Settings
@@ -87,8 +89,13 @@ def issuer(client: TestClient) -> dict[str, str]:
     return sign_in(client)
 
 
+def holder_key(label: str) -> MLDSA65PrivateKey:
+    """A test wallet's key. The same label always gives the same key."""
+    return MLDSA65PrivateKey.from_seed_bytes(hashlib.sha256(label.encode()).digest())
+
+
 def public_key(label: str) -> str:
-    return base64.b64encode(hashlib.shake_256(label.encode()).digest(1952)).decode()
+    return base64.b64encode(holder_key(label).public_key().public_bytes_raw()).decode()
 
 
 class Desk:
@@ -151,8 +158,8 @@ class Desk:
         assert reply.status_code == 200, reply.text
         return reply.json()
 
-    def session(self) -> str:
-        reply = self.client.post("/verification-sessions", json={"verifier_id": "records-desk-1"})
+    def session(self, verifier_id: str = "records-desk-1") -> str:
+        reply = self.client.post("/verification-sessions", json={"verifier_id": verifier_id})
         assert reply.status_code == 201
         return reply.json()["id"]
 
@@ -161,17 +168,39 @@ class Desk:
         assert reply.status_code == 201
         return reply.json()
 
-    def consume(self, challenge: dict[str, Any], nonce: str | None = None) -> Any:
-        return self.client.post(
-            f"/verification-sessions/{challenge['session_id']}"
-            f"/challenges/{challenge['id']}/consumption",
-            json={"nonce": nonce or challenge["nonce"]},
-        )
+    def prove(
+        self,
+        challenge: dict[str, Any],
+        document: dict[str, str],
+        label: str = "one",
+        context: bytes = b"SHIELD holder proof 1",
+        **changes: str,
+    ) -> dict[str, str]:
+        """Reply as a wallet would, using only what the challenge and credential say."""
+        fields = {
+            "format": "SHIELD-holder-proof-1",
+            "session_id": challenge["session_id"],
+            "challenge_id": challenge["id"],
+            "nonce": challenge["nonce"],
+            "verifier_id": challenge["verifier_id"],
+            "purpose": challenge["purpose"],
+            "credential_id": json.loads(document["payload"])["credential_id"],
+            "credential_sha256": hashlib.sha256(document["payload"].encode()).hexdigest(),
+            **changes,
+        }
+        text = json.dumps(fields, sort_keys=True, separators=(",", ":"))
+        signature = holder_key(label).sign(text.encode(), context)
+        return {
+            "challenge_id": challenge["id"],
+            "signature": base64.b64encode(signature).decode(),
+        }
 
-    def decide(self, session_id: str, document: dict[str, str]) -> Any:
+    def decide(
+        self, session_id: str, document: dict[str, str], proof: dict[str, str] | None = None
+    ) -> Any:
         return self.client.post(
             f"/verification-sessions/{session_id}/decision",
-            json={"credential": document},
+            json={"credential": document, "holder_proof": proof},
         )
 
     def audit(self) -> list[dict[str, Any]]:

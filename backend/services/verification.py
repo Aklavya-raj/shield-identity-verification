@@ -1,29 +1,34 @@
-"""Verification sessions, one-time challenges and decisions.
+"""Verification sessions, one-time challenges, holder proofs and decisions.
 
-The issuer's signature and the register are checked. The holder does not prove
-possession of their key yet, so `decide` can return DENY or REVIEW, never GRANT.
+There is no policy engine yet, so `decide` can return DENY or REVIEW, never GRANT.
 """
 
-import hmac
 import secrets
 from datetime import datetime, timedelta
 from typing import Literal
 
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from backend.database.models import Challenge, Decision, VerificationSession
+from backend.database.models import (
+    Challenge,
+    Credential,
+    Decision,
+    HolderKey,
+    VerificationSession,
+)
 from backend.errors import ApiError, not_found
-from backend.services import audit
-from backend.services.credential_checks import CredentialCheck
+from backend.services import audit, credential_checks, holder_proof
+from backend.services.credential_format import SignedDocument
+from backend.services.holder_proof import HolderProof
 from backend.services.identifiers import new_id
 
-POLICY_VERSION = "issuer-signature-1"
+POLICY_VERSION = "holder-proof-1"
 
 SessionState = Literal["open", "decided", "expired"]
-ChallengeRejection = Literal[
-    "challenge_expired", "challenge_already_used", "challenge_mismatch"
-]
+ChallengeRejection = Literal["challenge_expired", "challenge_already_used"]
+CheckOutcome = Literal["passed", "failed", "missing", "not_reached"]
 
 
 def start_session(
@@ -96,66 +101,78 @@ def issue_challenge(
     return challenge
 
 
-def consume_challenge(
-    session: Session, now: datetime, session_id: str, challenge_id: str, nonce: str
+def _use_challenge(
+    session: Session, now: datetime, challenge: Challenge
 ) -> ChallengeRejection | None:
-    """Use a challenge once. Returns the reason if it was refused.
-
-    A refusal is returned rather than raised so that the caller's transaction
-    still commits the audit entry.
-    """
-    _require_open(session, session_id, now)
-    challenge = session.get(Challenge, challenge_id)
-    if challenge is None or challenge.session_id != session_id:
-        raise not_found("challenge")
-
-    rejection: ChallengeRejection | None = None
-    if not hmac.compare_digest(challenge.nonce.encode(), nonce.encode()):
-        rejection = "challenge_mismatch"
-    elif challenge.consumed_at is not None:
-        rejection = "challenge_already_used"
-    elif now >= challenge.expires_at:
-        rejection = "challenge_expired"
-    else:
-        # The conditions are repeated in the statement itself, so only one of
-        # several simultaneous requests can succeed.
-        used = session.execute(
-            update(Challenge)
-            .where(
-                Challenge.id == challenge_id,
-                Challenge.consumed_at.is_(None),
-                Challenge.expires_at > now,
-            )
-            .values(consumed_at=now)
+    """Use a challenge once, or say why not."""
+    if challenge.consumed_at is not None:
+        return "challenge_already_used"
+    # The conditions are in the statement itself, so only one of several
+    # simultaneous replies can succeed.
+    used = session.execute(
+        update(Challenge)
+        .where(
+            Challenge.id == challenge.id,
+            Challenge.consumed_at.is_(None),
+            Challenge.expires_at > now,
         )
-        if used.rowcount != 1:
-            rejection = "challenge_already_used"
-
-    audit.record(
-        session,
-        now,
-        "challenge_consumed" if rejection is None else "challenge_refused",
-        result="success" if rejection is None else "rejected",
-        reason=rejection,
-        subject_id=challenge_id,
+        .values(consumed_at=now)
     )
-    return rejection
+    return None if used.rowcount == 1 else "challenge_expired"
 
 
 def decide(
-    session: Session, now: datetime, session_id: str, checked: CredentialCheck
-) -> Decision:
-    """Record the one final decision for a session.
+    session: Session,
+    now: datetime,
+    session_id: str,
+    trusted: MLDSA65PublicKey,
+    document: SignedDocument,
+    proof: HolderProof | None,
+) -> Decision | ChallengeRejection:
+    """Check what was presented and record the one final decision for the session.
 
-    `checked` must come from this service's own checks in the same transaction.
+    A reply to a used or expired challenge is refused without a decision. It is
+    returned rather than raised so that the caller still commits the audit entry.
+    Any other reply uses up its challenge, whether or not the proof is good.
     """
+    challenge: Challenge | None = None
+    if proof is not None:
+        challenge = session.get(Challenge, proof.challenge_id)
+        if challenge is None or challenge.session_id != session_id:
+            raise not_found("challenge")
+        rejection = _use_challenge(session, now, challenge)
+        if rejection is not None:
+            audit.record(
+                session, now, "challenge_refused", "rejected", rejection, subject_id=challenge.id
+            )
+            return rejection
     item = _require_open(session, session_id, now)
+    if challenge is not None:
+        audit.record(session, now, "challenge_consumed", subject_id=challenge.id)
+
+    checked = credential_checks.check(session, now, trusted, document)
+    checks: dict[str, CheckOutcome] = dict.fromkeys(credential_checks.CHECKS, "not_reached")
+    checks.update(dict.fromkeys(checked.passed, "passed"))
+    checks["holder_proof"] = "not_reached"
 
     result: Literal["DENY", "REVIEW"] = "DENY"
-    if checked.valid:
-        result, reason = "REVIEW", "holder_proof_not_available"
-    else:
+    if not checked.valid or checked.credential_id is None:
+        if len(checked.passed) < len(credential_checks.CHECKS):
+            checks[credential_checks.CHECKS[len(checked.passed)]] = "failed"
         reason = checked.reason or "checks_incomplete"
+    elif proof is None or challenge is None:
+        checks["holder_proof"] = "missing"
+        result, reason = "REVIEW", "holder_proof_missing"
+    else:
+        record = session.get_one(Credential, checked.credential_id)
+        text = holder_proof.message(item, challenge, record.id, document.payload)
+        key = session.get_one(HolderKey, record.key_id).public_key
+        if holder_proof.is_valid(key, proof.signature, text):
+            checks["holder_proof"] = "passed"
+            result, reason = "REVIEW", "policy_not_available"
+        else:
+            checks["holder_proof"] = "failed"
+            reason = "holder_proof_invalid"
 
     decision = Decision(
         id=new_id("dec"),
@@ -164,6 +181,7 @@ def decide(
         result=result,
         reason=reason,
         policy_version=POLICY_VERSION,
+        checks=checks,
         decided_at=now,
     )
     session.add(decision)

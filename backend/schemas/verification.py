@@ -4,7 +4,8 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
-from backend.schemas.register import SignedCredential
+from backend.schemas.register import SignedCredential, signature_bytes
+from backend.services.holder_proof import HolderProof
 from backend.schemas.common import (
     ChallengeId,
     CredentialId,
@@ -26,6 +27,7 @@ class DecisionOut(ResponseModel):
     result: Literal["GRANT", "DENY", "REVIEW"]
     reason: str
     policy_version: str
+    checks: dict[str, Literal["passed", "failed", "missing", "not_reached"]] | None
     decided_at: AwareDatetime
 
 
@@ -43,24 +45,27 @@ class ChallengeOut(ResponseModel):
     id: ChallengeId
     session_id: SessionId
     nonce: str
+    verifier_id: str
+    purpose: str
     expires_at: AwareDatetime
 
 
-class ChallengeConsume(RequestModel):
-    nonce: str = Field(min_length=1, max_length=64)
+class HolderProofIn(RequestModel):
+    """The wallet's reply. The text it signed is rebuilt here, not accepted."""
 
+    challenge_id: ChallengeId
+    signature: str = Field(max_length=8192, description="Standard base64")
 
-class ChallengeConsumed(ResponseModel):
-    """Shows the challenge was fresh and unused. It does not prove who used it."""
-
-    id: ChallengeId
-    consumed: Literal[True] = True
+    def proof(self) -> HolderProof:
+        return HolderProof(self.challenge_id, signature_bytes(self.signature))
 
 
 class DecisionCreate(RequestModel):
     """What was presented, never a result."""
 
     credential: SignedCredential
+    # Left out when the holder did not reply.
+    holder_proof: HolderProofIn | None = None
 
 
 class AuditEventOut(ResponseModel):

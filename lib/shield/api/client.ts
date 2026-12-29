@@ -4,7 +4,6 @@ import { z } from "zod"
 import {
   auditCheckSchema,
   auditEventSchema,
-  challengeConsumedSchema,
   challengeSchema,
   credentialCheckSchema,
   credentialSchema,
@@ -22,13 +21,13 @@ import type {
   AuditCheck,
   AuditEvent,
   Challenge,
-  ChallengeConsumed,
   Credential,
   CredentialCheck,
   CredentialStatus,
   Decision,
   ErrorField,
   Health,
+  HolderProof,
   IssuerToken,
   PublicKey,
   RevocationReason,
@@ -80,8 +79,8 @@ export interface ShieldClient {
   startVerification(verifierId: string): Promise<VerificationSession>
   getVerification(sessionId: string): Promise<VerificationSession>
   issueChallenge(sessionId: string): Promise<Challenge>
-  consumeChallenge(challenge: Challenge): Promise<ChallengeConsumed>
-  decide(sessionId: string, credential: SignedCredential): Promise<Decision>
+  /** `proof` is null when the holder did not reply. */
+  decide(sessionId: string, credential: SignedCredential, proof: HolderProof | null): Promise<Decision>
   listAuditEvents(token: string, filter?: { limit?: number; before?: number }): Promise<AuditEvent[]>
   checkAuditLog(token: string): Promise<AuditCheck>
 }
@@ -209,16 +208,13 @@ export function createShieldClient(
     getVerification: (sessionId) => call(verificationSessionSchema, `/verification-sessions/${id(sessionId)}`),
     issueChallenge: (sessionId) =>
       call(challengeSchema, `/verification-sessions/${id(sessionId)}/challenges`, { method: "POST" }),
-    consumeChallenge: (challenge) =>
-      call(
-        challengeConsumedSchema,
-        `/verification-sessions/${id(challenge.session_id)}/challenges/${id(challenge.id)}/consumption`,
-        { method: "POST", body: { nonce: challenge.nonce } },
-      ),
-    decide: (sessionId, { payload, signature }) =>
+    decide: (sessionId, { payload, signature }, proof) =>
       call(decisionSchema, `/verification-sessions/${id(sessionId)}/decision`, {
         method: "POST",
-        body: { credential: { payload, signature } },
+        body: {
+          credential: { payload, signature },
+          holder_proof: proof && { challenge_id: proof.challengeId, signature: toBase64(proof.signature) },
+        },
       }),
 
     listAuditEvents: (token, filter = {}) =>

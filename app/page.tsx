@@ -219,7 +219,7 @@ export default function GSPPage() {
                 handleAddLog({
                   action: "QR_GENERATION",
                   status: "success",
-                  details: "QR code generated and verified",
+                  details: "QR code generated (not verified)",
                 })
               }}
             />

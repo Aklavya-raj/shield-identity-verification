@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 3 complete. **Next:** Phase 4, holder proof and replay protection.
+**Current state:** Phases 1 to 4 complete. **Next:** Phase 5, policy engine and formal checks.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -9,7 +9,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 1 Audit and planning | 14–20 Dec 2026 | Complete | 28 Dec 2026 |
 | 2 Identity register | 21–27 Dec 2026 | Complete | 28 Dec 2026 |
 | 3 Signed credentials | 28 Dec–3 Jan | Complete | 29 Dec 2026 |
-| 4 Holder proof | 4–10 Jan | Not started | |
+| 4 Holder proof | 4–10 Jan | Complete | 29 Dec 2026 |
 | 5 Policy and Z3 | 11–17 Jan | Not started | |
 | 6 Face comparison | 18–24 Jan | Not started | |
 | 7 Synthetic data | 25–31 Jan | Not started | |
@@ -217,3 +217,40 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 **Limits:** the pipeline's hash and GSP ID now change on every refresh. The encrypted message does not show who sent it. Speed was not measured.
 
 **Not tested:** Node.js 22, Safari and Firefox, running with the network off.
+
+## Phase 4: 29 December 2026
+
+**Done**
+- The wallet signs a fresh challenge bound to the credential, verifier, purpose, session and challenge. The service rebuilds the signed text itself. `CREDENTIAL_FORMAT.md` describes it.
+- One request now uses up the challenge, checks everything and decides, in one transaction. The separate route that used up a challenge without a proof was removed.
+- Each decision records the outcome of every check: passed, failed, missing or not reached. Migration `0003`.
+- Interface: the wallet asks the holder before signing, and the verifier sees pending, proven, refused and unavailable states.
+- Fixed D1 and D17: the QR tab no longer claims to verify anything.
+
+**Checkpoint met,** in the automatic tests and in headless Chrome against the real service:
+
+| Case | Result |
+|---|---|
+| Good proof | Holder proven; `REVIEW`, because there is no policy engine yet |
+| Same reply again | Refused, `challenge_already_used`, and logged |
+| Eight simultaneous replies (tests only) | One decision, seven refused |
+| Copied credential, another person's wallet | `DENY`, `holder_proof_invalid` |
+| Late reply | Refused, `challenge_expired`; a fresh request works |
+| Holder refuses | `REVIEW`, `holder_proof_missing` |
+| Service stopped | Shown as unavailable; nothing decided |
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 213 of 213 passed |
+| Frontend tests | 168 of 168 passed |
+| One worked example checked in both languages | Same text; the TypeScript signature is accepted in Python |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Nine rules broken on purpose, one at a time | Eight caught at first. The ninth, ignoring the verifier's name, showed a missing test, now added; it is then caught |
+| Headless Chrome | No page errors, no outside requests |
+
+**Limits:** a borrowed wallet passes, relay attacks are not prevented, and verifiers do not sign in. See `CREDENTIAL_FORMAT.md`.
+
+**Not tested:** Node.js 22, Safari and Firefox, running with the network off. The 60-second limit was tested with a moved clock, not by waiting.

@@ -50,7 +50,7 @@ Show the diagram in [IDENTITY_RECORD_TRACE.md](IDENTITY_RECORD_TRACE.md). To sho
 3. In the verifier's text box, change one character of the reference and check again. The signature check fails.
 4. Choose **Show to verifier** again to restore it, then revoke the credential as the issuer. Check once more: it is refused as revoked, although its signature is still valid.
 
-**Point:** a signature shows who made the credential and that it is unchanged. The register shows whether it still counts. Neither shows who is holding it; that is Phase 4.
+**Point:** a signature shows who made the credential and that it is unchanged. The register shows whether it still counts. Neither shows who is holding it; demo 6 does.
 
 Expired and wrongly signed credentials are easier to show with the tests: `npm run test:backend`. The seeded `DEMO-0003` is expired, and its **Copy to verifier** button shows that case on screen.
 
@@ -65,6 +65,16 @@ This uses the older tabs and does not need the service.
 
 **Point:** the ID is still only a label. Encryption hides a message but does not show who sent it. See `research/key_establishment/README.md`.
 
+## Demo 6: a copied credential
+
+1. Create a wallet key, register a student and issue a credential. Choose **Show to verifier**, then **Ask holder for proof**.
+2. The wallet shows who is asking. Choose **Approve and sign** within 60 seconds. The verifier sees that the holder is proven.
+3. Choose **Send the same reply again**. The repeat is refused.
+4. Copy the text in the verifier's box. In the wallet, choose **Make a new key**, then register a second student and issue to them. This wallet is now somebody else's.
+5. Paste the first credential back and choose **Check credential**: it is valid. Then choose **Ask holder for proof** and approve. The decision is `DENY`, because this wallet does not have the right key.
+
+**Point:** copying a credential copies the text, not the key.
+
 ## Automatic checks
 
-`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.
+`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

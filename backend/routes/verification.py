@@ -3,27 +3,24 @@ from datetime import datetime
 from fastapi import APIRouter
 from sqlalchemy.orm import Session
 
-from backend.database.models import VerificationSession
+from backend.database.models import Decision, VerificationSession
 from backend.errors import ApiError
 from backend.routes.dependencies import Config, Now, Register
-from backend.schemas.common import ChallengeId, SessionId
+from backend.schemas.common import SessionId
 from backend.schemas.verification import (
-    ChallengeConsume,
-    ChallengeConsumed,
     ChallengeOut,
     DecisionCreate,
     DecisionOut,
     SessionCreate,
     SessionOut,
 )
-from backend.services import credential_checks, issuer_key, verification
+from backend.services import issuer_key, verification
 
 router = APIRouter(prefix="/verification-sessions", tags=["verification"])
 
 REJECTIONS: dict[verification.ChallengeRejection, str] = {
-    "challenge_expired": "This challenge has expired. Request a new one.",
-    "challenge_already_used": "This challenge was already used.",
-    "challenge_mismatch": "The reply does not match this challenge.",
+    "challenge_expired": "This request has expired. Ask the holder again.",
+    "challenge_already_used": "This reply was already used. A repeated reply is refused.",
 }
 
 
@@ -65,24 +62,15 @@ def issue_challenge(
         challenge = verification.issue_challenge(
             session, now, config.challenge_lifetime, session_id
         )
-        return ChallengeOut.model_validate(challenge)
-
-
-@router.post("/{session_id}/challenges/{challenge_id}/consumption")
-def consume_challenge(
-    session_id: SessionId,
-    challenge_id: ChallengeId,
-    body: ChallengeConsume,
-    database: Register,
-    now: Now,
-) -> ChallengeConsumed:
-    with database.writing() as session:
-        rejection = verification.consume_challenge(
-            session, now, session_id, challenge_id, body.nonce
+        item = verification.get_session(session, session_id)
+        return ChallengeOut(
+            id=challenge.id,
+            session_id=item.id,
+            nonce=challenge.nonce,
+            verifier_id=item.verifier_id,
+            purpose=item.purpose,
+            expires_at=challenge.expires_at,
         )
-    if rejection is not None:
-        raise ApiError(409, rejection, REJECTIONS[rejection])
-    return ChallengeConsumed(id=challenge_id)
 
 
 @router.post("/{session_id}/decision", status_code=201)
@@ -91,6 +79,14 @@ def decide(
 ) -> DecisionOut:
     trusted = issuer_key.trusted_key(config.trusted_issuer_path)
     with database.writing() as session:
-        checked = credential_checks.check(session, now, trusted, body.credential.document())
-        decision = verification.decide(session, now, session_id, checked)
-        return DecisionOut.model_validate(decision)
+        outcome = verification.decide(
+            session,
+            now,
+            session_id,
+            trusted,
+            body.credential.document(),
+            body.holder_proof.proof() if body.holder_proof else None,
+        )
+        if isinstance(outcome, Decision):
+            return DecisionOut.model_validate(outcome)
+    raise ApiError(409, outcome, REJECTIONS[outcome])

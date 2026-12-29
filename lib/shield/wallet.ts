@@ -8,7 +8,7 @@ import type { SignedCredential } from "./api/types"
 
 export interface Wallet {
   publicKey: Uint8Array
-  /** Never sent, logged or shown. Phase 4 uses it to prove possession. */
+  /** Never sent, logged or shown. holder-proof.ts signs with it. */
   secretKey: Uint8Array
   /** SHA-256 of the public key, as the register shows it. */
   fingerprint: string

@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Section } from "@/components/shield/shared"
+import { readable, Section } from "@/components/shield/shared"
+import type { HolderCheck } from "@/components/shield/use-holder-check"
 import { createWallet, readFields } from "@/lib/shield/wallet"
 import type { Wallet } from "@/lib/shield/wallet"
 import type { SignedCredential } from "@/lib/shield/api/types"
@@ -11,12 +12,31 @@ interface WalletViewProps {
   wallet: Wallet | null
   onWalletChange: (wallet: Wallet) => void
   onPresent: (credential: SignedCredential) => void
+  holderCheck: HolderCheck
 }
 
-export default function WalletView({ wallet, onWalletChange, onPresent }: WalletViewProps): React.JSX.Element {
+/** Seconds left, or 0 once the request has expired. */
+function useSecondsLeft(expiresAt: string | null): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!expiresAt) return
+    const timer = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(timer)
+  }, [expiresAt])
+  return expiresAt ? Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / 1000)) : 0
+}
+
+export default function WalletView({
+  wallet,
+  onWalletChange,
+  onPresent,
+  holderCheck,
+}: WalletViewProps): React.JSX.Element {
   const [busy, setBusy] = useState(false)
   const credential = wallet?.credential ?? null
   const fields = credential && readFields(credential)
+  const request = holderCheck.state.step === "pending" ? holderCheck.state.challenge : null
+  const secondsLeft = useSecondsLeft(request?.expires_at ?? null)
 
   async function newKey(): Promise<void> {
     if (wallet && !window.confirm("Make a new key? The current key and credential will be lost.")) return
@@ -45,6 +65,31 @@ export default function WalletView({ wallet, onWalletChange, onPresent }: Wallet
           </span>
         )}
       </div>
+      {request && (
+        <div role="alert" className="mt-4 p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-sm">
+          <p className="font-semibold text-amber-200">
+            {request.verifier_id} asks you to prove you hold this credential.
+          </p>
+          <p className="mt-1">
+            Purpose: {readable(request.purpose).toLowerCase()}.{" "}
+            {secondsLeft > 0 ? `${secondsLeft} seconds left.` : "This request has expired."} Approve only if you are at
+            this desk now.
+          </p>
+          <div className="flex gap-3 mt-3">
+            <Button
+              size="sm"
+              disabled={!credential || secondsLeft === 0}
+              onClick={() => wallet && void holderCheck.approve(wallet)}
+            >
+              Approve and sign
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => void holderCheck.decline()}>
+              Refuse
+            </Button>
+          </div>
+          {!credential && <p className="mt-2 text-slate-400">This wallet has no credential, so it cannot sign.</p>}
+        </div>
+      )}
       {wallet && !credential && (
         <p className="mt-4 text-sm">No credential yet. The issuer can now issue one to this wallet.</p>
       )}

@@ -92,6 +92,7 @@ export const decisionSchema = z.object({
   result: z.enum(["GRANT", "DENY", "REVIEW"]),
   reason: z.string(),
   policy_version: z.string(),
+  checks: z.record(z.enum(["passed", "failed", "missing", "not_reached"])).nullable(),
   decided_at: time,
 })
 
@@ -109,10 +110,10 @@ export const challengeSchema = z.object({
   id: z.string(),
   session_id: z.string(),
   nonce: z.string(),
+  verifier_id: z.string(),
+  purpose: z.string(),
   expires_at: time,
 })
-
-export const challengeConsumedSchema = z.object({ id: z.string(), consumed: z.literal(true) })
 
 export const auditEventSchema = z.object({
   sequence: z.number().int(),
@@ -151,7 +152,11 @@ export type RevocationReason = (typeof revocationReasons)[number]
 export type Decision = z.infer<typeof decisionSchema>
 export type VerificationSession = z.infer<typeof verificationSessionSchema>
 export type Challenge = z.infer<typeof challengeSchema>
-export type ChallengeConsumed = z.infer<typeof challengeConsumedSchema>
+/** The wallet's reply to a challenge. */
+export interface HolderProof {
+  challengeId: string
+  signature: Uint8Array
+}
 export type AuditEvent = z.infer<typeof auditEventSchema>
 export type AuditCheck = z.infer<typeof auditCheckSchema>
 export type ErrorField = z.infer<typeof errorSchema>["error"]["fields"][number]

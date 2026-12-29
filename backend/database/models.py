@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    JSON,
     LargeBinary,
     MetaData,
     String,
@@ -142,6 +143,8 @@ class Decision(Base):
     result: Mapped[str] = mapped_column(String(8))
     reason: Mapped[str] = mapped_column(String(64))
     policy_version: Mapped[str] = mapped_column(String(40))
+    # Outcome of every check. Empty only for decisions made before this was recorded.
+    checks: Mapped[dict[str, str] | None] = mapped_column(JSON)
     decided_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
 

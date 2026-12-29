@@ -6,7 +6,7 @@ This follows one made-up person through the existing app to show where the minor
 
 **Method.** On 28 December 2026 the built app was run in headless Chrome with the name "Esha Invented", the demo number 999941057058, role GSP and region DEL. The camera was Chrome's test pattern, not a real face. The values below were read from the screen and the exported files. The PQC row comes from reading the code.
 
-**Changed since:** D2 and D16 below were fixed on 29 December 2026. This page keeps the result of the original run.
+**Changed since:** D1, D2, D16 and D17 below were fixed on 29 December 2026. This page keeps the result of the original run.
 
 ## What each part receives and checks
 
@@ -41,4 +41,6 @@ This follows one made-up person through the existing app to show where the minor
 
 **Solved in Phase 3:** the issuer signs each credential, so a changed or made-up one is refused.
 
-**Not solved yet:** the holder does not prove they have the key and the QR check is still fake (Phase 4), and no face is compared (Phase 6).
+**Solved in Phase 4:** the holder proves they have the key, and the fake QR check is gone.
+
+**Not solved yet:** no face is compared (Phase 6).

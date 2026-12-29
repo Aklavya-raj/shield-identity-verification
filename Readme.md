@@ -351,7 +351,7 @@ A FastAPI service with a SQLite register for fictional students, public keys, cr
 
 The issuer signs each credential with ML-DSA-65, and the verifier checks it with an issuer key installed in advance. See [docs/CREDENTIAL_FORMAT.md](docs/CREDENTIAL_FORMAT.md).
 
-**What it does not do yet:** check that the person showing a credential is its holder. It therefore answers only `DENY` or `REVIEW`, never `GRANT`.
+**Holder proof:** the verifier sends a fresh challenge and the wallet signs it, so a copied credential is denied. See `docs/CREDENTIAL_FORMAT.md` for the limits.
 
 ### First-time setup
 

@@ -84,6 +84,7 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 
 | ID | Status |
 |---|---|
+| D1 | Fixed in Phase 4. The fake check was removed: the QR tab now says its code is not verified, because it is unsigned. Real checks are on the Identity Register tab. Scanning a signed credential from QR codes is Phase 11 |
 | D2 | Fixed in Phase 3. The register uses random identifiers. The 7-layer demo ID now depends on the input, the photo and random page secrets. It has only 40 bits, so a repeat becomes likely at about 1.2 million IDs, and it changes with each new photo or refresh. It remains a label |
 | D3 | Fixed: only the last four digits leave the input form |
 | D4 | Fixed in Phase 3: the hand-written code was replaced by `@noble/hashes`. All 150 NIST vectors pass, 75 with keys over 136 bytes |
@@ -97,7 +98,7 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 | D14 | Register events are saved and hash-linked. The Audit Trail tab still shows page activity only, and says so |
 | D15 | `.nvmrc` names Node.js 22; 26 is still installed |
 | D16 | Found in Phase 2, fixed in Phase 3. The plain SHA-256 of the input was kept and exported, so an Aadhaar number could be found by guessing. It is now an HMAC with a random page key |
-| D17 | **New.** Generating a QR code logs "generated and verified" before any check (`app/page.tsx`). Phase 4, with D1 |
+| D17 | Found in Phase 2, fixed in Phase 4. Generating a QR code logged "generated and verified" before any check. It now logs "not verified" |
 | D18 | Found and fixed in Phase 3. Masked PAN, phone and date of birth values kept the first four and last two characters and were exported, so a phone number left 10,000 possibilities. PAN and phone now keep only the last two; dates and email addresses are hidden completely |
 | D19 | Found and fixed in Phase 3. The 7-layer flow gave the root key and time salt to HMAC as the message instead of the key. The code, the training data generator, its notebook and the identity data were corrected together, so 7-layer IDs from before 29 December 2026 differ |
 
