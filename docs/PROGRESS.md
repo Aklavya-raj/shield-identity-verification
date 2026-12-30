@@ -13,7 +13,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 5 Policy and Z3 | 11–17 Jan | Complete | 29 Dec 2026 |
 | 6 Face comparison | 18–24 Jan | Complete; real people not measured | 29 Dec 2026 |
 | 7 Synthetic data | 25–31 Jan | Complete; login patterns are real, sessions are simulated | 31 Dec 2026 |
-| 8 Risk models | 1–7 Feb | Complete; no trained model beats the simple rule at equal false alarms | 31 Dec 2026 |
+| 8 Risk models | 1–7 Feb | Complete; no trained model beats the simple rule at matched thresholds, a comparison added after earlier test use | 31 Dec 2026 |
 | 9 Adaptive ranking | 8–14 Feb | Not started | |
 | 10 Benchmarking | 15–21 Feb | Not started | |
 | 11 QR and frontend | 22–28 Feb | Not started | |
@@ -374,8 +374,8 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 | XGBoost | 8 of 75 | 51 of 57 | 5.1 |
 | Neural network, 193 parameters | 9 of 75 | 50 of 57 | 5.3 |
 
-1. **Does any model improve on the simple rule?** At the 5% budget all three catch 9 to 11 more attacks, for 65 to 68 more false alarms. At the rule's own false alarm rate, none does. Those thresholds were chosen on validation labels and frozen before the final run, but the comparison itself was added after earlier uses of the test people.
-2. **Does that survive without the reply time?** No clear improvement is left. ROC-AUC differs from the rule by between -0.026 and +0.065.
+1. **Does any model improve on the simple rule?** At the 5% validation ceiling all three catch a net 9 to 11 more attacks, for a net 65 to 68 more false alarms. At thresholds matched to the rule's validation false alarm rate, none does. Those thresholds were chosen on validation labels and frozen before the final run, but the comparison itself was added after earlier uses of the test people.
+2. **Does that survive without the reply time?** Not in ranking (ROC-AUC differs from the rule by between -0.026 and +0.065) or at the matched thresholds. At the 5% ceiling a net 4 to 6 more attacks are still caught, for a net 50 to 67 more false alarms.
 3. **What needs a real records desk?** Any claim about how often these attacks are caught, or how many genuine sessions are flagged wrongly. Above all, whether a borrowed wallet or relayed request is really answered more slowly.
 
 **Done**
@@ -409,7 +409,7 @@ backend/.venv/bin/python -m research.risk_models.report --check   # 3 s, trains 
 | Largest memory use while training | About 500 MB |
 
 **Failures and corrections**
-- **The first models learned rules of our own simulator** (`first_visit`, `requests_sent`). Found from their weights after the test people had been used. Both were removed and ROC-AUC fell from 0.79 to 0.75.
+- **The first models learned rules of our own simulator** (`first_visit`, `requests_sent`). Found from their weights after the test people had been used. Both were removed, and first visits are no longer scored. ROC-AUC went from 0.79 on 1,827 sessions to 0.75 on 1,607; the sessions differ, so this is not the effect of the two inputs alone.
 - **The test people have been used five times**, for two sets of models. `openings.json` lists them. The first four were written down afterwards, because the code then recorded an opening only after reading the labels. It now records it first.
 - An outside review found that a test skipped missing checksums, and that the isolation forest was not saved. Both are fixed, with tests that fail if they return.
 - In the first round of deliberate breaks, two of 18 were missed: the saved network was never compared with PyTorch. That comparison now exists.
@@ -418,6 +418,14 @@ backend/.venv/bin/python -m research.risk_models.report --check   # 3 s, trains 
 **Limits:** see `research/risk_models/README.md`. The main ones are assumed reply times and attack shares, few real takeovers behind the relayed attacks, and no attacks on first visits.
 
 **Not tested:** Node.js 22, another computer, real records-desk visits.
+
+### Review of Phase 8, same day
+
+Commit `3794900` was reviewed from its saved outputs, without training and without opening the test labels. Every headline count was confirmed. Several sentences claimed more than the evidence and were narrowed. `research/risk_models/REVIEW.md` has the verdict, the evidence gaps and a map of deliverables.
+
+```bash
+backend/.venv/bin/python -m research.risk_models.review
+```
 
 ## Open items, not part of Phase 8
 

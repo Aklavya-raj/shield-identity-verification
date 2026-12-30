@@ -42,7 +42,7 @@ The research question, whether SHIELD can reduce waiting time and prompts withou
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
 | 10,000 **simulated** sessions | The compulsory checks stop all 533 attacks made without the student's working wallet, and **none of the 640 made with it** |
-| Risk models, on 132 of those attacks | **No trained model beats a two-condition rule** at the same false alarm rate. The rule finds 48 of 57 relayed requests and none of 75 borrowed wallets |
+| Risk models, on 132 of those attacks | **No trained model beats a two-condition rule** at thresholds matched to its false alarm rate (a comparison added after earlier use of the test set). The rule finds 48 of 57 relayed requests and none of 75 borrowed wallets |
 
 ## Main limits
 

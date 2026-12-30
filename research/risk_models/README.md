@@ -7,40 +7,42 @@
 | | Borrowed wallets caught | Relayed requests caught | False alarms per 100 genuine sessions |
 |---|---|---|---|
 | Simple rule | 0 of 75 | 48 of 57 | **0.7** |
-| Best trained model for each | 9 of 75 | 51 of 57 | 5.1 to 5.3 |
-| Best trained model for each, without reply time | 6 of 75 | 48 of 57 | 4.1 to 5.2 |
+| Three trained models | 6 to 9 of 75 | 50 to 51 of 57 | 5.1 to 5.3 |
+| Three trained models, without reply time | 4 to 6 of 75 | 48 of 57 | 4.1 to 5.2 |
 
-- The trained models catch 9 to 11 more attacks than the rule, and flag 65 to 68 more genuine sessions.
-- **At the rule's own false alarm rate, no trained model catches more.** This is the fairer comparison: 5% is a ceiling, and two models can both stay under it while one raises far more alarms.
-- Without the reply time, no model is clearly better than the rule at ranking sessions.
+- The trained models catch a net 9 to 11 more attacks than the rule, and flag a net 65 to 68 more genuine sessions.
+- **At thresholds matched to the rule's validation false alarm rate, no trained model catches more.** We added this comparison after the test people had been used for earlier runs. It is the fairer one: 5% is a ceiling, and two models can both stay under it while one raises far more alarms.
+- Without the reply time, no model is clearly better than the rule at ranking sessions, or at the matched thresholds. At the 5% budget they still catch a net 4 to 6 more, for a net 50 to 67 more false alarms.
 - **Borrowed wallets stay almost invisible** to every model.
 
 The sessions are [simulated](../simulation/README.md). Nothing here describes real people at a records desk. A score is only advice: it cannot grant, deny or skip a compulsory check, and no policy or service code was changed.
 
 ## Statement for the report
 
-> On held-out simulated records-desk sessions, the three learned models each detected 9–11 additional attacks at thresholds selected under a 5% validation false-alarm budget. They also flagged 65–68 additional genuine sessions. When compared at the simple rule's false-alarm rate, none detected more attacks than the rule. Removing reply timing left no clear advantage, indicating that much of the observed gain depended on a simulator assumption. A real records-desk study would be needed to estimate detection rates and false alarms in practice, and to establish whether reply timing carries a reliable signal.
+> On held-out simulated records-desk sessions, the three learned models each detected a net 9–11 more of the 132 attacks than the simple rule, at thresholds selected under a ceiling of 5% false alarms on validation sessions. They also flagged a net 65–68 more of the 1,475 genuine sessions (75–78, against 10 for the rule). At thresholds matched to the rule's validation false-alarm rate, none detected more attacks than the rule, with 6–11 false alarms against 10; this comparison was added after earlier use of the test set. Without reply timing, no model ranked sessions clearly better than the rule, although at the 5% ceiling each still detected a net 4–6 more attacks while flagging a net 50–67 more genuine sessions. On validation sessions, removing only reply timing took away most of the models' gain in ROC-AUC over the rule. Much of the gain therefore depended on reply times assumed in the simulator, which are not evidence about people. A real records-desk study would be needed to estimate detection rates and false alarms in practice, and to establish whether reply timing carries a reliable signal.
 
-**How the thresholds were chosen.** Both sets were selected on validation labels only, frozen in commit `fc58bc1`, and applied unchanged to the test sessions. No threshold used a test label. On the test sessions the matched thresholds gave 6 to 11 false alarms with all inputs and 4 to 11 without reply time, against 10 for the rule. The 5% budget was planned from the start. **The matched comparison was added after the test people had been used for earlier runs**, so its thresholds are sound but the decision to make it was not independent of the test data.
+**How the thresholds were chosen.** Both sets were selected on validation labels only, frozen in commit `fc58bc1`, and applied unchanged to the test sessions. No threshold used a test label. [`HEADLINE_TRACE.md`](../results/risk_models/HEADLINE_TRACE.md) lists every threshold and count. On the test sessions the matched thresholds gave 6 to 11 false alarms with all inputs and 4 to 11 without reply time, against 10 for the rule. The 5% budget was used from the first run. **The matched comparison was added after the test people had been used for earlier runs**, so its thresholds are sound but the decision to make it was not independent of the test data.
 
 **Counts are sessions, not people.** One person can have several flagged sessions.
 
 ## Check the report yourself
 
-This trains nothing, and does not need the login data:
+Start with `review`. It trains nothing, needs no login data and **does not open the test labels**. It checks the models on validation sessions and rebuilds the tables from the saved results. `report` goes further: it scores the test sessions again, so it reads their labels.
 
 ```bash
 backend/.venv/bin/python -m pip install -r research/requirements.txt
+backend/.venv/bin/python -m research.risk_models.review           # checks without the test labels
 backend/.venv/bin/python -m research.risk_models.report           # makes every table and plot again
 backend/.venv/bin/python -m research.risk_models.report --check   # only compares the numbers
 ```
 
-It first checks each model against its SHA-256 value, then scores the frozen sessions in `frozen/`. The real-login results and timings are shown as recorded, because the login data is not in this repository.
+Both first check each model against its SHA-256 value. The real-login results and timings are shown as recorded, because the login data is not in this repository.
 
 | Where | What |
 |---|---|
 | [`research/results/risk_models/TABLES.md`](../results/risk_models/TABLES.md) | Every table: counts, false alarms, intervals, accuracy, precision, recall, F1, ROC-AUC, PR-AUC, Brier score, confusion counts, timings |
 | `research/results/risk_models/comparison.csv` | The comparison table as data |
+| [`REVIEW.md`](REVIEW.md) | A review of this report: what is verified, what is not, and where each deliverable is |
 | [`model_cards/`](model_cards) | One card for each trained model |
 | `protocol.json` | What was fixed before the test: data and file checksums, people, features, settings, seeds, versions, alarm levels |
 | `development.json` | Every setting tried, training curves, importance, and the reply-time comparison |
@@ -91,7 +93,11 @@ On the validation people, we removed **only** the reply time and kept the people
 | XGBoost | 0.737 | 0.678 | -0.116 to -0.002 | 42, then 38 | 5, then 4 |
 | Neural network | 0.723 | 0.667 | -0.108 to -0.004 | 42, then 36 | 3, then 3 |
 
-The rule has 0.659 on the same people. So most of the models' advantage comes from reply times that we made up. On the test people, the models without reply time differ from the rule by between -0.026 and +0.065 in ROC-AUC: no clear difference.
+The rule has 0.659 on the same people, so without the reply time the models lose 71% to 88% of their gain over it. These are single estimates on 122 attacks, and the intervals only just exclude no change.
+
+On the test people, the models without reply time differ from the rule by between -0.026 and +0.065 in ROC-AUC: no clear difference. There, XGBoost and the network also had their settings chosen again, so only the validation table isolates the reply time for them.
+
+This shows what the simulator's assumption is worth. We assumed median replies of 7 seconds for a student, 8 for a borrowed wallet and 12 for a relayed request. It says nothing about how fast people reply at a real desk.
 
 ![Calibration](../results/risk_models/calibration.png)
 ![Training curves](../results/risk_models/training_curves.png)
@@ -118,11 +124,11 @@ This looks better than it is. The service's team confirmed these takeovers, and 
 
 ## Speed
 
-On the Apple M1, one thread, one session at a time, from raw values to alarm: 0.015 ms for logistic regression, 0.018 ms for the neural network, 0.058 ms for XGBoost and 7.9 ms for the isolation forest (medians of 2,000 runs, model already loaded). The forest is slow because our own simple code reads its 300 trees.
+On the Apple M1, one thread, one session at a time, from raw values to alarm: 0.016 ms for logistic regression, 0.018 ms for the neural network, 0.058 ms for XGBoost and 7.9 ms for the isolation forest (medians of 2,000 runs, model already loaded). The forest is slow because our own simple code reads its 300 trees.
 
 ## The test people were used five times
 
-`openings.json` lists each time. The important one: the first models also used `first_visit` and `requests_sent`, and their weights showed that these were the two strongest signals. Both only repeat **rules of our own simulator**, which never attacks a first visit and gives a second request only to genuine students. We removed them, and ROC-AUC fell from 0.79 to 0.75. The inputs were wrong; the change was not made to improve a score.
+`openings.json` lists five evaluation runs. The first four were written down afterwards, with a date but no time, and the second and fourth left no separate results. Making or checking the report also reads the frozen test labels again. Those reads are not listed; they changed no model or threshold. The important one: the first models also used `first_visit` and `requests_sent`, and their weights showed that these were the two strongest signals. Both only repeat **rules of our own simulator**, which never attacks a first visit and gives a second request only to genuine students. We removed them and stopped scoring first visits. ROC-AUC went from 0.79 on 1,827 sessions to 0.75 on the remaining 1,607, so the two numbers describe different sessions. The inputs were wrong; the change was not made to improve a score.
 
 The trained models have not changed since. The last opening added measures and the second alarm level. Because the test people were seen before, treat small differences between models as undecided.
 

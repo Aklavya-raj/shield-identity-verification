@@ -1,0 +1,21 @@
+inputs,model,operating_point,threshold,selected_on,genuine_flagged,genuine,attacks_caught,attacks,borrowed_caught,borrowed,relayed_caught,relayed,net_genuine_vs_rule,net_attacks_vs_rule
+all,simple_rule,5% budget,2.0,at most 5% of genuine validation sessions flagged,10,1475,48,132,0,75,48,57,0,0
+all,logistic_regression,5% budget,-2.095357719342717,at most 5% of genuine validation sessions flagged,77,1475,57,132,6,75,51,57,67,9
+all,xgboost,5% budget,-2.205042600631714,at most 5% of genuine validation sessions flagged,75,1475,59,132,8,75,51,57,65,11
+all,neural_network,5% budget,-1.8368742125866182,at most 5% of genuine validation sessions flagged,78,1475,59,132,9,75,50,57,68,11
+all,isolation_forest,5% budget,0.580963130380845,at most 5% of genuine validation sessions flagged,58,1475,51,132,3,75,48,57,48,3
+all,simple_rule,matched,2.0,at most the simple rule's validation false alarms,10,1475,48,132,0,75,48,57,0,0
+all,logistic_regression,matched,0.09031035171938218,at most the simple rule's validation false alarms,10,1475,48,132,0,75,48,57,0,0
+all,xgboost,matched,-0.4892257750034332,at most the simple rule's validation false alarms,11,1475,48,132,0,75,48,57,1,0
+all,neural_network,matched,0.3147091165165462,at most the simple rule's validation false alarms,6,1475,46,132,0,75,46,57,-4,-2
+all,isolation_forest,matched,0.6306151094748613,at most the simple rule's validation false alarms,13,1475,28,132,0,75,28,57,3,-20
+context,simple_rule,5% budget,2.0,at most 5% of genuine validation sessions flagged,10,1475,48,132,0,75,48,57,0,0
+context,logistic_regression,5% budget,-2.393583640242699,at most 5% of genuine validation sessions flagged,77,1475,52,132,4,75,48,57,67,4
+context,xgboost,5% budget,-2.3565006256103516,at most 5% of genuine validation sessions flagged,72,1475,52,132,4,75,48,57,62,4
+context,neural_network,5% budget,-2.2403794904204357,at most 5% of genuine validation sessions flagged,60,1475,54,132,6,75,48,57,50,6
+context,isolation_forest,5% budget,0.5989053096453133,at most 5% of genuine validation sessions flagged,61,1475,49,132,1,75,48,57,51,1
+context,simple_rule,matched,2.0,at most the simple rule's validation false alarms,10,1475,48,132,0,75,48,57,0,0
+context,logistic_regression,matched,0.7310532797196445,at most the simple rule's validation false alarms,4,1475,40,132,0,75,40,57,-6,-8
+context,xgboost,matched,0.34215182065963745,at most the simple rule's validation false alarms,11,1475,47,132,0,75,47,57,1,-1
+context,neural_network,matched,0.5309452380658367,at most the simple rule's validation false alarms,11,1475,48,132,0,75,48,57,1,0
+context,isolation_forest,matched,0.6466481258023193,at most the simple rule's validation false alarms,14,1475,24,132,0,75,24,57,4,-24

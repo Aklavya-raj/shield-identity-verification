@@ -12,7 +12,8 @@
 |---|---|---|
 | Settings | trees 300 (not tuned) | trees 300 (not tuned) |
 | Size | 300 trees, 52,578 nodes | 300 trees, 56,250 nodes |
-| Alarm level (score) | 0.5810 | 0.5989 |
+| Threshold, 5% validation ceiling (score) | 0.5810 | 0.5989 |
+| Threshold, matched to the rule (score) | 0.6306 | 0.6466 |
 | ROC-AUC | 0.675 (0.616 to 0.734) | 0.668 (0.605 to 0.731) |
 | PR-AUC | 0.371 (0.279 to 0.478) | 0.346 (0.260 to 0.455) |
 | Brier score | 0.0654 | 0.0674 |

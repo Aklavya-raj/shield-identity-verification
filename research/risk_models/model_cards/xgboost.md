@@ -12,7 +12,8 @@ Many small decision trees, each correcting the ones before.
 |---|---|---|
 | Settings | trees 50, depth 2 | trees 100, depth 2 |
 | Size | 50 trees, 344 nodes | 100 trees, 680 nodes |
-| Alarm level (score) | -2.2050 | -2.3565 |
+| Threshold, 5% validation ceiling (score) | -2.2050 | -2.3565 |
+| Threshold, matched to the rule (score) | -0.4892 | 0.3422 |
 | ROC-AUC | 0.754 (0.700 to 0.806) | 0.694 (0.634 to 0.752) |
 | PR-AUC | 0.486 (0.398 to 0.574) | 0.427 (0.340 to 0.515) |
 | Brier score | 0.0534 | 0.0548 |

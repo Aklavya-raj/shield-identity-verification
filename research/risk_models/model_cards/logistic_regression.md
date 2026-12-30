@@ -12,7 +12,8 @@ A weighted sum of the inputs. The simplest trained model here, and the only one 
 |---|---|---|
 | Settings | alpha 100.0 | alpha 100.0 |
 | Size | 11 parameters | 10 parameters |
-| Alarm level (score) | -2.0954 | -2.3936 |
+| Threshold, 5% validation ceiling (score) | -2.0954 | -2.3936 |
+| Threshold, matched to the rule (score) | 0.0903 | 0.7311 |
 | ROC-AUC | 0.749 (0.695 to 0.800) | 0.685 (0.625 to 0.746) |
 | PR-AUC | 0.490 (0.405 to 0.580) | 0.446 (0.359 to 0.534) |
 | Brier score | 0.0534 | 0.0548 |

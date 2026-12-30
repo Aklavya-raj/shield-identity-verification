@@ -12,7 +12,8 @@ A small feed-forward network with ReLU and 10% dropout, trained with AdamW.
 |---|---|---|
 | Settings | hidden [16], epochs 60 | hidden [32, 16], epochs 10 |
 | Size | 193 parameters | 865 parameters |
-| Alarm level (score) | -1.8369 | -2.2404 |
+| Threshold, 5% validation ceiling (score) | -1.8369 | -2.2404 |
+| Threshold, matched to the rule (score) | 0.3147 | 0.5309 |
 | ROC-AUC | 0.751 (0.702 to 0.800) | 0.698 (0.637 to 0.754) |
 | PR-AUC | 0.490 (0.406 to 0.577) | 0.416 (0.317 to 0.528) |
 | Brier score | 0.0533 | 0.0551 |
