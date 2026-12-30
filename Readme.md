@@ -1,16 +1,74 @@
-# 🛡️ GSP Security Platform
+# SHIELD
 
-> **Gig Security Passport** — A military-grade encryption & biometric verification platform demonstrating sovereign digital identity derivation entirely in the browser.
+**Layered Identity Verification Framework for Secure Digital Identity Management**
 
-![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
-![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-38BDF8?logo=tailwindcss)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-purple)
-![noble/post-quantum](https://img.shields.io/badge/@noble/post--quantum-0.7.1-green)
-![License](https://img.shields.io/badge/License-Private-red)
+A copied QR image or credential should not be enough to pass a check at a university records desk. With SHIELD, the person must also prove that they hold the secret key linked to the credential.
+
+B.Tech Computer Science major project, December 2026 to March 2027. It is an **academic prototype that uses made-up identities only**. It is not ready for real use.
+
+## How it works
+
+1. **The issuer** signs a credential with ML-DSA-65, a post-quantum signature.
+2. **The verifier** checks the signature, expiry and revocation, then sends a fresh request that lasts 60 seconds.
+3. **The student's wallet** signs that request with its own key.
+4. **A small policy** decides. The Z3 solver proves its main rules each time the service starts, and the service does not start without that proof.
+
+| Situation | Decision |
+|---|---|
+| Good credential, and the holder proves their key | `GRANT` |
+| Copied credential shown from another wallet | `DENY` |
+| Expired, revoked or altered credential | `DENY` |
+| No reply from the holder | `REVIEW` |
+| Optional face check finds a different person | `REVIEW` |
+| Same reply sent twice | Refused; the first decision stands |
+
+Everything runs on one computer, with no paid services. The service listens only on `127.0.0.1`.
+
+## Status: 30 December 2026
+
+| Phase | State |
+|---|---|
+| 1 to 6: audit, identity register, signed credentials, holder proof, policy, face check | Built |
+| 7 to 13: made-up session data, risk models, adaptive checks, benchmarks, QR and screens, experiments, final review | Planned |
+
+The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs Phases 7 to 12.
+
+## Measured so far
+
+| What | Result |
+|---|---|
+| Automatic tests | 289 backend and 170 frontend tests pass |
+| Policy | All nine rules proved. A policy made wrong on purpose is caught |
+| ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
+| Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
+
+## Main limits
+
+- Someone who borrows an unlocked wallet can pass.
+- The face check is optional and has no liveness test, so a photo of the right person passes. It has not been measured on real people.
+- A dishonest desk could pass a request on to the real holder (a relay attack).
+- Z3 proves the decision rules, not the code that feeds them.
+- All roles run on one computer, and the keys are software keys.
+
+## Try it
+
+Follow the [setup steps](#shield-local-service), then the [demo guide](docs/DEMO_GUIDE.md).
+
+| Document | What is in it |
+|---|---|
+| [Progress log](docs/PROGRESS.md) | What was done in each phase, with evidence |
+| [Architecture](docs/ARCHITECTURE.md) | Roles, trust and data |
+| [Credential format](docs/CREDENTIAL_FORMAT.md) | What is signed, how it is checked, and the assumptions |
+| [Policy](docs/POLICY.md) | The rules, what is proved, and what is not |
+| [Face check](research/face_comparison/README.md) | Licences, method and error rates |
+| [ML-KEM-768 experiment](research/key_establishment/README.md) | Method and results |
+| [Audit of the minor project](docs/CURRENT_PROJECT_AUDIT.md) | What the earlier app really did |
 
 ---
+
+# The minor project: GSP Security Platform
+
+SHIELD grew out of this earlier app, which is still included. It is a browser demonstration of hashing, post-quantum signatures and an identity card. Its **Identity Register** tab is the SHIELD part.
 
 ## 📋 Table of Contents
 
@@ -36,11 +94,9 @@
 
 ## Overview
 
-> **Now being extended into SHIELD** (Layered Identity Verification Framework for Secure Digital Identity Management), a B.Tech major project. The **Identity Register** tab uses a local service on this computer; every other tab still runs only in the browser. See [SHIELD local service](#shield-local-service) and [docs/PROGRESS.md](docs/PROGRESS.md).
+The **GSP Security Platform** is a client-side Next.js 16 (App Router) web application that simulates a **Gig Security Passport (GSP)** — a demonstration of a digital identity card. It is not connected to any government system.
 
-The **GSP Security Platform** is a client-side Next.js 16 (App Router) web application that simulates a **Gig Security Passport (GSP)** — a multi-layered digital identity framework inspired by government-grade identity systems.
-
-**No identity data leaves this computer.** The Identity Register tab sends made-up records to a local service on `127.0.0.1`. Every cryptographic operation runs in the browser using the Web Crypto API, `js-sha3`, and `@noble/post-quantum`.
+**No identity data leaves this computer.** The Identity Register tab sends made-up records to a local service on `127.0.0.1`. The other tabs run only in the browser, using the Web Crypto API, `js-sha3`, and `@noble/post-quantum`.
 
 ---
 
@@ -52,9 +108,9 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 | 🧬 **Biometric Capture** | Live webcam feed (MediaDevices API) with CSS scan overlay; captures a JPEG frame via Canvas API and computes its SHA-256 hash entirely client-side. Image is never transmitted. |
 | ⚙️ **Encryption Pipeline** | Animated 5-stage pipeline: Input Processing → CIV Generation → HMAC-SHA3 → CRC32 Checksum → GSP ID Output. Supports **Simulated** (`SIM`) and **Real** (`REAL`) crypto modes. |
 | 🪪 **7-Layer Identity Mode** | Optional opt-in toggle. SHA3-512 biometric binding, HMAC-SHA3 sovereign root key, time-evolving salt, namespace binding, Base32-Crockford + CRC16 human-safe ID. |
-| 📱 **QR Generator** | H-level error-correction QR code (`qrcode.react`) encoding passport metadata; the in-app check is **simulated** and always returns `VERIFIED`. |
+| 📱 **QR Generator** | H-level error-correction QR code (`qrcode.react`) encoding passport metadata; the code is not signed, and the app says that it is not verified. |
 | 🆔 **ID Card Designer** | Visual GSP card with biometric photo, GSP ID, masked Aadhaar, validity dates, and embedded QR. Print/Download and JSON export supported. |
-| 📊 **Security Dashboard** | Live stats: total operations, success rate, entropy level (220–260 bits), active sessions, and system component status grid. |
+| 📊 **Security Dashboard** | For display only: the entropy figure is random, and the trends and component status are fixed text. |
 | 🗂️ **Audit Trail** | Append-only, color-coded reverse-chronological event timeline. Events: `INPUT_VALIDATION`, `BIOMETRIC_CAPTURE`, `ENCRYPTION_STAGE`, `QR_GENERATION`, `PQC_*`. Accessible via `window.__GSP_AUDIT__`. |
 | 📄 **Mentor Report** | 7-item pipeline completeness checklist with PDF export (jsPDF) and JSON export. |
 | 🔬 **Stage Inspector** | Per-stage Copy / Trace / Provenance actions; SIM vs REAL badge; timestamp and provenance metadata per stage. |
@@ -432,7 +488,7 @@ Follow this step-by-step sequence to generate a complete GSP passport:
 ### Step 5 — QR Generator
 1. Navigate to the **QR Generator** tab
 2. Click **Generate QR Code** → H-level error-correction QR is rendered
-3. Click **Verify & Scan QR** → simulated: always returns `VERIFIED`
+3. The app shows that the code is not signed, so it is not verified
 
 ### Step 6 — Audit Trail
 1. Navigate to the **Audit Trail** tab
@@ -531,6 +587,7 @@ npx vitest --watch
 | `test/pqc.test.ts` | **47 tests**: ML-DSA-65 keygen / sign / verify (incl. tamper detection); ML-KEM-768 keygen / encap / decap round-trip; `toHex` / `fromHex` utils. 40 official NIST ML-DSA-65 vectors. Tests with random keys assert on sizes and logical outcomes, never on exact byte values. |
 | `test/key-establishment.test.ts` | Published ML-KEM-768 vectors; encrypted messages, changed ones refused |
 | `test/validation.test.ts` | Aadhaar checksum and masking, age calculation |
+| `test/holder-proof.test.ts` | The wallet's signed reply |
 | `test/shield-client.test.ts` | Typed client for the local service, and the wallet |
 | `test/e2e.test.ts` | End-to-end integration: input → pipeline → GSP ID output |
 
@@ -554,9 +611,8 @@ npx vitest --watch
 
 | # | Description | Priority |
 |---|---|---|
-| 1 | Camera permission error shows no user-visible message (browser native error only) | Medium |
 | 2 | Pipeline animation sometimes skips stage 3 on slow devices (Framer Motion timing) | High |
-| 3 | QR verification always returns `VERIFIED` — real parse + verify logic not implemented | Medium |
+| 3 | The QR code on this tab is not signed, so it cannot be verified | Medium |
 | 4 | Mentor PDF font rendering differs across OS (jsPDF built-in fonts, no custom embedding) | Low |
 | 5 | PQC keypairs are ephemeral — regenerated on each button click, not persisted | Low |
 
@@ -570,7 +626,7 @@ npx vitest --watch
 - **Input values are masked** before they leave the input form. For Aadhaar only the last four digits are kept. Exports carry a keyed reference to the input (HMAC-SHA3-256). Its random key stays in the page, so the input cannot be guessed from the reference. PAN and phone numbers keep only the last two characters, and dates and email addresses are hidden completely. Still use only made-up data.
 - **Photos stay on this computer.** The Biometric Capture tab keeps the photo in the page. The optional face check in the Identity Register tab sends one photo to the local service, which compares it and does not store it. It stores an encrypted template only for people who agreed. There is no liveness check.
 - **Simulated mode** (`SIM`) generates random values — always clearly distinguished from real crypto (`REAL`) via badges in the Stage Inspector.
-- **Demo salts** (`demo_national_root_key`, `master_salt`) are insecure defaults in `lib/identity.ts`. The app does not use them: it passes random values made for each page visit. For any real deployment, use lasting cryptographically random 32-byte values for any real deployment.
+- **Demo salts** (`demo_national_root_key`, `master_salt`) are insecure defaults in `lib/identity.ts`. The app does not use them: it passes random values made for each page visit. A real deployment would need lasting, cryptographically random 32-byte values.
 - **PQC keypairs are ephemeral.** For production: store ML-DSA secret keys in an HSM; distribute ML-KEM public keys via a trusted certificate authority.
 - **Two audit logs.** The Audit Trail tab shows this page's activity and is cleared on refresh. The register's log is saved in SQLite and each entry is linked to the one before it by a hash.
 - **`sha256Hex` is async.** Never call it synchronously. PQC operations (`signGspId`, `verifyGspId`, `kemEncapsulate`, etc.) are **synchronous** — do not `await` them.

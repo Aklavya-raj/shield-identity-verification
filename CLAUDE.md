@@ -29,8 +29,8 @@ It extends the minor project in this repository, the GSP Security Platform.
 
 ## Working rules
 
-- Do one phase at a time. Test it, update `docs/PROGRESS.md`, report, then stop.
-- Preserve existing work. Do not modify `main`. Do not push, publish or create releases unless the user explicitly asks.
+- Do one phase at a time. Test it, update `docs/PROGRESS.md` and the status, results and limits at the top of `Readme.md`, report, then stop.
+- Preserve existing work. Do not modify `main`. Do not push, publish or create releases unless the user explicitly asks. One standing exception, asked for on 30 December 2026: after each finished phase, check for private data and push to the public SHIELD repository.
 - Do not create a second Next.js app. Reuse `components/ui/`, `components/gsp/` and `lib/`.
 - Leave the published `pqc-js-benchmarks` repository unchanged.
 - Never commit private keys, `.env` files, local databases, face images or templates, or documents with names or enrolment numbers (such as the synopsis).
