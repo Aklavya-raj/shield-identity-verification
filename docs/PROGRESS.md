@@ -367,16 +367,16 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 
 **Question:** among sessions that passed every compulsory check, how many borrowed wallets and relayed requests can be caught when at most 5% of genuine validation sessions may raise an alarm, and how much of that depends on our assumed reply times?
 
-| Simulated test sessions: 132 attacks, 1,475 genuine | Borrowed wallets | Relayed requests | Actual false alarms per 100 genuine |
+| Simulated test sessions: 132 attacks, 1,475 genuine | Borrowed wallets | Relayed requests | Actual false alarms per 100 genuine sessions |
 |---|---|---|---|
 | Simple rule: new network and new country | 0 of 75 | 48 of 57 | 0.7 |
 | Logistic regression | 6 of 75 | 51 of 57 | 5.2 |
 | XGBoost | 8 of 75 | 51 of 57 | 5.1 |
 | Neural network, 193 parameters | 9 of 75 | 50 of 57 | 5.3 |
 
-1. **Does any model improve on the simple rule?** At the 5% budget all three catch 9 to 11 more attacks, for 65 to 68 more false alarms. At the rule's own false alarm rate, none does.
+1. **Does any model improve on the simple rule?** At the 5% budget all three catch 9 to 11 more attacks, for 65 to 68 more false alarms. At the rule's own false alarm rate, none does. Those thresholds were chosen on validation labels and frozen before the final run, but the comparison itself was added after earlier uses of the test people.
 2. **Does that survive without the reply time?** No clear improvement is left. ROC-AUC differs from the rule by between -0.026 and +0.065.
-3. **What needs a real records desk?** Any claim about how often these attacks are caught, or how many students are stopped wrongly. Above all, whether a borrowed wallet or relayed request is really answered more slowly.
+3. **What needs a real records desk?** Any claim about how often these attacks are caught, or how many genuine sessions are flagged wrongly. Above all, whether a borrowed wallet or relayed request is really answered more slowly.
 
 **Done**
 - `research/risk_models/`: logistic regression, XGBoost, a PyTorch network and, separately, an isolation forest. All are saved as plain numbers and scored without the training code.

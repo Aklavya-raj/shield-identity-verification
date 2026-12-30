@@ -4,18 +4,26 @@
 
 **Answer**, on 1,607 simulated test sessions with 132 attacks:
 
-| | Borrowed wallets caught | Relayed requests caught | False alarms per 100 genuine |
+| | Borrowed wallets caught | Relayed requests caught | False alarms per 100 genuine sessions |
 |---|---|---|---|
 | Simple rule | 0 of 75 | 48 of 57 | **0.7** |
 | Best trained model for each | 9 of 75 | 51 of 57 | 5.1 to 5.3 |
 | Best trained model for each, without reply time | 6 of 75 | 48 of 57 | 4.1 to 5.2 |
 
-- The trained models catch 9 to 11 more attacks than the rule, and flag 65 to 68 more genuine students.
-- **At the rule's own false alarm rate, no trained model catches more.**
+- The trained models catch 9 to 11 more attacks than the rule, and flag 65 to 68 more genuine sessions.
+- **At the rule's own false alarm rate, no trained model catches more.** This is the fairer comparison: 5% is a ceiling, and two models can both stay under it while one raises far more alarms.
 - Without the reply time, no model is clearly better than the rule at ranking sessions.
 - **Borrowed wallets stay almost invisible** to every model.
 
 The sessions are [simulated](../simulation/README.md). Nothing here describes real people at a records desk. A score is only advice: it cannot grant, deny or skip a compulsory check, and no policy or service code was changed.
+
+## Statement for the report
+
+> On held-out simulated records-desk sessions, the three learned models each detected 9–11 additional attacks at thresholds selected under a 5% validation false-alarm budget. They also flagged 65–68 additional genuine sessions. When compared at the simple rule's false-alarm rate, none detected more attacks than the rule. Removing reply timing left no clear advantage, indicating that much of the observed gain depended on a simulator assumption. A real records-desk study would be needed to estimate detection rates and false alarms in practice, and to establish whether reply timing carries a reliable signal.
+
+**How the thresholds were chosen.** Both sets were selected on validation labels only, frozen in commit `fc58bc1`, and applied unchanged to the test sessions. No threshold used a test label. On the test sessions the matched thresholds gave 6 to 11 false alarms with all inputs and 4 to 11 without reply time, against 10 for the rule. The 5% budget was planned from the start. **The matched comparison was added after the test people had been used for earlier runs**, so its thresholds are sound but the decision to make it was not independent of the test data.
+
+**Counts are sessions, not people.** One person can have several flagged sessions.
 
 ## Check the report yourself
 
@@ -51,13 +59,13 @@ No person is in two groups. The **positive class** is an attack: the person at t
 - **Which sessions:** those that passed every compulsory check, on return visits. A first visit has no history to compare with, so it gets no score. That leaves out 220 of the 1,827 test sessions that passed. The simulator never attacks a first visit, so attacks there are not measured at all.
 - **Inputs:** hour, weekday, days since the last visit, new device, new network, new country, failed tries in 24 hours, and reply time. The second set leaves out only the reply time.
 - **Simple rule:** one point for a new network, one for a new country. Two points raise an alarm.
-- **Two alarm levels:** the 5% budget, set in advance; and the rule's own false alarm rate, added before the last opening so that models and rule can be compared fairly.
+- **Two alarm levels:** the 5% budget, set in advance; and the rule's own validation false alarm rate, added before the last opening so that models and rule can be compared fairly.
 - **Few attacks:** training is not reweighted, so that probabilities keep their meaning. The alarm level sets the trade-off.
 - **Intervals:** 95%, from drawing whole people 1,000 times.
 
 ## Results on simulated test sessions
 
-| At the 5% budget | Actual false alarms per 100 genuine | Borrowed caught | Relayed caught | ROC-AUC |
+| At the 5% budget | Actual false alarms per 100 genuine sessions | Borrowed caught | Relayed caught | ROC-AUC |
 |---|---|---|---|---|
 | Simple rule | 0.7 (10 of 1,475) | 0 of 75 | 48 of 57, 84% | 0.676 (0.626 to 0.727) |
 | Logistic regression | **5.2** (77) | 6 of 75, 8% | 51 of 57, 89% | 0.749 (0.695 to 0.800) |
@@ -93,7 +101,7 @@ The predicted chances are about right on average, but only for this mix, in whic
 
 ## Isolation forest, kept separate
 
-It is trained without labels, so it answers another question: which sessions are unusual? At its alarm level it caught 48 of 57 relayed requests, the same as the rule, and 3 of 75 borrowed wallets, with 3.9 false alarms per 100 genuine. It gives no reason to use it instead of the rule.
+It is trained without labels, so it answers another question: which sessions are unusual? At its alarm level it caught 48 of 57 relayed requests, the same as the rule, and 3 of 75 borrowed wallets, with 3.9 false alarms per 100 genuine sessions. It gives no reason to use it instead of the rule.
 
 ## Real website logins, kept separate
 

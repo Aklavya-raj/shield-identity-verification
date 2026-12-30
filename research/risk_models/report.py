@@ -77,7 +77,7 @@ def percent(part: dict[str, Any]) -> str:
 
 def table(results: dict[str, Any], names: tuple[str, ...], level: str) -> list[str]:
     kinds = list(next(iter(results.values()))[level]["caught_by_scenario"])
-    head = ["Model", "False alarms per 100 genuine", *[f"{k.replace('_', ' ').capitalize()} caught" for k in kinds]]
+    head = ["Model", "False alarms per 100 genuine sessions", *[f"{k.replace('_', ' ').capitalize()} caught" for k in kinds]]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for name in names:
         r = results[name][level]
@@ -116,6 +116,8 @@ def tables(metrics: dict[str, Any], real: dict[str, Any], latency: dict[str, Any
         "Made by `report.py`; do not edit. `*` marks a group with fewer than "
         f"{measures.SPARSE} cases. Ranges are 95% intervals from drawing whole people "
         f"{measures.RESAMPLES:,} times. Positive class: {data.POSITIVE_CLASS}.", "",
+        "Both alarm levels were chosen on validation labels and applied unchanged. The second was added after "
+        "the test people had been used for earlier runs. Counts are sessions, not people.", "",
         "# A. Simulated records-desk sessions", "",
         f"Test people: {test['people']} people, {test['sessions']:,} scored sessions, "
         f"{test['attacks']} attacks, {test['genuine']:,} genuine.", "",

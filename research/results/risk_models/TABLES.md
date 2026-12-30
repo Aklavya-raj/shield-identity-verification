@@ -2,13 +2,15 @@
 
 Made by `report.py`; do not edit. `*` marks a group with fewer than 50 cases. Ranges are 95% intervals from drawing whole people 1,000 times. Positive class: attack: the person at the desk is not the student (genuine = 0).
 
+Both alarm levels were chosen on validation labels and applied unchanged. The second was added after the test people had been used for earlier runs. Counts are sessions, not people.
+
 # A. Simulated records-desk sessions
 
 Test people: 231 people, 1,607 scored sessions, 132 attacks, 1,475 genuine.
 
 ## All inputs: at the 5% validation budget
 
-| Model | False alarms per 100 genuine | Borrowed wallet caught | Relayed request caught |
+| Model | False alarms per 100 genuine sessions | Borrowed wallet caught | Relayed request caught |
 |---|---|---|---|
 | Simple rule | 0.7 (0.2 to 1.2); 10 of 1475 | 0 of 75, 0.0% (0.0% to 0.0%) | 48 of 57, 84.2% (73.1% to 93.0%) |
 | Logistic regression | 5.2 (4.1 to 6.4); 77 of 1475 | 6 of 75, 8.0% (2.5% to 14.1%) | 51 of 57, 89.5% (80.7% to 96.7%) |
@@ -24,7 +26,7 @@ Test people: 231 people, 1,607 scored sessions, 132 attacks, 1,475 genuine.
 
 ## All inputs: at the simple rule's own false alarm rate
 
-| Model | False alarms per 100 genuine | Borrowed wallet caught | Relayed request caught |
+| Model | False alarms per 100 genuine sessions | Borrowed wallet caught | Relayed request caught |
 |---|---|---|---|
 | Simple rule | 0.7 (0.2 to 1.2); 10 of 1475 | 0 of 75, 0.0% (0.0% to 0.0%) | 48 of 57, 84.2% (73.1% to 93.0%) |
 | Logistic regression | 0.7 (0.2 to 1.2); 10 of 1475 | 0 of 75, 0.0% (0.0% to 0.0%) | 48 of 57, 84.2% (73.1% to 93.0%) |
@@ -33,7 +35,7 @@ Test people: 231 people, 1,607 scored sessions, 132 attacks, 1,475 genuine.
 
 ## Without reply time: at the 5% validation budget
 
-| Model | False alarms per 100 genuine | Borrowed wallet caught | Relayed request caught |
+| Model | False alarms per 100 genuine sessions | Borrowed wallet caught | Relayed request caught |
 |---|---|---|---|
 | Simple rule | 0.7 (0.2 to 1.2); 10 of 1475 | 0 of 75, 0.0% (0.0% to 0.0%) | 48 of 57, 84.2% (73.1% to 93.0%) |
 | Logistic regression | 5.2 (4.1 to 6.4); 77 of 1475 | 4 of 75, 5.3% (1.2% to 10.3%) | 48 of 57, 84.2% (73.1% to 93.0%) |
@@ -49,7 +51,7 @@ Test people: 231 people, 1,607 scored sessions, 132 attacks, 1,475 genuine.
 
 ## Without reply time: at the simple rule's own false alarm rate
 
-| Model | False alarms per 100 genuine | Borrowed wallet caught | Relayed request caught |
+| Model | False alarms per 100 genuine sessions | Borrowed wallet caught | Relayed request caught |
 |---|---|---|---|
 | Simple rule | 0.7 (0.2 to 1.2); 10 of 1475 | 0 of 75, 0.0% (0.0% to 0.0%) | 48 of 57, 84.2% (73.1% to 93.0%) |
 | Logistic regression | 0.3 (0.1 to 0.5); 4 of 1475 | 0 of 75, 0.0% (0.0% to 0.0%) | 40 of 57, 70.2% (58.9% to 81.5%) |
@@ -91,7 +93,7 @@ Test people: 231 people, 1,607 scored sessions, 132 attacks, 1,475 genuine.
 
 Simulated test sessions, all inputs:
 
-| Model | False alarms per 100 genuine | Borrowed wallet caught | Relayed request caught |
+| Model | False alarms per 100 genuine sessions | Borrowed wallet caught | Relayed request caught |
 |---|---|---|---|
 | Isolation forest | 3.9 (2.7 to 5.1); 58 of 1475 | 3 of 75, 4.0% (0.0% to 8.9%) | 48 of 57, 84.2% (73.1% to 93.0%) |
 
@@ -101,7 +103,7 @@ Simulated test sessions, all inputs:
 
 Simulated test sessions, without reply time:
 
-| Model | False alarms per 100 genuine | Borrowed wallet caught | Relayed request caught |
+| Model | False alarms per 100 genuine sessions | Borrowed wallet caught | Relayed request caught |
 |---|---|---|---|
 | Isolation forest | 4.1 (2.9 to 5.3); 61 of 1475 | 1 of 75, 1.3% (0.0% to 4.4%) | 48 of 57, 84.2% (73.1% to 93.0%) |
 
@@ -113,7 +115,7 @@ Simulated test sessions, without reply time:
 
 8,939 users of the public login data that the simulator never used. Models without reply time, trained on simulated sessions only. As recorded by `evaluate.py`.
 
-| Model | False alarms per 100 genuine | Takeover caught |
+| Model | False alarms per 100 genuine sessions | Takeover caught |
 |---|---|---|
 | Simple rule | 0.8 (0.7 to 0.9); 355 of 44283 | 33 of 37, 89.2% (77.8% to 97.5%) * |
 | Logistic regression | 4.2 (4.0 to 4.5); 1878 of 44283 | 34 of 37, 91.9% (82.3% to 100.0%) * |
