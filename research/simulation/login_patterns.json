@@ -1,0 +1,78 @@
+{
+ "source": "doi:10.5281/zenodo.6782156, CC BY 4.0, Wiefling and others (2022)",
+ "archive_md5": "cc1b1078b3929650e6c08678caffcc57",
+ "whole_table": {
+  "rows": 31269264,
+  "takeover_rows": 141,
+  "users_with_a_takeover": 138
+ },
+ "normal_users_kept": "1 in 100, chosen by a hash of the user number",
+ "group_A": {
+  "users": 15197,
+  "logins": 60398,
+  "takeovers": 76,
+  "normal": {
+   "logins_by_returning_users": 45138,
+   "new_device": 0.2013,
+   "new_network": 0.1047,
+   "new_country": 0.0081,
+   "failed_tries_24h": 0.1274,
+   "median_days_since_last": 4.98
+  },
+  "takeover": {
+   "logins_by_returning_users": 44,
+   "new_device": 0.5,
+   "new_network": 0.8409,
+   "new_country": 0.7727,
+   "failed_tries_24h": 0.2045,
+   "median_days_since_last": 30.76
+  }
+ },
+ "group_B": {
+  "users": 15282,
+  "logins": 59622,
+  "takeovers": 64,
+  "normal": {
+   "logins_by_returning_users": 44283,
+   "new_device": 0.2102,
+   "new_network": 0.1063,
+   "new_country": 0.0083,
+   "failed_tries_24h": 0.1315,
+   "median_days_since_last": 5.9
+  },
+  "takeover": {
+   "logins_by_returning_users": 37,
+   "new_device": 0.4595,
+   "new_network": 0.9189,
+   "new_country": 0.8919,
+   "failed_tries_24h": 0.1081,
+   "median_days_since_last": 18.9
+  }
+ },
+ "logins_by_hour": [
+  968,
+  1098,
+  1255,
+  1337,
+  1786,
+  3062,
+  4883,
+  6481,
+  6837,
+  7254,
+  7370,
+  7107,
+  7166,
+  7224,
+  7289,
+  7115,
+  7456,
+  7118,
+  7113,
+  6868,
+  5722,
+  3850,
+  2252,
+  1409
+ ]
+}

@@ -41,3 +41,9 @@ __pycache__/
 
 # Face images and templates are never committed, rendered or not
 research/face_comparison/data/
+
+# Downloaded login data and generated sessions: large, and can be made again
+research/simulation/data/
+
+# macOS folder settings
+.DS_Store

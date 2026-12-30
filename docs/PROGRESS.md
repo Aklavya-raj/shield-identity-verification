@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 6 complete. **Next:** Phase 7, synthetic authentication data.
+**Current state:** Phases 1 to 7 complete. **Next:** Phase 8, risk models. Install or replace `libomp` first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -12,7 +12,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 4 Holder proof | 4–10 Jan | Complete | 29 Dec 2026 |
 | 5 Policy and Z3 | 11–17 Jan | Complete | 29 Dec 2026 |
 | 6 Face comparison | 18–24 Jan | Complete; real people not measured | 29 Dec 2026 |
-| 7 Synthetic data | 25–31 Jan | Not started | |
+| 7 Synthetic data | 25–31 Jan | Complete; login patterns are real, sessions are simulated | 31 Dec 2026 |
 | 8 Risk models | 1–7 Feb | Not started | |
 | 9 Adaptive ranking | 8–14 Feb | Not started | |
 | 10 Benchmarking | 15–21 Feb | Not started | |
@@ -326,3 +326,39 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 **Limits:** no liveness check, so a photo of the right face passes. Someone with a borrowed wallet can avoid the check by showing no face, because it is optional. Deleted templates may stay in unused parts of the database file until SQLite reuses them; they are encrypted.
 
 **Not tested:** a real camera with a real face, results by skin tone, age or gender, Node.js 22, Safari and Firefox, running with the network off.
+
+## Phase 7: 31 December 2026
+
+**Done**
+- `research/simulation/`: a seeded simulator for 1,000 to 20,000 records-desk sessions, with a data dictionary. The sessions are **simulated** and labelled so.
+- Used a real public dataset (RBA, CC BY 4.0, 31,269,264 login rows) for how often a returning user's device, network or country is new. Half of its users are kept away from the simulator, as a separate test for Phase 8.
+- Played 11 scenarios 40 times each against the real service, with real signatures. The sessions use its decisions and times.
+- Inputs, answers and optional-check results are in three separate files. The simulator refuses to write data that breaks its rules.
+
+**Checkpoint met:** two runs with seed 7 gave files with the same SHA-256 values, and seed 8 gave different ones. A separate script found no person and no real takeover in two splits.
+
+| 10,000 sessions, seed 7 | Result |
+|---|---|
+| People in train, validation, test | 695, 231, 231 |
+| Attacks | 1,173 |
+| Attacks stopped by the compulsory checks | 533 of 533 without the student's working wallet |
+| Attacks that pass them | **640**: 373 borrowed wallets and 267 relayed requests |
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 315 of 315 passed (26 new) |
+| Frontend tests | 170 of 170 passed |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Dataset checksum | Matches the published MD5 value |
+| Seventeen rules broken on purpose, one at a time | All caught |
+
+**Limits**
+- Scenario shares, reply times, and the staff card and phone code results are assumed. Neither of those two checks is built.
+- Website logins stand in for desk visits.
+- There are only 141 confirmed takeovers in the dataset, and 81 can be compared with an earlier login. For attackers on their own device, the test split draws on only 8.
+- Borrowed wallets differ from normal sessions only by an assumed one second in the median reply. Phase 8 may not be able to find them.
+
+**Not tested:** Node.js 22. No real visits to a records desk were observed.

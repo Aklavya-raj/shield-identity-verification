@@ -1,0 +1,95 @@
+{
+ "note": "Simulated sessions. Not observations of real people at a records desk.",
+ "seed": 7,
+ "sessions": 10000,
+ "splits": {
+  "train": {
+   "people": 695,
+   "sessions": 6025,
+   "attacks": 716,
+   "attacks_that_pass_every_compulsory_check": 386
+  },
+  "validation": {
+   "people": 231,
+   "sessions": 1938,
+   "attacks": 214,
+   "attacks_that_pass_every_compulsory_check": 122
+  },
+  "test": {
+   "people": 231,
+   "sessions": 2037,
+   "attacks": 243,
+   "attacks_that_pass_every_compulsory_check": 132
+  }
+ },
+ "scenarios": {
+  "normal": 7955,
+  "slow_reply": 399,
+  "borrowed_wallet": 373,
+  "relayed_request": 267,
+  "copied_credential": 261,
+  "no_reply": 193,
+  "expired_credential": 182,
+  "revoked_credential": 100,
+  "outdated_reference": 98,
+  "forged_credential": 88,
+  "replayed_reply": 84
+ },
+ "policy_results": {
+  "GRANT": 8994,
+  "DENY": 813,
+  "REVIEW": 193
+ },
+ "optional_checks": {
+  "face_match, attack": {
+   "failed": 1153,
+   "missing": 19,
+   "passed": 1
+  },
+  "face_match, genuine": {
+   "failed": 3574,
+   "missing": 143,
+   "passed": 5110
+  },
+  "registered_phone_code, attack": {
+   "failed": 577,
+   "missing": 188,
+   "passed": 408
+  },
+  "registered_phone_code, genuine": {
+   "failed": 242,
+   "missing": 413,
+   "passed": 8172
+  },
+  "staff_card_check, attack": {
+   "failed": 1001,
+   "missing": 65,
+   "passed": 107
+  },
+  "staff_card_check, genuine": {
+   "failed": 168,
+   "missing": 146,
+   "passed": 8513
+  }
+ },
+ "how_telling_each_input_is_alone": {
+  "hour": 0.524,
+  "weekday": 0.508,
+  "first_visit": 0.565,
+  "days_since_last": 0.553,
+  "new_device": 0.518,
+  "new_network": 0.654,
+  "new_country": 0.654,
+  "failed_tries_24h": 0.505,
+  "requests_sent": 0.524,
+  "reply_seconds": 0.673
+ },
+ "median_service_ms": 12.46,
+ "real_users_available": 4269,
+ "real_takeovers_available": 44,
+ "sha256": {
+  "sessions.csv": "6b603e2d1aa8b1568af5d98a72b78fc6c866fca156ae0ecaeea25a77aa209ae8",
+  "labels.csv": "1fe1c81e42c3cc2ad77e49d949c6e71261dc4dcbbd35376b5fae98e16e16fb0b",
+  "optional_checks.csv": "9d0a189d8a86e938ca3aec3acc9ceef936ef5bf6c314a0364a05d361d0fe1a8c"
+ }
+}

@@ -1,0 +1,318 @@
+{
+ "runs_per_scenario": 40,
+ "service_version": "0.6.0",
+ "policy_version": "records_desk-2.5e676d64",
+ "outcomes": {
+  "normal": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "missing",
+    "format": "passed",
+    "holder_proof": "passed",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "all_checks_passed",
+   "result": "GRANT"
+  },
+  "slow_reply": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "missing",
+    "format": "passed",
+    "holder_proof": "passed",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "all_checks_passed",
+   "result": "GRANT"
+  },
+  "no_reply": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "missing",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "holder_proof_missing",
+   "result": "REVIEW"
+  },
+  "expired_credential": {
+   "checks": {
+    "details_current": "not_reached",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "not_reached",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "failed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "credential_expired",
+   "result": "DENY"
+  },
+  "outdated_reference": {
+   "checks": {
+    "details_current": "failed",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "not_reached",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "reference_out_of_date",
+   "result": "DENY"
+  },
+  "copied_credential": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "failed",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "holder_proof_invalid",
+   "result": "DENY"
+  },
+  "replayed_reply": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "failed",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "holder_proof_invalid",
+   "result": "DENY"
+  },
+  "forged_credential": {
+   "checks": {
+    "details_current": "not_reached",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "not_reached",
+    "in_register": "not_reached",
+    "issuer_signature": "failed",
+    "not_expired": "not_reached",
+    "not_revoked": "not_reached",
+    "trusted_issuer": "passed"
+   },
+   "reason": "signature_invalid",
+   "result": "DENY"
+  },
+  "revoked_credential": {
+   "checks": {
+    "details_current": "not_reached",
+    "face_match": "not_reached",
+    "format": "passed",
+    "holder_proof": "not_reached",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "not_reached",
+    "not_revoked": "failed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "credential_revoked",
+   "result": "DENY"
+  },
+  "borrowed_wallet": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "missing",
+    "format": "passed",
+    "holder_proof": "passed",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "all_checks_passed",
+   "result": "GRANT"
+  },
+  "relayed_request": {
+   "checks": {
+    "details_current": "passed",
+    "face_match": "missing",
+    "format": "passed",
+    "holder_proof": "passed",
+    "in_register": "passed",
+    "issuer_signature": "passed",
+    "not_expired": "passed",
+    "not_revoked": "passed",
+    "trusted_issuer": "passed"
+   },
+   "reason": "all_checks_passed",
+   "result": "GRANT"
+  }
+ },
+ "milliseconds": {
+  "start_session": {
+   "count": 521,
+   "median_ms": 3.112,
+   "p95_ms": 6.503,
+   "every_5th_percentile_ms": [
+    2.151,
+    2.287,
+    2.351,
+    2.401,
+    2.478,
+    2.55,
+    2.647,
+    2.725,
+    2.851,
+    2.961,
+    3.112,
+    3.191,
+    3.338,
+    3.436,
+    3.576,
+    3.824,
+    4.155,
+    4.572,
+    5.207,
+    6.503,
+    15.713
+   ]
+  },
+  "challenge": {
+   "count": 561,
+   "median_ms": 3.276,
+   "p95_ms": 7.243,
+   "every_5th_percentile_ms": [
+    2.27,
+    2.452,
+    2.548,
+    2.614,
+    2.672,
+    2.743,
+    2.813,
+    2.922,
+    3.01,
+    3.136,
+    3.276,
+    3.392,
+    3.546,
+    3.766,
+    3.961,
+    4.206,
+    4.553,
+    5.095,
+    5.929,
+    7.243,
+    17.298
+   ]
+  },
+  "decision": {
+   "count": 480,
+   "median_ms": 5.038,
+   "p95_ms": 10.507,
+   "every_5th_percentile_ms": [
+    2.697,
+    3.114,
+    3.599,
+    4.007,
+    4.229,
+    4.313,
+    4.449,
+    4.556,
+    4.719,
+    4.867,
+    5.038,
+    5.221,
+    5.379,
+    5.607,
+    5.953,
+    6.377,
+    6.801,
+    7.588,
+    8.456,
+    10.507,
+    20.011
+   ]
+  },
+  "decision_with_photo": {
+   "count": 40,
+   "median_ms": 21.8,
+   "p95_ms": 35.49,
+   "every_5th_percentile_ms": [
+    18.227,
+    18.469,
+    18.517,
+    19.465,
+    19.929,
+    20.142,
+    20.486,
+    20.885,
+    21.253,
+    21.427,
+    21.8,
+    22.313,
+    22.409,
+    22.546,
+    22.754,
+    23.865,
+    25.987,
+    32.307,
+    35.169,
+    35.49,
+    37.974
+   ]
+  },
+  "wallet_signing_in_node": {
+   "count": 200,
+   "median_ms": 13.888,
+   "p95_ms": 73.715,
+   "every_5th_percentile_ms": [
+    4.392,
+    4.69,
+    5.804,
+    6.728,
+    7.319,
+    8.22,
+    8.864,
+    9.816,
+    10.722,
+    12.24,
+    13.888,
+    15.166,
+    16.503,
+    18.829,
+    21.57,
+    23.422,
+    26.872,
+    34.134,
+    43.865,
+    73.715,
+    954.659
+   ]
+  }
+ },
+ "environment": {
+  "machine": "arm64",
+  "python": "3.14.7"
+ }
+}

@@ -24,29 +24,31 @@ B.Tech Computer Science major project, December 2026 to March 2027. It is an **a
 
 Everything runs on one computer, with no paid services. The service listens only on `127.0.0.1`.
 
-## Status: 30 December 2026
+## Status: 31 December 2026
 
 | Phase | State |
 |---|---|
-| 1 to 6: audit, identity register, signed credentials, holder proof, policy, face check | Built |
-| 7 to 13: made-up session data, risk models, adaptive checks, benchmarks, QR and screens, experiments, final review | Planned |
+| 1 to 7: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions | Built |
+| 8 to 13: risk models, adaptive checks, benchmarks, QR and screens, experiments, final review | Planned |
 
-The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs Phases 7 to 12.
+The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs Phases 8 to 12.
 
 ## Measured so far
 
 | What | Result |
 |---|---|
-| Automatic tests | 289 backend and 170 frontend tests pass |
+| Automatic tests | 315 backend and 170 frontend tests pass |
 | Policy | All nine rules proved. A policy made wrong on purpose is caught |
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
+| 10,000 **simulated** sessions | The compulsory checks stop all 533 attacks made without the student's working wallet, and **none of the 640 made with it** |
 
 ## Main limits
 
 - Someone who borrows an unlocked wallet can pass.
 - The face check is optional and has no liveness test, so a photo of the right person passes. It has not been measured on real people.
 - A dishonest desk could pass a request on to the real holder (a relay attack).
+- The session data is simulated. It follows real login patterns, but how often attacks happen and how fast people reply are our assumptions.
 - Z3 proves the decision rules, not the code that feeds them.
 - All roles run on one computer, and the keys are software keys.
 
@@ -61,6 +63,7 @@ Follow the [setup steps](#shield-local-service), then the [demo guide](docs/DEMO
 | [Credential format](docs/CREDENTIAL_FORMAT.md) | What is signed, how it is checked, and the assumptions |
 | [Policy](docs/POLICY.md) | The rules, what is proved, and what is not |
 | [Face check](research/face_comparison/README.md) | Licences, method and error rates |
+| [Simulated sessions](research/simulation/README.md) | What is real, measured or assumed, and the data dictionary |
 | [ML-KEM-768 experiment](research/key_establishment/README.md) | Method and results |
 | [Audit of the minor project](docs/CURRENT_PROJECT_AUDIT.md) | What the earlier app really did |
 
