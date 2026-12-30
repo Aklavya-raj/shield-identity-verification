@@ -1,0 +1,77 @@
+{
+ "timed": "raw values to features, score, probability and alarm; loading the model is not included",
+ "batch_sizes": {
+  "one_session": 1,
+  "one_batch": 1544
+ },
+ "runs": {
+  "warm_up": 200,
+  "one_session": 2000,
+  "one_batch": 50
+ },
+ "processor": "Apple M1",
+ "threads": 1,
+ "protocol_sha256": "e8dfe640bc589f495afd68fa4d98240789faaf0b27182589afe653cb16abdb34",
+ "models": {
+  "simple_rule": {
+   "one_session": {
+    "median_ms": 0.0155,
+    "mean_ms": 0.0159,
+    "p95_ms": 0.0168
+   },
+   "one_batch": {
+    "median_ms": 1.1509,
+    "mean_ms": 1.1627,
+    "p95_ms": 1.2513
+   }
+  },
+  "logistic_regression": {
+   "one_session": {
+    "median_ms": 0.0155,
+    "mean_ms": 0.0157,
+    "p95_ms": 0.0159
+   },
+   "one_batch": {
+    "median_ms": 1.1628,
+    "mean_ms": 1.1713,
+    "p95_ms": 1.2181
+   }
+  },
+  "xgboost": {
+   "one_session": {
+    "median_ms": 0.0575,
+    "mean_ms": 0.0599,
+    "p95_ms": 0.0643
+   },
+   "one_batch": {
+    "median_ms": 1.6114,
+    "mean_ms": 1.6218,
+    "p95_ms": 1.7111
+   }
+  },
+  "neural_network": {
+   "one_session": {
+    "median_ms": 0.0177,
+    "mean_ms": 0.0179,
+    "p95_ms": 0.0183
+   },
+   "one_batch": {
+    "median_ms": 1.1966,
+    "mean_ms": 1.2078,
+    "p95_ms": 1.3018
+   }
+  },
+  "isolation_forest": {
+   "one_session": {
+    "median_ms": 7.9123,
+    "mean_ms": 7.8036,
+    "p95_ms": 8.2129
+   },
+   "one_batch": {
+    "median_ms": 46.667,
+    "mean_ms": 47.3031,
+    "p95_ms": 49.7467
+   }
+  }
+ }
+}

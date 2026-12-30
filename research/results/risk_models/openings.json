@@ -1,0 +1,30 @@
+[
+ {
+  "opened": "2026-12-31",
+  "protocol_sha256": "99810a2877c632b371be299fa4be8de9994c1698096fe909e785251ed2483169",
+  "reason": "first use",
+  "status": "completed",
+  "note": "Written down afterwards; the value above identifies the earlier training record. Models that also used first_visit and requests_sent. Results: history/opening_1.json"
+ },
+ {
+  "opened": "2026-12-31",
+  "protocol_sha256": "99810a2877c632b371be299fa4be8de9994c1698096fe909e785251ed2483169",
+  "reason": "same models again, to redraw a chart; same numbers",
+  "status": "completed",
+  "note": "Written down afterwards; the value above identifies the earlier training record."
+ },
+ {
+  "opened": "2026-12-31",
+  "protocol_sha256": "f61c4778f88aab5e4212b7b6e2567ef04a0b32747dcd882e1d97b34a0fbfa045",
+  "reason": "Removed first_visit and requests_sent and left out first visits: they followed the simulator's own rules, not attackers. Found from the models' weights.",
+  "status": "completed",
+  "note": "Written down afterwards; the value above identifies the earlier training record. Results: history/opening_3.json"
+ },
+ {
+  "opened": "2026-12-31",
+  "protocol_sha256": "f61c4778f88aab5e4212b7b6e2567ef04a0b32747dcd882e1d97b34a0fbfa045",
+  "reason": "same models again, to check that the numbers repeat; they did",
+  "status": "completed",
+  "note": "Written down afterwards; the value above identifies the earlier training record."
+ }
+]

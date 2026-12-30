@@ -1,0 +1,1027 @@
+{
+ "note": "Training and validation people only. Simulated sessions.",
+ "all": {
+  "settings_tried": {
+   "logistic_regression": [
+    {
+     "alpha": 1000.0,
+     "average_precision": 0.4226
+    },
+    {
+     "alpha": 100.0,
+     "average_precision": 0.4324
+    },
+    {
+     "alpha": 10.0,
+     "average_precision": 0.4322
+    },
+    {
+     "alpha": 1.0,
+     "average_precision": 0.4322
+    },
+    {
+     "alpha": 0.1,
+     "average_precision": 0.4322
+    }
+   ],
+   "xgboost": [
+    {
+     "trees": 50,
+     "depth": 1,
+     "average_precision": 0.4086
+    },
+    {
+     "trees": 100,
+     "depth": 1,
+     "average_precision": 0.4289
+    },
+    {
+     "trees": 200,
+     "depth": 1,
+     "average_precision": 0.4284
+    },
+    {
+     "trees": 400,
+     "depth": 1,
+     "average_precision": 0.426
+    },
+    {
+     "trees": 50,
+     "depth": 2,
+     "average_precision": 0.434
+    },
+    {
+     "trees": 100,
+     "depth": 2,
+     "average_precision": 0.433
+    },
+    {
+     "trees": 200,
+     "depth": 2,
+     "average_precision": 0.4262
+    },
+    {
+     "trees": 400,
+     "depth": 2,
+     "average_precision": 0.4239
+    },
+    {
+     "trees": 50,
+     "depth": 3,
+     "average_precision": 0.4326
+    },
+    {
+     "trees": 100,
+     "depth": 3,
+     "average_precision": 0.4269
+    },
+    {
+     "trees": 200,
+     "depth": 3,
+     "average_precision": 0.4239
+    },
+    {
+     "trees": 400,
+     "depth": 3,
+     "average_precision": 0.4155
+    },
+    {
+     "trees": 50,
+     "depth": 4,
+     "average_precision": 0.4295
+    },
+    {
+     "trees": 100,
+     "depth": 4,
+     "average_precision": 0.4275
+    },
+    {
+     "trees": 200,
+     "depth": 4,
+     "average_precision": 0.4215
+    },
+    {
+     "trees": 400,
+     "depth": 4,
+     "average_precision": 0.4063
+    }
+   ],
+   "neural_network": [
+    {
+     "hidden": [
+      16
+     ],
+     "epochs": 10,
+     "average_precision": 0.4035
+    },
+    {
+     "hidden": [
+      16
+     ],
+     "epochs": 30,
+     "average_precision": 0.423
+    },
+    {
+     "hidden": [
+      16
+     ],
+     "epochs": 60,
+     "average_precision": 0.4286
+    },
+    {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 10,
+     "average_precision": 0.4144
+    },
+    {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 30,
+     "average_precision": 0.4208
+    },
+    {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 60,
+     "average_precision": 0.4229
+    },
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "epochs": 10,
+     "average_precision": 0.4218
+    },
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "epochs": 30,
+     "average_precision": 0.4249
+    },
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "epochs": 60,
+     "average_precision": 0.4154
+    }
+   ]
+  },
+  "learning_curves": {
+   "neural_network": {
+    "train": [
+     0.66737,
+     0.57616,
+     0.49574,
+     0.42613,
+     0.36901,
+     0.32438,
+     0.29126,
+     0.26806,
+     0.25266,
+     0.2427,
+     0.23599,
+     0.23214,
+     0.22973,
+     0.22799,
+     0.2269,
+     0.22591,
+     0.22529,
+     0.22489,
+     0.22447,
+     0.22405,
+     0.22377,
+     0.2235,
+     0.22319,
+     0.22299,
+     0.22277,
+     0.22254,
+     0.22232,
+     0.22214,
+     0.2219,
+     0.22167,
+     0.22148,
+     0.22126,
+     0.22104,
+     0.22087,
+     0.22063,
+     0.22044,
+     0.22026,
+     0.22012,
+     0.21999,
+     0.21984,
+     0.21975,
+     0.21957,
+     0.21943,
+     0.21929,
+     0.21917,
+     0.21903,
+     0.21888,
+     0.21874,
+     0.21861,
+     0.21848,
+     0.2184,
+     0.21828,
+     0.21817,
+     0.21802,
+     0.21796,
+     0.21785,
+     0.21767,
+     0.2176,
+     0.21753,
+     0.21744
+    ],
+    "validation": [
+     0.66602,
+     0.57564,
+     0.49603,
+     0.42732,
+     0.37094,
+     0.3265,
+     0.29323,
+     0.26974,
+     0.25408,
+     0.24375,
+     0.23677,
+     0.23267,
+     0.23017,
+     0.22812,
+     0.2272,
+     0.22623,
+     0.22571,
+     0.22532,
+     0.22521,
+     0.22481,
+     0.22476,
+     0.22474,
+     0.22459,
+     0.22479,
+     0.22469,
+     0.22474,
+     0.2248,
+     0.22482,
+     0.22461,
+     0.22466,
+     0.22457,
+     0.22454,
+     0.2245,
+     0.2243,
+     0.22425,
+     0.22424,
+     0.22413,
+     0.22403,
+     0.22405,
+     0.224,
+     0.22412,
+     0.22405,
+     0.22411,
+     0.22417,
+     0.22408,
+     0.22402,
+     0.22402,
+     0.22392,
+     0.22377,
+     0.22352,
+     0.22343,
+     0.22346,
+     0.22348,
+     0.22354,
+     0.22353,
+     0.22379,
+     0.22375,
+     0.2235,
+     0.22386,
+     0.22398
+    ]
+   },
+   "xgboost": {
+    "train": [
+     0.27267,
+     0.26577,
+     0.26079,
+     0.25676,
+     0.25437,
+     0.25107,
+     0.24845,
+     0.24693,
+     0.24498,
+     0.24292,
+     0.24195,
+     0.24025,
+     0.23884,
+     0.2377,
+     0.23643,
+     0.23534,
+     0.2347,
+     0.23382,
+     0.23311,
+     0.23219,
+     0.23157,
+     0.231,
+     0.23032,
+     0.22965,
+     0.22903,
+     0.22857,
+     0.22814,
+     0.22767,
+     0.22725,
+     0.2268,
+     0.2264,
+     0.22606,
+     0.22575,
+     0.2254,
+     0.22508,
+     0.22475,
+     0.22447,
+     0.22417,
+     0.22386,
+     0.22363,
+     0.22336,
+     0.2232,
+     0.22296,
+     0.22282,
+     0.22266,
+     0.22242,
+     0.22223,
+     0.22205,
+     0.22187,
+     0.2217
+    ],
+    "validation": [
+     0.26834,
+     0.26215,
+     0.25766,
+     0.25396,
+     0.25135,
+     0.24841,
+     0.24612,
+     0.24442,
+     0.24272,
+     0.24094,
+     0.23998,
+     0.23846,
+     0.23713,
+     0.23616,
+     0.23503,
+     0.23388,
+     0.23326,
+     0.23249,
+     0.23193,
+     0.23096,
+     0.23038,
+     0.22987,
+     0.22917,
+     0.22855,
+     0.22796,
+     0.22758,
+     0.22722,
+     0.22684,
+     0.22652,
+     0.22612,
+     0.22577,
+     0.22547,
+     0.22522,
+     0.22484,
+     0.22454,
+     0.2243,
+     0.22405,
+     0.22367,
+     0.22345,
+     0.22324,
+     0.22287,
+     0.2227,
+     0.22238,
+     0.22219,
+     0.22207,
+     0.22186,
+     0.22168,
+     0.22153,
+     0.22146,
+     0.22131
+    ]
+   }
+  },
+  "auc_lost_when_shuffled": {
+   "logistic_regression": {
+    "hour_sin": -0.0009,
+    "hour_cos": 0.003,
+    "weekday_sin": -0.0,
+    "weekday_cos": 0.0003,
+    "days_since_last": 0.0051,
+    "new_device": 0.0002,
+    "new_network": 0.0062,
+    "new_country": 0.029,
+    "failed_tries_24h": -0.0007,
+    "reply_seconds": 0.0831
+   },
+   "xgboost": {
+    "hour_sin": 0.0002,
+    "hour_cos": -0.0006,
+    "weekday_sin": 0.0,
+    "weekday_cos": 0.0017,
+    "days_since_last": 0.0079,
+    "new_device": 0.0,
+    "new_network": 0.0052,
+    "new_country": 0.0398,
+    "failed_tries_24h": 0.0,
+    "reply_seconds": 0.0801
+   },
+   "neural_network": {
+    "hour_sin": -0.0042,
+    "hour_cos": 0.0069,
+    "weekday_sin": 0.0065,
+    "weekday_cos": 0.0007,
+    "days_since_last": 0.0019,
+    "new_device": -0.0032,
+    "new_network": 0.0019,
+    "new_country": 0.0372,
+    "failed_tries_24h": 0.0067,
+    "reply_seconds": 0.0801
+   }
+  }
+ },
+ "context": {
+  "settings_tried": {
+   "logistic_regression": [
+    {
+     "alpha": 1000.0,
+     "average_precision": 0.3562
+    },
+    {
+     "alpha": 100.0,
+     "average_precision": 0.3631
+    },
+    {
+     "alpha": 10.0,
+     "average_precision": 0.3604
+    },
+    {
+     "alpha": 1.0,
+     "average_precision": 0.3597
+    },
+    {
+     "alpha": 0.1,
+     "average_precision": 0.3597
+    }
+   ],
+   "xgboost": [
+    {
+     "trees": 50,
+     "depth": 1,
+     "average_precision": 0.3368
+    },
+    {
+     "trees": 100,
+     "depth": 1,
+     "average_precision": 0.3678
+    },
+    {
+     "trees": 200,
+     "depth": 1,
+     "average_precision": 0.3655
+    },
+    {
+     "trees": 400,
+     "depth": 1,
+     "average_precision": 0.3609
+    },
+    {
+     "trees": 50,
+     "depth": 2,
+     "average_precision": 0.3714
+    },
+    {
+     "trees": 100,
+     "depth": 2,
+     "average_precision": 0.3757
+    },
+    {
+     "trees": 200,
+     "depth": 2,
+     "average_precision": 0.3744
+    },
+    {
+     "trees": 400,
+     "depth": 2,
+     "average_precision": 0.3728
+    },
+    {
+     "trees": 50,
+     "depth": 3,
+     "average_precision": 0.3704
+    },
+    {
+     "trees": 100,
+     "depth": 3,
+     "average_precision": 0.3728
+    },
+    {
+     "trees": 200,
+     "depth": 3,
+     "average_precision": 0.3729
+    },
+    {
+     "trees": 400,
+     "depth": 3,
+     "average_precision": 0.3693
+    },
+    {
+     "trees": 50,
+     "depth": 4,
+     "average_precision": 0.3719
+    },
+    {
+     "trees": 100,
+     "depth": 4,
+     "average_precision": 0.3711
+    },
+    {
+     "trees": 200,
+     "depth": 4,
+     "average_precision": 0.3693
+    },
+    {
+     "trees": 400,
+     "depth": 4,
+     "average_precision": 0.3703
+    }
+   ],
+   "neural_network": [
+    {
+     "hidden": [
+      16
+     ],
+     "epochs": 10,
+     "average_precision": 0.3458
+    },
+    {
+     "hidden": [
+      16
+     ],
+     "epochs": 30,
+     "average_precision": 0.3551
+    },
+    {
+     "hidden": [
+      16
+     ],
+     "epochs": 60,
+     "average_precision": 0.3585
+    },
+    {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 10,
+     "average_precision": 0.36
+    },
+    {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 30,
+     "average_precision": 0.3542
+    },
+    {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 60,
+     "average_precision": 0.3593
+    },
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "epochs": 10,
+     "average_precision": 0.359
+    },
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "epochs": 30,
+     "average_precision": 0.3574
+    },
+    {
+     "hidden": [
+      64,
+      32
+     ],
+     "epochs": 60,
+     "average_precision": 0.3597
+    }
+   ]
+  },
+  "learning_curves": {
+   "neural_network": {
+    "train": [
+     0.50372,
+     0.319,
+     0.25624,
+     0.24227,
+     0.2368,
+     0.234,
+     0.23245,
+     0.23157,
+     0.23107,
+     0.23058
+    ],
+    "validation": [
+     0.50349,
+     0.32153,
+     0.25983,
+     0.24511,
+     0.23944,
+     0.23616,
+     0.23456,
+     0.23384,
+     0.23372,
+     0.2337
+    ]
+   },
+   "xgboost": {
+    "train": [
+     0.27267,
+     0.26982,
+     0.26418,
+     0.25998,
+     0.25818,
+     0.2567,
+     0.25372,
+     0.25262,
+     0.25025,
+     0.24821,
+     0.24739,
+     0.24568,
+     0.24498,
+     0.24439,
+     0.24296,
+     0.24183,
+     0.24079,
+     0.23978,
+     0.2389,
+     0.23808,
+     0.23737,
+     0.23707,
+     0.23646,
+     0.2359,
+     0.23537,
+     0.23485,
+     0.23434,
+     0.234,
+     0.23364,
+     0.23326,
+     0.23297,
+     0.23265,
+     0.23235,
+     0.23211,
+     0.23201,
+     0.23178,
+     0.23161,
+     0.2314,
+     0.23117,
+     0.23097,
+     0.23079,
+     0.23063,
+     0.23047,
+     0.23035,
+     0.23021,
+     0.23006,
+     0.23,
+     0.22988,
+     0.22978,
+     0.22967,
+     0.22957,
+     0.22943,
+     0.22934,
+     0.22924,
+     0.22917,
+     0.22911,
+     0.22903,
+     0.22888,
+     0.2288,
+     0.22873,
+     0.22861,
+     0.22855,
+     0.22848,
+     0.2284,
+     0.22832,
+     0.22823,
+     0.22811,
+     0.228,
+     0.22794,
+     0.22782,
+     0.22771,
+     0.22764,
+     0.22756,
+     0.22748,
+     0.22742,
+     0.22735,
+     0.2273,
+     0.22725,
+     0.22717,
+     0.22711,
+     0.227,
+     0.2269,
+     0.22683,
+     0.22676,
+     0.2267,
+     0.22658,
+     0.22651,
+     0.22648,
+     0.2264,
+     0.22636,
+     0.2263,
+     0.22621,
+     0.22617,
+     0.22613,
+     0.22609,
+     0.22603,
+     0.22594,
+     0.22587,
+     0.22583,
+     0.22576
+    ],
+    "validation": [
+     0.26834,
+     0.26559,
+     0.26058,
+     0.25685,
+     0.25502,
+     0.25354,
+     0.25089,
+     0.24977,
+     0.24765,
+     0.24587,
+     0.2451,
+     0.24355,
+     0.24281,
+     0.24218,
+     0.24087,
+     0.23978,
+     0.23885,
+     0.23793,
+     0.23714,
+     0.23641,
+     0.23571,
+     0.23537,
+     0.23479,
+     0.23418,
+     0.23364,
+     0.23317,
+     0.23273,
+     0.23233,
+     0.23206,
+     0.23172,
+     0.23147,
+     0.23115,
+     0.2309,
+     0.23065,
+     0.23053,
+     0.23031,
+     0.23016,
+     0.22998,
+     0.22976,
+     0.22957,
+     0.22941,
+     0.22924,
+     0.22909,
+     0.22917,
+     0.22908,
+     0.22896,
+     0.22888,
+     0.22874,
+     0.22863,
+     0.22856,
+     0.22844,
+     0.22851,
+     0.22845,
+     0.2284,
+     0.22831,
+     0.22832,
+     0.22825,
+     0.22831,
+     0.22822,
+     0.22821,
+     0.22826,
+     0.22814,
+     0.22813,
+     0.22808,
+     0.22813,
+     0.22821,
+     0.22832,
+     0.22839,
+     0.22838,
+     0.22845,
+     0.22842,
+     0.22844,
+     0.22843,
+     0.2284,
+     0.22833,
+     0.22831,
+     0.22829,
+     0.22822,
+     0.22814,
+     0.22815,
+     0.22815,
+     0.22823,
+     0.22818,
+     0.22827,
+     0.22826,
+     0.22832,
+     0.22825,
+     0.22829,
+     0.22828,
+     0.22824,
+     0.22829,
+     0.22827,
+     0.22832,
+     0.22825,
+     0.22823,
+     0.22821,
+     0.2283,
+     0.22821,
+     0.22822,
+     0.22826
+    ]
+   }
+  },
+  "auc_lost_when_shuffled": {
+   "logistic_regression": {
+    "hour_sin": -0.0031,
+    "hour_cos": 0.0064,
+    "weekday_sin": 0.0014,
+    "weekday_cos": 0.0003,
+    "days_since_last": 0.0114,
+    "new_device": -0.0015,
+    "new_network": 0.0279,
+    "new_country": 0.0175,
+    "failed_tries_24h": 0.0007
+   },
+   "xgboost": {
+    "hour_sin": -0.0082,
+    "hour_cos": -0.0023,
+    "weekday_sin": 0.0124,
+    "weekday_cos": 0.0053,
+    "days_since_last": -0.0106,
+    "new_device": -0.0001,
+    "new_network": 0.01,
+    "new_country": 0.0335,
+    "failed_tries_24h": -0.0003
+   },
+   "neural_network": {
+    "hour_sin": -0.0115,
+    "hour_cos": 0.0009,
+    "weekday_sin": 0.0227,
+    "weekday_cos": -0.0048,
+    "days_since_last": -0.0187,
+    "new_device": -0.0112,
+    "new_network": 0.0071,
+    "new_country": 0.0611,
+    "failed_tries_24h": -0.0257
+   }
+  }
+ },
+ "one_input_at_a_time": {
+  "logistic_regression": {
+   "full": {
+    "roc_auc": 0.7342,
+    "pr_auc": 0.434,
+    "roc_auc_minus_full": [
+     0.0,
+     0.0
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 4,
+     "relayed_request": 42
+    }
+   },
+   "without reply_seconds": {
+    "roc_auc": 0.681,
+    "pr_auc": 0.3819,
+    "roc_auc_minus_full": [
+     -0.1057,
+     -0.0055
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 3,
+     "relayed_request": 37
+    }
+   },
+   "with requests_sent added": {
+    "roc_auc": 0.7485,
+    "pr_auc": 0.4407,
+    "roc_auc_minus_full": [
+     0.0095,
+     0.0195
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 4,
+     "relayed_request": 42
+    }
+   }
+  },
+  "xgboost": {
+   "full": {
+    "roc_auc": 0.7368,
+    "pr_auc": 0.4376,
+    "roc_auc_minus_full": [
+     0.0,
+     0.0
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 5,
+     "relayed_request": 42
+    }
+   },
+   "without reply_seconds": {
+    "roc_auc": 0.678,
+    "pr_auc": 0.3885,
+    "roc_auc_minus_full": [
+     -0.1162,
+     -0.002
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 4,
+     "relayed_request": 38
+    }
+   },
+   "with requests_sent added": {
+    "roc_auc": 0.7433,
+    "pr_auc": 0.4403,
+    "roc_auc_minus_full": [
+     -0.0018,
+     0.0147
+    ],
+    "genuine_flagged": 70,
+    "caught": {
+     "borrowed_wallet": 5,
+     "relayed_request": 42
+    }
+   }
+  },
+  "neural_network": {
+   "full": {
+    "roc_auc": 0.723,
+    "pr_auc": 0.416,
+    "roc_auc_minus_full": [
+     0.0,
+     0.0
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 3,
+     "relayed_request": 42
+    }
+   },
+   "without reply_seconds": {
+    "roc_auc": 0.6666,
+    "pr_auc": 0.3605,
+    "roc_auc_minus_full": [
+     -0.1084,
+     -0.0042
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 3,
+     "relayed_request": 36
+    }
+   },
+   "with requests_sent added": {
+    "roc_auc": 0.7286,
+    "pr_auc": 0.4267,
+    "roc_auc_minus_full": [
+     -0.0155,
+     0.0263
+    ],
+    "genuine_flagged": 71,
+    "caught": {
+     "borrowed_wallet": 3,
+     "relayed_request": 42
+    }
+   }
+  }
+ }
+}

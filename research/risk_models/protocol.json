@@ -1,0 +1,466 @@
+{
+ "note": "Fixed before the final evaluation. Trained on simulated sessions.",
+ "positive_class": "attack: the person at the desk is not the student (genuine = 0)",
+ "eligible": "sessions that passed every compulsory check, return visits only",
+ "alarm_rule": "lowest level with at most 5% of genuine validation sessions flagged",
+ "matched_rule": "same, but at most the simple rule's own validation false alarm rate",
+ "calibration_method": "Platt scaling on the validation people",
+ "selection_method": "best mean average precision over 5 folds of the training people, by person",
+ "class_imbalance": "no reweighting, so that probabilities stay meaningful; the alarm level sets the trade-off",
+ "splits": {
+  "train": {
+   "passed_compulsory": 5406,
+   "first_visits_not_scored": 655,
+   "scored": 4751,
+   "people": 693,
+   "attacks": 386,
+   "people_sha256": "6e159757872056e81d18792479896a95c4151e87b65d50b40d6939b264b520f8",
+   "sessions_sha256": "943873c06142e37a637b39540db6a653631eda7f3a2f228828308be34d042a0b"
+  },
+  "validation": {
+   "passed_compulsory": 1761,
+   "first_visits_not_scored": 217,
+   "scored": 1544,
+   "people": 231,
+   "attacks": 122,
+   "people_sha256": "888a84cc5acf16492017a36b9924932945537463b30e5db044b143d583eaf255",
+   "sessions_sha256": "7d300f160d0a28c9b35a991a47423a2fc8918b8fc71e22f9ac9d99ea2d949738"
+  }
+ },
+ "data": {
+  "simulation_seed": 7,
+  "sessions.csv": "6b603e2d1aa8b1568af5d98a72b78fc6c866fca156ae0ecaeea25a77aa209ae8",
+  "labels.csv": "1fe1c81e42c3cc2ad77e49d949c6e71261dc4dcbbd35376b5fae98e16e16fb0b",
+  "login_features.csv": "77483189ce813e4ec0d13d199831cc760cabe5ad3974de432b827276e90ac7c2"
+ },
+ "artifacts": {
+  "all": {
+   "simple_rule": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h",
+     "reply_seconds"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "points": [
+      "new_network",
+      "new_country"
+     ]
+    },
+    "seed": 8,
+    "trained_with_labels": false,
+    "size": {
+     "parameters": 0
+    },
+    "calibration": {
+     "slope": 1.684681830047783,
+     "constant": -3.010810976090171
+    },
+    "alarm_level": 2.0,
+    "matched_level": 2.0,
+    "file": "simple_rule.all.json",
+    "sha256": "1daa818689f9b1c7b3ee6b1c375358a1367e65563cf3910774afa1436b10d532"
+   },
+   "logistic_regression": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h",
+     "reply_seconds"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "alpha": 100.0
+    },
+    "seed": 8,
+    "trained_with_labels": true,
+    "size": {
+     "parameters": 11
+    },
+    "calibration": {
+     "slope": 1.215023521421128,
+     "constant": 0.5062402306839126
+    },
+    "alarm_level": -2.095357719342717,
+    "matched_level": 0.09031035171938218,
+    "file": "logistic_regression.all.json",
+    "sha256": "6ca35d3668197a1d4a01ff409e91d37cdd61f1c7cc046450e626592d66798403"
+   },
+   "xgboost": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h",
+     "reply_seconds"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "trees": 50,
+     "depth": 2
+    },
+    "seed": 8,
+    "trained_with_labels": true,
+    "size": {
+     "trees": 50,
+     "nodes": 344
+    },
+    "calibration": {
+     "slope": 1.2934810844727733,
+     "constant": 0.7141492357916336
+    },
+    "alarm_level": -2.205042600631714,
+    "matched_level": -0.4892257750034332,
+    "file": "xgboost.all.json",
+    "sha256": "91d30de2597a2514757b88e4300c5c9c7e9bec38b9f422e1f4670163825f757e"
+   },
+   "neural_network": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h",
+     "reply_seconds"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "hidden": [
+      16
+     ],
+     "epochs": 60
+    },
+    "seed": 8,
+    "trained_with_labels": true,
+    "size": {
+     "parameters": 193
+    },
+    "calibration": {
+     "slope": 0.9680537140029756,
+     "constant": -0.10162338688100608
+    },
+    "alarm_level": -1.8368742125866182,
+    "matched_level": 0.3147091165165462,
+    "file": "neural_network.all.json",
+    "sha256": "9f540add737157a60ec6612fe24449739f7a0cc248b8aa2067b5c67c50484934"
+   },
+   "isolation_forest": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h",
+     "reply_seconds"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "trees": 300,
+     "tuned": false
+    },
+    "seed": 8,
+    "trained_with_labels": false,
+    "size": {
+     "trees": 300,
+     "nodes": 52578
+    },
+    "calibration": {
+     "slope": 14.524688806163628,
+     "constant": -9.894227224134756
+    },
+    "alarm_level": 0.580963130380845,
+    "matched_level": 0.6306151094748613,
+    "file": "isolation_forest.all.json.gz",
+    "sha256": "c071ee3a386189a0d93a4efd4502cc4edcc0180ebd3b1f8694fa59cc35e76b2a"
+   }
+  },
+  "context": {
+   "simple_rule": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "points": [
+      "new_network",
+      "new_country"
+     ]
+    },
+    "seed": 8,
+    "trained_with_labels": false,
+    "size": {
+     "parameters": 0
+    },
+    "calibration": {
+     "slope": 1.684681830047783,
+     "constant": -3.010810976090171
+    },
+    "alarm_level": 2.0,
+    "matched_level": 2.0,
+    "file": "simple_rule.context.json",
+    "sha256": "1daa818689f9b1c7b3ee6b1c375358a1367e65563cf3910774afa1436b10d532"
+   },
+   "logistic_regression": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "alpha": 100.0
+    },
+    "seed": 8,
+    "trained_with_labels": true,
+    "size": {
+     "parameters": 10
+    },
+    "calibration": {
+     "slope": 1.216849355605343,
+     "constant": 0.543944663757013
+    },
+    "alarm_level": -2.393583640242699,
+    "matched_level": 0.7310532797196445,
+    "file": "logistic_regression.context.json",
+    "sha256": "b5a0e6bd81fc3c3a5bfb2641756e802043a0523ee8f38c4b812b9bad08ca546f"
+   },
+   "xgboost": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "trees": 100,
+     "depth": 2
+    },
+    "seed": 8,
+    "trained_with_labels": true,
+    "size": {
+     "trees": 100,
+     "nodes": 680
+    },
+    "calibration": {
+     "slope": 1.1595004997949494,
+     "constant": 0.41246539084758893
+    },
+    "alarm_level": -2.3565006256103516,
+    "matched_level": 0.34215182065963745,
+    "file": "xgboost.context.json",
+    "sha256": "1ff1c760c777786b0d1f643170815e7159ca9357b83c1d03d8c8a181b519b715"
+   },
+   "neural_network": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "hidden": [
+      32,
+      16
+     ],
+     "epochs": 10
+    },
+    "seed": 8,
+    "trained_with_labels": true,
+    "size": {
+     "parameters": 865
+    },
+    "calibration": {
+     "slope": 1.0600660920823355,
+     "constant": 0.19232073361602994
+    },
+    "alarm_level": -2.2403794904204357,
+    "matched_level": 0.5309452380658367,
+    "file": "neural_network.context.json",
+    "sha256": "0be25ee824ba7c109b29123d72838800ed3d6ac78db5ce43bc5d7a3a4fffeb3f"
+   },
+   "isolation_forest": {
+    "features": [
+     "hour_sin",
+     "hour_cos",
+     "weekday_sin",
+     "weekday_cos",
+     "days_since_last",
+     "new_device",
+     "new_network",
+     "new_country",
+     "failed_tries_24h"
+    ],
+    "preprocessing": {
+     "circle": "hour (24) and weekday (7) become a sine and a cosine",
+     "log1p": [
+      "days_since_last",
+      "failed_tries_24h",
+      "reply_seconds"
+     ],
+     "scaling": "mean and spread of the training people; logistic regression and neural network only"
+    },
+    "settings": {
+     "trees": 300,
+     "tuned": false
+    },
+    "seed": 8,
+    "trained_with_labels": false,
+    "size": {
+     "trees": 300,
+     "nodes": 56250
+    },
+    "calibration": {
+     "slope": 12.87713133966841,
+     "constant": -9.200684939899535
+    },
+    "alarm_level": 0.5989053096453133,
+    "matched_level": 0.6466481258023193,
+    "file": "isolation_forest.context.json.gz",
+    "sha256": "5b95ac705e0a5ebfcd7e968110efad2b30fb1322011afdef5fe20b9a0f18ae3c"
+   }
+  }
+ },
+ "frozen_files": {
+  "development.json": "6c96a2e558fbc237fea6587450485441af1e1bef796b938840e72139ec6877e6",
+  "frozen/people.csv": "ee17d1561709f2ee244d5857e848d44d0424ea284c008842a1bca0b1325f619d",
+  "frozen/validation.csv": "96f2c8e61b60f32319a5ef7f33554e00f12802826e6bf98bcd8a70601b2b31ba",
+  "frozen/validation_scores.csv": "11fd6333417bce4a9f8f20781512feb1ce9c4e14ae6792b93d349d3c25c12b4b"
+ },
+ "seeds": {
+  "models": 8,
+  "resampling": 0
+ },
+ "versions": {
+  "python": "3.14.7",
+  "numpy": "2.6.0",
+  "scikit-learn": "1.10.0",
+  "xgboost": "3.5.0",
+  "torch": "2.16.0",
+  "machine": "arm64"
+ }
+}

@@ -1,0 +1,1190 @@
+{
+ "note": "Simulated sessions. Not a measure of real people at a records desk.",
+ "split": "test",
+ "test_openings": [
+  {
+   "date": "2026-12-31",
+   "models_sha256": "99810a2877c632b371be299fa4be8de9994c1698096fe909e785251ed2483169",
+   "reason": "first use"
+  }
+ ],
+ "sessions": 1827,
+ "attacks": 132,
+ "people": 231,
+ "people_sha256": "aa1df924635cdaf53558cdab2b99d04e870bf437fd7849b65d3a43913f4aac12",
+ "attack_share": 0.0722,
+ "simulated_sessions": {
+  "all": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.6808,
+     "interval": [
+      0.6313,
+      0.7315
+     ]
+    },
+    "average_precision": {
+     "value": 0.3583,
+     "interval": [
+      0.2722,
+      0.4544
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.1534,
+     -0.0677
+    ],
+    "false_alarms": {
+     "value": 0.0059,
+     "interval": [
+      0.0019,
+      0.0105
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.3636,
+     "interval": [
+      0.2848,
+      0.4533
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.05195,
+    "calibration_error": 0.0117,
+    "calibration_groups": [
+     {
+      "sessions": 1611,
+      "predicted": 0.0408,
+      "observed": 0.0472
+     },
+     {
+      "sessions": 216,
+      "predicted": 0.3106,
+      "observed": 0.2593
+     }
+    ]
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.7917,
+     "interval": [
+      0.7467,
+      0.8336
+     ]
+    },
+    "average_precision": {
+     "value": 0.4951,
+     "interval": [
+      0.4086,
+      0.5836
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     0.0,
+     0.0
+    ],
+    "false_alarms": {
+     "value": 0.0501,
+     "interval": [
+      0.0393,
+      0.0602
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.4318,
+     "interval": [
+      0.3566,
+      0.518
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.08,
+      "interval": [
+       0.026,
+       0.1446
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8947,
+      "interval": [
+       0.807,
+       0.9672
+      ]
+     }
+    },
+    "brier": 0.04644,
+    "calibration_error": 0.0093,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0001,
+      "observed": 0.0
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.008,
+      "observed": 0.0055
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.027,
+      "observed": 0.0385
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0346,
+      "observed": 0.0383
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0421,
+      "observed": 0.0495
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0504,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0609,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0731,
+      "observed": 0.0495
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0942,
+      "observed": 0.082
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.3602,
+      "observed": 0.3388
+     }
+    ]
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.7925,
+     "interval": [
+      0.7474,
+      0.8359
+     ]
+    },
+    "average_precision": {
+     "value": 0.493,
+     "interval": [
+      0.4038,
+      0.5811
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0126,
+     0.0149
+    ],
+    "false_alarms": {
+     "value": 0.0496,
+     "interval": [
+      0.0394,
+      0.0589
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.4545,
+     "interval": [
+      0.3723,
+      0.539
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.1333,
+      "interval": [
+       0.0649,
+       0.2048
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8772,
+      "interval": [
+       0.7812,
+       0.9524
+      ]
+     }
+    },
+    "brier": 0.04669,
+    "calibration_error": 0.0074,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0048,
+      "observed": 0.0
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0206,
+      "observed": 0.0109
+     },
+     {
+      "sessions": 181,
+      "predicted": 0.0313,
+      "observed": 0.0331
+     },
+     {
+      "sessions": 173,
+      "predicted": 0.0381,
+      "observed": 0.0405
+     },
+     {
+      "sessions": 192,
+      "predicted": 0.0419,
+      "observed": 0.0469
+     },
+     {
+      "sessions": 184,
+      "predicted": 0.0501,
+      "observed": 0.0598
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0588,
+      "observed": 0.0546
+     },
+     {
+      "sessions": 181,
+      "predicted": 0.065,
+      "observed": 0.0608
+     },
+     {
+      "sessions": 184,
+      "predicted": 0.0744,
+      "observed": 0.0652
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.372,
+      "observed": 0.3497
+     }
+    ]
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.7921,
+     "interval": [
+      0.7474,
+      0.8353
+     ]
+    },
+    "average_precision": {
+     "value": 0.4872,
+     "interval": [
+      0.4022,
+      0.575
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0184,
+     0.0176
+    ],
+    "false_alarms": {
+     "value": 0.0519,
+     "interval": [
+      0.0413,
+      0.0614
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.4394,
+     "interval": [
+      0.3571,
+      0.5263
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.1067,
+      "interval": [
+       0.0444,
+       0.1724
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8772,
+      "interval": [
+       0.7857,
+       0.9608
+      ]
+     }
+    },
+    "brier": 0.04663,
+    "calibration_error": 0.0126,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0013,
+      "observed": 0.0
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0083,
+      "observed": 0.0109
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0243,
+      "observed": 0.0165
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.033,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0409,
+      "observed": 0.0604
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0498,
+      "observed": 0.0383
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0604,
+      "observed": 0.0765
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0737,
+      "observed": 0.0714
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0969,
+      "observed": 0.082
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.3616,
+      "observed": 0.3224
+     }
+    ]
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.6376,
+     "interval": [
+      0.5777,
+      0.7001
+     ]
+    },
+    "average_precision": {
+     "value": 0.3218,
+     "interval": [
+      0.2353,
+      0.4245
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.2025,
+     -0.1016
+    ],
+    "false_alarms": {
+     "value": 0.0454,
+     "interval": [
+      0.0348,
+      0.0561
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.3712,
+     "interval": [
+      0.2891,
+      0.4598
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.0133,
+      "interval": [
+       0.0,
+       0.0441
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.06172,
+    "calibration_error": 0.0363,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0302,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0334,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0365,
+      "observed": 0.0879
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0409,
+      "observed": 0.0546
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.049,
+      "observed": 0.0659
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0606,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0708,
+      "observed": 0.0328
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0834,
+      "observed": 0.0495
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.1067,
+      "observed": 0.0273
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.1847,
+      "observed": 0.2732
+     }
+    ]
+   }
+  },
+  "context": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.6808,
+     "interval": [
+      0.6313,
+      0.7315
+     ]
+    },
+    "average_precision": {
+     "value": 0.3583,
+     "interval": [
+      0.2722,
+      0.4544
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0787,
+     -0.0149
+    ],
+    "false_alarms": {
+     "value": 0.0059,
+     "interval": [
+      0.0019,
+      0.0105
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.3636,
+     "interval": [
+      0.2848,
+      0.4533
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.05195,
+    "calibration_error": 0.0117,
+    "calibration_groups": [
+     {
+      "sessions": 1611,
+      "predicted": 0.0408,
+      "observed": 0.0472
+     },
+     {
+      "sessions": 216,
+      "predicted": 0.3106,
+      "observed": 0.2593
+     }
+    ]
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.7263,
+     "interval": [
+      0.6739,
+      0.7782
+     ]
+    },
+    "average_precision": {
+     "value": 0.4366,
+     "interval": [
+      0.349,
+      0.527
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     0.0,
+     0.0
+    ],
+    "false_alarms": {
+     "value": 0.049,
+     "interval": [
+      0.0396,
+      0.0588
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.3939,
+     "interval": [
+      0.313,
+      0.4815
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.0533,
+      "interval": [
+       0.0123,
+       0.1034
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.04834,
+    "calibration_error": 0.0139,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0134,
+      "observed": 0.0
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0382,
+      "observed": 0.0546
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0466,
+      "observed": 0.0385
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0486,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0504,
+      "observed": 0.0495
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0521,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0543,
+      "observed": 0.0383
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.057,
+      "observed": 0.0824
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.064,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.3298,
+      "observed": 0.2951
+     }
+    ]
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.7528,
+     "interval": [
+      0.7052,
+      0.7977
+     ]
+    },
+    "average_precision": {
+     "value": 0.4374,
+     "interval": [
+      0.3504,
+      0.5237
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0086,
+     0.0636
+    ],
+    "false_alarms": {
+     "value": 0.049,
+     "interval": [
+      0.0392,
+      0.0596
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.4015,
+     "interval": [
+      0.3166,
+      0.4953
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.0667,
+      "interval": [
+       0.0145,
+       0.1316
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.04804,
+    "calibration_error": 0.0125,
+    "calibration_groups": [
+     {
+      "sessions": 146,
+      "predicted": 0.0049,
+      "observed": 0.0
+     },
+     {
+      "sessions": 177,
+      "predicted": 0.031,
+      "observed": 0.0339
+     },
+     {
+      "sessions": 51,
+      "predicted": 0.0535,
+      "observed": 0.0196
+     },
+     {
+      "sessions": 229,
+      "predicted": 0.0541,
+      "observed": 0.0218
+     },
+     {
+      "sessions": 643,
+      "predicted": 0.0553,
+      "observed": 0.0591
+     },
+     {
+      "sessions": 388,
+      "predicted": 0.0571,
+      "observed": 0.0696
+     },
+     {
+      "sessions": 193,
+      "predicted": 0.3118,
+      "observed": 0.285
+     }
+    ]
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.7358,
+     "interval": [
+      0.6827,
+      0.7845
+     ]
+    },
+    "average_precision": {
+     "value": 0.4578,
+     "interval": [
+      0.3703,
+      0.5419
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0398,
+     0.0553
+    ],
+    "false_alarms": {
+     "value": 0.0336,
+     "interval": [
+      0.0254,
+      0.0426
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.4091,
+     "interval": [
+      0.3278,
+      0.4961
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.08,
+      "interval": [
+       0.0247,
+       0.1429
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.04807,
+    "calibration_error": 0.0185,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0,
+      "observed": 0.0
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.02,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0352,
+      "observed": 0.0275
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0425,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.049,
+      "observed": 0.033
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0566,
+      "observed": 0.0874
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0647,
+      "observed": 0.0383
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0729,
+      "observed": 0.0659
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0865,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.3094,
+      "observed": 0.3224
+     }
+    ]
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.6355,
+     "interval": [
+      0.5714,
+      0.7017
+     ]
+    },
+    "average_precision": {
+     "value": 0.3085,
+     "interval": [
+      0.2235,
+      0.4261
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.133,
+     -0.0456
+    ],
+    "false_alarms": {
+     "value": 0.0454,
+     "interval": [
+      0.0354,
+      0.0562
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.3788,
+     "interval": [
+      0.2955,
+      0.4683
+     ]
+    },
+    "caught_by_kind": {
+     "borrowed_wallet": {
+      "value": 0.0267,
+      "interval": [
+       0.0,
+       0.0667
+      ]
+     },
+     "relayed_request": {
+      "value": 0.8421,
+      "interval": [
+       0.7308,
+       0.9299
+      ]
+     }
+    },
+    "brier": 0.06155,
+    "calibration_error": 0.0362,
+    "calibration_groups": [
+     {
+      "sessions": 183,
+      "predicted": 0.0285,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0311,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0334,
+      "observed": 0.0659
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.037,
+      "observed": 0.0601
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.046,
+      "observed": 0.0604
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0602,
+      "observed": 0.0492
+     },
+     {
+      "sessions": 182,
+      "predicted": 0.0732,
+      "observed": 0.044
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.0846,
+      "observed": 0.0219
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.1091,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 183,
+      "predicted": 0.1934,
+      "observed": 0.2732
+     }
+    ]
+   }
+  }
+ },
+ "real_logins": {
+  "note": "Group B of the public login data, return visits. Models trained on simulated sessions.",
+  "logins": 44320,
+  "takeovers": 37,
+  "users": 8939,
+  "models": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.95,
+     "interval": [
+      0.8978,
+      0.9941
+     ]
+    },
+    "average_precision": {
+     "value": 0.0761,
+     "interval": [
+      0.0499,
+      0.104
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0574,
+     -0.0021
+    ],
+    "false_alarms": {
+     "value": 0.008,
+     "interval": [
+      0.007,
+      0.0091
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.8919,
+     "interval": [
+      0.7778,
+      0.975
+     ]
+    },
+    "caught_by_kind": {
+     "takeover": {
+      "value": 0.8919,
+      "interval": [
+       0.7778,
+       0.975
+      ]
+     }
+    }
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.9755,
+     "interval": [
+      0.9454,
+      0.9959
+     ]
+    },
+    "average_precision": {
+     "value": 0.1241,
+     "interval": [
+      0.0739,
+      0.2085
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     0.0,
+     0.0
+    ],
+    "false_alarms": {
+     "value": 0.0511,
+     "interval": [
+      0.0485,
+      0.0539
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.9189,
+     "interval": [
+      0.8235,
+      1.0
+     ]
+    },
+    "caught_by_kind": {
+     "takeover": {
+      "value": 0.9189,
+      "interval": [
+       0.8235,
+       1.0
+      ]
+     }
+    }
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.9552,
+     "interval": [
+      0.898,
+      0.996
+     ]
+    },
+    "average_precision": {
+     "value": 0.1316,
+     "interval": [
+      0.0735,
+      0.2303
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0676,
+     0.0153
+    ],
+    "false_alarms": {
+     "value": 0.0514,
+     "interval": [
+      0.0488,
+      0.0542
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.9189,
+     "interval": [
+      0.8235,
+      1.0
+     ]
+    },
+    "caught_by_kind": {
+     "takeover": {
+      "value": 0.9189,
+      "interval": [
+       0.8235,
+       1.0
+      ]
+     }
+    }
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.9398,
+     "interval": [
+      0.873,
+      0.9895
+     ]
+    },
+    "average_precision": {
+     "value": 0.0893,
+     "interval": [
+      0.0544,
+      0.1541
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0841,
+     -0.0053
+    ],
+    "false_alarms": {
+     "value": 0.0501,
+     "interval": [
+      0.0476,
+      0.0527
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.8919,
+     "interval": [
+      0.7778,
+      0.975
+     ]
+    },
+    "caught_by_kind": {
+     "takeover": {
+      "value": 0.8919,
+      "interval": [
+       0.7778,
+       0.975
+      ]
+     }
+    }
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.9455,
+     "interval": [
+      0.8783,
+      0.9904
+     ]
+    },
+    "average_precision": {
+     "value": 0.0916,
+     "interval": [
+      0.0474,
+      0.1794
+     ]
+    },
+    "roc_auc_minus_logistic_regression": [
+     -0.0673,
+     -0.0025
+    ],
+    "false_alarms": {
+     "value": 0.0484,
+     "interval": [
+      0.0457,
+      0.0513
+     ]
+    },
+    "attacks_caught": {
+     "value": 0.8919,
+     "interval": [
+      0.7778,
+      0.975
+     ]
+    },
+    "caught_by_kind": {
+     "takeover": {
+      "value": 0.8919,
+      "interval": [
+       0.7778,
+       0.975
+      ]
+     }
+    }
+   }
+  }
+ }
+}
