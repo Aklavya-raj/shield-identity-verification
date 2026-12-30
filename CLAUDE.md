@@ -25,6 +25,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `research/key_establishment/README.md` | ML-KEM-768 experiment: method, results and limits |
 | `research/face_comparison/README.md` | Face check: licences, split, threshold, error rates and limits |
 | `research/simulation/README.md` | Simulated sessions: what is real, measured or assumed; data dictionary and limits |
+| `research/risk_models/README.md` | Risk models: question, method, results, limits; the command that repeats the report |
 | `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 6 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
@@ -51,7 +52,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 
 **TypeScript:** strict mode, no `any`, explicit return types on exports, function components, Tailwind for styling, Vitest for tests. `rules.md` still applies except where this file differs.
 
-**Python:** type hints; Pydantic at the API boundary; separate `routes/`, `services/`, `database/`; pytest. Use the virtual environment at `backend/.venv` and pin versions in `backend/requirements.txt`.
+**Python:** type hints; Pydantic at the API boundary; separate `routes/`, `services/`, `database/`; pytest. Use the virtual environment at `backend/.venv` and pin versions in `backend/requirements.txt`, or in `research/requirements.txt` if only the experiments need them.
 
 **Cryptography:** maintained libraries only. Do not write primitives by hand or alter the algorithms. Use an unambiguous serialization for anything signed. Import noble modules with the `.js` suffix; argument orders are in `rules.md` section 12.
 
@@ -82,6 +83,7 @@ npm run lint           # ESLint: 0 errors expected, warnings remain in older cod
 npm run test:backend   # backend tests
 npm run backend        # local service on 127.0.0.1:8000
 backend/.venv/bin/python -m backend.manage check-policy   # prove the policy with Z3
+backend/.venv/bin/python -m research.risk_models.report --check   # repeat the Phase 8 numbers
 ```
 
 Database set-up commands are in `README.md`. After changing a model, add an Alembic migration; a test compares the two.

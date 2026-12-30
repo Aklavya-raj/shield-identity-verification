@@ -227,11 +227,12 @@ def plots(metrics: dict[str, Any], development: dict[str, Any], folder: Path) ->
 
     def calibration(names: tuple[str, ...], file: str) -> None:
         titles = {"all": "all inputs", "context": "without reply time"}
+        lines, columns = (2, len(names)) if len(names) > 1 else (1, 2)
         figure, axes = plt.subplots(
-            2, len(names), figsize=(2.9 * len(names) + 0.6, 6.2), sharex=True, sharey=True, squeeze=False,
-            layout="constrained",
+            lines, columns, figsize=(2.9 * columns + 0.6, 3.1 * lines), sharex=True, sharey=True,
+            squeeze=False, layout="constrained",
         )
-        for line, label in zip(axes, data.INPUT_SETS, strict=True):
+        for line, label in zip(axes.reshape(2, len(names)), data.INPUT_SETS, strict=True):
             for axis, name in zip(line, names, strict=True):
                 result = metrics["test"][label][name]
                 parts = result["calibration_groups"]
@@ -250,7 +251,7 @@ def plots(metrics: dict[str, Any], development: dict[str, Any], folder: Path) ->
                 )
         figure.supylabel("Really attacks", color=QUIET, fontsize=10)
         figure.supxlabel(
-            "Predicted chance of an attack. Simulated test sessions, up to ten groups. Grey line: perfect.",
+            "Predicted chance of an attack\nSimulated test sessions, up to ten groups. Grey line: perfect.",
             color=QUIET, fontsize=10,
         )
         save(figure, file)

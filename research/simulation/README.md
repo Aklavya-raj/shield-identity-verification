@@ -74,7 +74,7 @@ The planned shares apply to return visits. The 1,157 first visits are never atta
 
 ## Files
 
-`data/` is not in Git. The commands below create it again, and `simulation_summary.json` holds the SHA-256 value of each file.
+`data/` is not in Git, except that the sessions Phase 8 scored are copied to `research/risk_models/frozen/`. The commands below create it again, and `simulation_summary.json` holds the SHA-256 value of each file.
 
 **`sessions.csv`**: what is known before a decision.
 
@@ -84,17 +84,19 @@ The planned shares apply to return visits. The 1,157 first visits are never atta
 | `split` | `train`, `validation` or `test` | No |
 | `passed_compulsory` | 1 if every compulsory check passed. Used only to choose which sessions a model scores | No |
 | `hour`, `weekday` | Time of the visit; Monday is 0 | Yes |
-| `first_visit` | 1 if there was no earlier visit | Yes |
+| `first_visit` | 1 if there was no earlier visit | Not used in Phase 8 |
 | `days_since_last` | Days since the last normal visit; 0 on a first visit | Yes |
 | `new_device`, `new_network`, `new_country` | 1 if not seen before for this person | Yes |
 | `failed_tries_24h` | Failed attempts in the 24 hours before | Yes |
-| `requests_sent` | Requests the desk had to send | Yes |
+| `requests_sent` | Requests the desk had to send | Not used in Phase 8 |
 | `reply_seconds` | Time to the reply that counted; empty if none came | Yes |
 | `service_ms` | Computing time of the service | No |
 
 **`labels.csv`**: the answers, never given to a model as input. `scenario`, `genuine`, `policy_result`, `policy_reason`.
 
 **`optional_checks.csv`**: one row for each session and optional check. `result` is `passed`, `failed` or `missing`; `seconds` is the time it would take; `basis` says whether it was measured or assumed.
+
+**Two columns must not be model inputs.** Phase 8 found that `first_visit` and `requests_sent` only repeat rules of this simulator: a first visit is never an attack, and only genuine students need a second request. A model would learn those rules, not attackers.
 
 ## Checks on the data
 

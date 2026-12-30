@@ -57,7 +57,9 @@ backend/biometrics/             exists
 research/key_establishment/     exists, separate experiment
 research/face_comparison/       exists; pictures are not in Git
 research/simulation/            exists; the login dataset and sessions are not in Git
-research/datasets|models|training|evaluation|benchmarks|results|figures/   planned
+research/risk_models/           exists; advice only, not connected to the service
+research/results/risk_models/   exists; tables and plots of Phase 8
+research/benchmarks/            planned
 docs/                           exists
 ```
 

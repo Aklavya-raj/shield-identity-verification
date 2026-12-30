@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 7 complete. **Next:** Phase 8, risk models. Install or replace `libomp` first.
+**Current state:** Phases 1 to 8 complete. **Next:** Phase 9, adaptive checks. Settle the open items at the end of this file first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -13,7 +13,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 5 Policy and Z3 | 11–17 Jan | Complete | 29 Dec 2026 |
 | 6 Face comparison | 18–24 Jan | Complete; real people not measured | 29 Dec 2026 |
 | 7 Synthetic data | 25–31 Jan | Complete; login patterns are real, sessions are simulated | 31 Dec 2026 |
-| 8 Risk models | 1–7 Feb | Not started | |
+| 8 Risk models | 1–7 Feb | Complete; no trained model beats the simple rule at equal false alarms | 31 Dec 2026 |
 | 9 Adaptive ranking | 8–14 Feb | Not started | |
 | 10 Benchmarking | 15–21 Feb | Not started | |
 | 11 QR and frontend | 22–28 Feb | Not started | |
@@ -362,3 +362,64 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 - Borrowed wallets differ from normal sessions only by an assumed one second in the median reply. Phase 8 may not be able to find them.
 
 **Not tested:** Node.js 22. No real visits to a records desk were observed.
+
+## Phase 8: 31 December 2026
+
+**Question:** among sessions that passed every compulsory check, how many borrowed wallets and relayed requests can be caught when at most 5% of genuine validation sessions may raise an alarm, and how much of that depends on our assumed reply times?
+
+| Simulated test sessions: 132 attacks, 1,475 genuine | Borrowed wallets | Relayed requests | Actual false alarms per 100 genuine |
+|---|---|---|---|
+| Simple rule: new network and new country | 0 of 75 | 48 of 57 | 0.7 |
+| Logistic regression | 6 of 75 | 51 of 57 | 5.2 |
+| XGBoost | 8 of 75 | 51 of 57 | 5.1 |
+| Neural network, 193 parameters | 9 of 75 | 50 of 57 | 5.3 |
+
+1. **Does any model improve on the simple rule?** At the 5% budget all three catch 9 to 11 more attacks, for 65 to 68 more false alarms. At the rule's own false alarm rate, none does.
+2. **Does that survive without the reply time?** No clear improvement is left. ROC-AUC differs from the rule by between -0.026 and +0.065.
+3. **What needs a real records desk?** Any claim about how often these attacks are caught, or how many students are stopped wrongly. Above all, whether a borrowed wallet or relayed request is really answered more slowly.
+
+**Done**
+- `research/risk_models/`: logistic regression, XGBoost, a PyTorch network and, separately, an isolation forest. All are saved as plain numbers and scored without the training code.
+- A frozen protocol with checksums, people, features, seeds, versions and alarm levels, committed (`fc58bc1`) before the final evaluation. Anything missing or changed is refused.
+- Tables, plots, a comparison file and timings in `research/results/risk_models/`, and four model cards.
+- `libomp`: not needed. XGBoost 3.5.0 runs without it. Packages for the experiments are in `research/requirements.txt`; the service does not need them.
+- Policy and service code are unchanged. Scores are advice only.
+
+**Commands**, in this order:
+
+```bash
+backend/.venv/bin/python -m pip install -r research/requirements.txt
+backend/.venv/bin/python -m research.risk_models.train       # 35 s
+backend/.venv/bin/python -m research.risk_models.latency     # 25 s
+backend/.venv/bin/python -m research.risk_models.evaluate --again "<reason>"
+backend/.venv/bin/python -m research.risk_models.report --check   # 3 s, trains nothing
+```
+
+**Evidence** (Python 3.14.7, Node.js 26.1.0)
+
+| Check | Result |
+|---|---|
+| Backend tests | 358 of 358 passed (43 new) |
+| Frontend tests, typecheck, production build | 170 of 170 passed; passed; passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Training twice | Same protocol and model files, byte for byte |
+| Fresh process with training disabled, 1,544 validation sessions, 10 saved models | Same scores as the original libraries to within 0.00001 |
+| Report made again from the frozen files | Every number matches |
+| Thirty rules broken on purpose, one at a time | All caught |
+| Largest memory use while training | About 500 MB |
+
+**Failures and corrections**
+- **The first models learned rules of our own simulator** (`first_visit`, `requests_sent`). Found from their weights after the test people had been used. Both were removed and ROC-AUC fell from 0.79 to 0.75.
+- **The test people have been used five times**, for two sets of models. `openings.json` lists them. The first four were written down afterwards, because the code then recorded an opening only after reading the labels. It now records it first.
+- An outside review found that a test skipped missing checksums, and that the isolation forest was not saved. Both are fixed, with tests that fail if they return.
+- In the first round of deliberate breaks, two of 18 were missed: the saved network was never compared with PyTorch. That comparison now exists.
+- No training run crashed.
+
+**Limits:** see `research/risk_models/README.md`. The main ones are assumed reply times and attack shares, few real takeovers behind the relayed attacks, and no attacks on first visits.
+
+**Not tested:** Node.js 22, another computer, real records-desk visits.
+
+## Open items, not part of Phase 8
+
+- **Three issuer maintenance findings.** A review asked for these to be carried forward. Their text is not in this repository or in the review message, so they are **not listed here and not fixed**. They need to be added by whoever has them.
+- **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Decide whether to add them before Phase 9 or Phase 11. Adding them would change the sessions, so the models would have to be trained and tested again.

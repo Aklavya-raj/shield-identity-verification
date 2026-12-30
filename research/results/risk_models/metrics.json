@@ -1,0 +1,3975 @@
+{
+ "protocol_sha256": "e8dfe640bc589f495afd68fa4d98240789faaf0b27182589afe653cb16abdb34",
+ "validation": {
+  "sessions": 1544,
+  "attacks": 122,
+  "genuine": 1422,
+  "people": 231,
+  "all": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.6589,
+     "interval": [
+      0.6137,
+      0.7043
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3127,
+     "interval": [
+      0.2364,
+      0.3925
+     ]
+    },
+    "at_5_percent": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "brier": 0.06033,
+    "calibration_error": 0.0136,
+    "calibration_groups": [
+     {
+      "sessions": 1333,
+      "predicted": 0.0469,
+      "observed": 0.0548
+     },
+     {
+      "sessions": 211,
+      "predicted": 0.2816,
+      "observed": 0.2322
+     }
+    ]
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.7342,
+     "interval": [
+      0.6796,
+      0.7805
+     ]
+    },
+    "pr_auc": {
+     "value": 0.434,
+     "interval": [
+      0.3548,
+      0.5121
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.095357719342717,
+     "confusion": {
+      "attack_flagged": 46,
+      "attack_missed": 76,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.9048,
+     "precision": 0.3932,
+     "recall": 0.377,
+     "f1": 0.3849,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0384,
+       0.0624
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 46,
+      "of": 122,
+      "people": 90,
+      "share": 0.377,
+      "interval": [
+       0.2909,
+       0.4552
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 4,
+       "of": 70,
+       "people": 58,
+       "share": 0.0571,
+       "interval": [
+        0.0132,
+        0.1143
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 42,
+       "of": 52,
+       "people": 45,
+       "share": 0.8077,
+       "interval": [
+        0.7037,
+        0.9048
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.09031035171938218,
+     "confusion": {
+      "attack_flagged": 33,
+      "attack_missed": 89,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9385,
+     "precision": 0.8462,
+     "recall": 0.2705,
+     "f1": 0.4099,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 33,
+      "of": 122,
+      "people": 90,
+      "share": 0.2705,
+      "interval": [
+       0.2017,
+       0.3468
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 33,
+       "of": 52,
+       "people": 45,
+       "share": 0.6346,
+       "interval": [
+        0.5091,
+        0.7576
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      0.031,
+      0.1197
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 12,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0484,
+       0.1513
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -1,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       -0.0297,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05597,
+    "calibration_error": 0.0169,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0237,
+      "observed": 0.0258
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0316,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0374,
+      "observed": 0.0455
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0428,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0482,
+      "observed": 0.026
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0544,
+      "observed": 0.039
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0626,
+      "observed": 0.0516
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0736,
+      "observed": 0.1169
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0903,
+      "observed": 0.0584
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.3249,
+      "observed": 0.3355
+     }
+    ]
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.7368,
+     "interval": [
+      0.6822,
+      0.7867
+     ]
+    },
+    "pr_auc": {
+     "value": 0.4376,
+     "interval": [
+      0.359,
+      0.5154
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.205042600631714,
+     "confusion": {
+      "attack_flagged": 47,
+      "attack_missed": 75,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.9054,
+     "precision": 0.3983,
+     "recall": 0.3852,
+     "f1": 0.3917,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0385,
+       0.0622
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 47,
+      "of": 122,
+      "people": 90,
+      "share": 0.3852,
+      "interval": [
+       0.3017,
+       0.4653
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 5,
+       "of": 70,
+       "people": 58,
+       "share": 0.0714,
+       "interval": [
+        0.0172,
+        0.137
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 42,
+       "of": 52,
+       "people": 45,
+       "share": 0.8077,
+       "interval": [
+        0.6852,
+        0.9057
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": -0.4892257750034332,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0,
+       0.0109
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      0.0306,
+      0.1255
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 13,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.054,
+       0.1619
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": 0,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05576,
+    "calibration_error": 0.0125,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0326,
+      "observed": 0.0258
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0366,
+      "observed": 0.0584
+     },
+     {
+      "sessions": 153,
+      "predicted": 0.0404,
+      "observed": 0.0458
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0421,
+      "observed": 0.0325
+     },
+     {
+      "sessions": 156,
+      "predicted": 0.0451,
+      "observed": 0.0321
+     },
+     {
+      "sessions": 153,
+      "predicted": 0.0557,
+      "observed": 0.0261
+     },
+     {
+      "sessions": 153,
+      "predicted": 0.062,
+      "observed": 0.0588
+     },
+     {
+      "sessions": 150,
+      "predicted": 0.0673,
+      "observed": 0.0867
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.075,
+      "observed": 0.0745
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.3316,
+      "observed": 0.3484
+     }
+    ]
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.723,
+     "interval": [
+      0.6669,
+      0.7742
+     ]
+    },
+    "pr_auc": {
+     "value": 0.416,
+     "interval": [
+      0.3406,
+      0.4953
+     ]
+    },
+    "at_5_percent": {
+     "level": -1.8368742125866182,
+     "confusion": {
+      "attack_flagged": 45,
+      "attack_missed": 77,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.9041,
+     "precision": 0.3879,
+     "recall": 0.3689,
+     "f1": 0.3782,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0379,
+       0.063
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 45,
+      "of": 122,
+      "people": 90,
+      "share": 0.3689,
+      "interval": [
+       0.2894,
+       0.4519
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 3,
+       "of": 70,
+       "people": 58,
+       "share": 0.0429,
+       "interval": [
+        0.0,
+        0.0952
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 42,
+       "of": 52,
+       "people": 45,
+       "share": 0.8077,
+       "interval": [
+        0.6923,
+        0.9131
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.3147091165165462,
+     "confusion": {
+      "attack_flagged": 32,
+      "attack_missed": 90,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9378,
+     "precision": 0.8421,
+     "recall": 0.2623,
+     "f1": 0.4,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 32,
+      "of": 122,
+      "people": 90,
+      "share": 0.2623,
+      "interval": [
+       0.1985,
+       0.3379
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 32,
+       "of": 52,
+       "people": 45,
+       "share": 0.6154,
+       "interval": [
+        0.4998,
+        0.74
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      0.017,
+      0.1113
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 11,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0446,
+       0.1379
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -2,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       -0.0413,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05662,
+    "calibration_error": 0.0115,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0181,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0281,
+      "observed": 0.039
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.035,
+      "observed": 0.0325
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0417,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0478,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0557,
+      "observed": 0.0649
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0649,
+      "observed": 0.0774
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0766,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0989,
+      "observed": 0.0844
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.3224,
+      "observed": 0.3097
+     }
+    ]
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.674,
+     "interval": [
+      0.614,
+      0.7299
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3531,
+     "interval": [
+      0.2758,
+      0.4344
+     ]
+    },
+    "at_5_percent": {
+     "level": 0.580963130380845,
+     "confusion": {
+      "attack_flagged": 39,
+      "attack_missed": 83,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.9003,
+     "precision": 0.3545,
+     "recall": 0.3197,
+     "f1": 0.3362,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0343,
+       0.068
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 39,
+      "of": 122,
+      "people": 90,
+      "share": 0.3197,
+      "interval": [
+       0.2479,
+       0.3971
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 4,
+       "of": 70,
+       "people": 58,
+       "share": 0.0571,
+       "interval": [
+        0.0139,
+        0.1154
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 35,
+       "of": 52,
+       "people": 45,
+       "share": 0.6731,
+       "interval": [
+        0.549,
+        0.7942
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.6306151094748613,
+     "confusion": {
+      "attack_flagged": 24,
+      "attack_missed": 98,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9326,
+     "precision": 0.8,
+     "recall": 0.1967,
+     "f1": 0.3158,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0084
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 24,
+      "of": 122,
+      "people": 90,
+      "share": 0.1967,
+      "interval": [
+       0.1318,
+       0.2661
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 24,
+       "of": 52,
+       "people": 45,
+       "share": 0.4615,
+       "interval": [
+        0.3276,
+        0.5938
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.02,
+      0.0515
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 5,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0088,
+       0.0804
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -10,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       -0.1369,
+       -0.0331
+      ]
+     }
+    },
+    "brier": 0.06486,
+    "calibration_error": 0.0288,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.028,
+      "observed": 0.0194
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0316,
+      "observed": 0.0584
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0344,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0378,
+      "observed": 0.0645
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0446,
+      "observed": 0.1039
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0587,
+      "observed": 0.026
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.075,
+      "observed": 0.0452
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0972,
+      "observed": 0.0779
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.1315,
+      "observed": 0.0779
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.2507,
+      "observed": 0.2645
+     }
+    ]
+   }
+  },
+  "context": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.6589,
+     "interval": [
+      0.6137,
+      0.7043
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3127,
+     "interval": [
+      0.2364,
+      0.3925
+     ]
+    },
+    "at_5_percent": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "brier": 0.06033,
+    "calibration_error": 0.0136,
+    "calibration_groups": [
+     {
+      "sessions": 1333,
+      "predicted": 0.0469,
+      "observed": 0.0548
+     },
+     {
+      "sessions": 211,
+      "predicted": 0.2816,
+      "observed": 0.2322
+     }
+    ]
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.681,
+     "interval": [
+      0.6236,
+      0.7322
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3819,
+     "interval": [
+      0.3025,
+      0.462
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.393583640242699,
+     "confusion": {
+      "attack_flagged": 40,
+      "attack_missed": 82,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.9009,
+     "precision": 0.3604,
+     "recall": 0.3279,
+     "f1": 0.3433,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0357,
+       0.0663
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 40,
+      "of": 122,
+      "people": 90,
+      "share": 0.3279,
+      "interval": [
+       0.2479,
+       0.4101
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 3,
+       "of": 70,
+       "people": 58,
+       "share": 0.0429,
+       "interval": [
+        0.0,
+        0.0959
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 37,
+       "of": 52,
+       "people": 45,
+       "share": 0.7115,
+       "interval": [
+        0.5769,
+        0.8387
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.7310532797196445,
+     "confusion": {
+      "attack_flagged": 28,
+      "attack_missed": 94,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9352,
+     "precision": 0.8235,
+     "recall": 0.2295,
+     "f1": 0.359,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 28,
+      "of": 122,
+      "people": 90,
+      "share": 0.2295,
+      "interval": [
+       0.1613,
+       0.3
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 28,
+       "of": 52,
+       "people": 45,
+       "share": 0.5385,
+       "interval": [
+        0.4081,
+        0.6739
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0186,
+      0.0639
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 6,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0163,
+       0.088
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -6,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       -0.0901,
+       -0.016
+      ]
+     }
+    },
+    "brier": 0.05745,
+    "calibration_error": 0.0119,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0444,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0479,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.05,
+      "observed": 0.0649
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0524,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0549,
+      "observed": 0.0714
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0575,
+      "observed": 0.039
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0605,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0643,
+      "observed": 0.0649
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0709,
+      "observed": 0.0909
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.2866,
+      "observed": 0.2903
+     }
+    ]
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.6503,
+     "interval": [
+      0.5909,
+      0.7112
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3891,
+     "interval": [
+      0.3139,
+      0.4667
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.3565006256103516,
+     "confusion": {
+      "attack_flagged": 41,
+      "attack_missed": 81,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.9016,
+     "precision": 0.3661,
+     "recall": 0.3361,
+     "f1": 0.3504,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0357,
+       0.0676
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 41,
+      "of": 122,
+      "people": 90,
+      "share": 0.3361,
+      "interval": [
+       0.2544,
+       0.42
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 3,
+       "of": 70,
+       "people": 58,
+       "share": 0.0429,
+       "interval": [
+        0.0,
+        0.0959
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 38,
+       "of": 52,
+       "people": 45,
+       "share": 0.7308,
+       "interval": [
+        0.5956,
+        0.8491
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.34215182065963745,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0541,
+      0.0389
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 7,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0183,
+       0.0974
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": 0,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05698,
+    "calibration_error": 0.0131,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0346,
+      "observed": 0.0581
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0457,
+      "observed": 0.0779
+     },
+     {
+      "sessions": 152,
+      "predicted": 0.0502,
+      "observed": 0.0461
+     },
+     {
+      "sessions": 157,
+      "predicted": 0.0538,
+      "observed": 0.0382
+     },
+     {
+      "sessions": 152,
+      "predicted": 0.0562,
+      "observed": 0.0526
+     },
+     {
+      "sessions": 156,
+      "predicted": 0.0587,
+      "observed": 0.0577
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0612,
+      "observed": 0.071
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.065,
+      "observed": 0.0325
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0728,
+      "observed": 0.0649
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.291,
+      "observed": 0.2903
+     }
+    ]
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.6245,
+     "interval": [
+      0.5625,
+      0.6855
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3501,
+     "interval": [
+      0.2708,
+      0.4359
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.2403794904204357,
+     "confusion": {
+      "attack_flagged": 37,
+      "attack_missed": 85,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.899,
+     "precision": 0.3426,
+     "recall": 0.3033,
+     "f1": 0.3217,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0351,
+       0.0672
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 37,
+      "of": 122,
+      "people": 90,
+      "share": 0.3033,
+      "interval": [
+       0.2273,
+       0.3856
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 2,
+       "of": 70,
+       "people": 58,
+       "share": 0.0286,
+       "interval": [
+        0.0,
+        0.0714
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 35,
+       "of": 52,
+       "people": 45,
+       "share": 0.6731,
+       "interval": [
+        0.5526,
+        0.8
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.5309452380658367,
+     "confusion": {
+      "attack_flagged": 34,
+      "attack_missed": 88,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9391,
+     "precision": 0.85,
+     "recall": 0.2787,
+     "f1": 0.4198,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0097
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 34,
+      "of": 122,
+      "people": 90,
+      "share": 0.2787,
+      "interval": [
+       0.2072,
+       0.3561
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0842,
+      0.0178
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 3,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0,
+       0.0547
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": 0,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05792,
+    "calibration_error": 0.0222,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.031,
+      "observed": 0.0516
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.042,
+      "observed": 0.0649
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0473,
+      "observed": 0.0844
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0514,
+      "observed": 0.0452
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0557,
+      "observed": 0.0455
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0604,
+      "observed": 0.0909
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0653,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0729,
+      "observed": 0.0584
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0836,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.2798,
+      "observed": 0.2581
+     }
+    ]
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.659,
+     "interval": [
+      0.599,
+      0.7165
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3309,
+     "interval": [
+      0.2556,
+      0.4168
+     ]
+    },
+    "at_5_percent": {
+     "level": 0.5989053096453133,
+     "confusion": {
+      "attack_flagged": 36,
+      "attack_missed": 86,
+      "genuine_flagged": 71,
+      "genuine_passed": 1351
+     },
+     "accuracy": 0.8983,
+     "precision": 0.3364,
+     "recall": 0.2951,
+     "f1": 0.3144,
+     "false_alarms": {
+      "flagged": 71,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0499,
+      "interval": [
+       0.0344,
+       0.0705
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 36,
+      "of": 122,
+      "people": 90,
+      "share": 0.2951,
+      "interval": [
+       0.2231,
+       0.3737
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 2,
+       "of": 70,
+       "people": 58,
+       "share": 0.0286,
+       "interval": [
+        0.0,
+        0.0741
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 34,
+       "of": 52,
+       "people": 45,
+       "share": 0.6538,
+       "interval": [
+        0.5294,
+        0.7801
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.6466481258023193,
+     "confusion": {
+      "attack_flagged": 18,
+      "attack_missed": 104,
+      "genuine_flagged": 6,
+      "genuine_passed": 1416
+     },
+     "accuracy": 0.9288,
+     "precision": 0.75,
+     "recall": 0.1475,
+     "f1": 0.2466,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1422,
+      "people": 231,
+      "share": 0.0042,
+      "interval": [
+       0.0007,
+       0.0098
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 18,
+      "of": 122,
+      "people": 90,
+      "share": 0.1475,
+      "interval": [
+       0.0885,
+       0.2126
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 70,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 18,
+       "of": 52,
+       "people": 45,
+       "share": 0.3462,
+       "interval": [
+        0.2157,
+        0.48
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0393,
+      0.0405
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 2,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0,
+       0.0417
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -16,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       -0.1983,
+       -0.0734
+      ]
+     }
+    },
+    "brier": 0.0666,
+    "calibration_error": 0.021,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0307,
+      "observed": 0.071
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0341,
+      "observed": 0.0325
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0367,
+      "observed": 0.039
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.04,
+      "observed": 0.0387
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0458,
+      "observed": 0.0649
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0617,
+      "observed": 0.0714
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.0803,
+      "observed": 0.0645
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.0971,
+      "observed": 0.0909
+     },
+     {
+      "sessions": 154,
+      "predicted": 0.1323,
+      "observed": 0.0519
+     },
+     {
+      "sessions": 155,
+      "predicted": 0.2308,
+      "observed": 0.2645
+     }
+    ]
+   }
+  }
+ },
+ "test": {
+  "sessions": 1607,
+  "attacks": 132,
+  "genuine": 1475,
+  "people": 231,
+  "all": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.6762,
+     "interval": [
+      0.6259,
+      0.7274
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3639,
+     "interval": [
+      0.2783,
+      0.4594
+     ]
+    },
+    "at_5_percent": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 10,
+      "genuine_passed": 1465
+     },
+     "accuracy": 0.9415,
+     "precision": 0.8276,
+     "recall": 0.3636,
+     "f1": 0.5053,
+     "false_alarms": {
+      "flagged": 10,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0068,
+      "interval": [
+       0.0022,
+       0.012
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 10,
+      "genuine_passed": 1465
+     },
+     "accuracy": 0.9415,
+     "precision": 0.8276,
+     "recall": 0.3636,
+     "f1": 0.5053,
+     "false_alarms": {
+      "flagged": 10,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0068,
+      "interval": [
+       0.0022,
+       0.012
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "brier": 0.05919,
+    "calibration_error": 0.0137,
+    "calibration_groups": [
+     {
+      "sessions": 1391,
+      "predicted": 0.0469,
+      "observed": 0.0546
+     },
+     {
+      "sessions": 216,
+      "predicted": 0.3115,
+      "observed": 0.2593
+     }
+    ]
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.7485,
+     "interval": [
+      0.6947,
+      0.7999
+     ]
+    },
+    "pr_auc": {
+     "value": 0.4901,
+     "interval": [
+      0.4046,
+      0.5797
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.095357719342717,
+     "confusion": {
+      "attack_flagged": 57,
+      "attack_missed": 75,
+      "genuine_flagged": 77,
+      "genuine_passed": 1398
+     },
+     "accuracy": 0.9054,
+     "precision": 0.4254,
+     "recall": 0.4318,
+     "f1": 0.4286,
+     "false_alarms": {
+      "flagged": 77,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0522,
+      "interval": [
+       0.0406,
+       0.0639
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 57,
+      "of": 132,
+      "people": 91,
+      "share": 0.4318,
+      "interval": [
+       0.35,
+       0.5197
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 6,
+       "of": 75,
+       "people": 58,
+       "share": 0.08,
+       "interval": [
+        0.0253,
+        0.141
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 51,
+       "of": 57,
+       "people": 50,
+       "share": 0.8947,
+       "interval": [
+        0.807,
+        0.9672
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.09031035171938218,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 10,
+      "genuine_passed": 1465
+     },
+     "accuracy": 0.9415,
+     "precision": 0.8276,
+     "recall": 0.3636,
+     "f1": 0.5053,
+     "false_alarms": {
+      "flagged": 10,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0068,
+      "interval": [
+       0.0022,
+       0.0119
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      0.0275,
+      0.1177
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 9,
+      "extra_genuine_flagged": 67,
+      "caught_share_interval": [
+       0.0301,
+       0.1151
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": 0,
+      "extra_genuine_flagged": 0,
+      "caught_share_interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05345,
+    "calibration_error": 0.0117,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.0227,
+      "observed": 0.0124
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0307,
+      "observed": 0.0559
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0364,
+      "observed": 0.0312
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0419,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.048,
+      "observed": 0.0563
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0551,
+      "observed": 0.0559
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0628,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0736,
+      "observed": 0.0625
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0913,
+      "observed": 0.0745
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.3909,
+      "observed": 0.3727
+     }
+    ]
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.7541,
+     "interval": [
+      0.7,
+      0.8065
+     ]
+    },
+    "pr_auc": {
+     "value": 0.486,
+     "interval": [
+      0.398,
+      0.5744
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.205042600631714,
+     "confusion": {
+      "attack_flagged": 59,
+      "attack_missed": 73,
+      "genuine_flagged": 75,
+      "genuine_passed": 1400
+     },
+     "accuracy": 0.9079,
+     "precision": 0.4403,
+     "recall": 0.447,
+     "f1": 0.4436,
+     "false_alarms": {
+      "flagged": 75,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0508,
+      "interval": [
+       0.0395,
+       0.0623
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 59,
+      "of": 132,
+      "people": 91,
+      "share": 0.447,
+      "interval": [
+       0.3672,
+       0.5308
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 8,
+       "of": 75,
+       "people": 58,
+       "share": 0.1067,
+       "interval": [
+        0.0444,
+        0.1724
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 51,
+       "of": 57,
+       "people": 50,
+       "share": 0.8947,
+       "interval": [
+        0.807,
+        0.9672
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": -0.4892257750034332,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 11,
+      "genuine_passed": 1464
+     },
+     "accuracy": 0.9409,
+     "precision": 0.8136,
+     "recall": 0.3636,
+     "f1": 0.5026,
+     "false_alarms": {
+      "flagged": 11,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0075,
+      "interval": [
+       0.0027,
+       0.0128
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      0.0307,
+      0.1254
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 11,
+      "extra_genuine_flagged": 65,
+      "caught_share_interval": [
+       0.0424,
+       0.1308
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": 0,
+      "extra_genuine_flagged": 1,
+      "caught_share_interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05335,
+    "calibration_error": 0.0186,
+    "calibration_groups": [
+     {
+      "sessions": 155,
+      "predicted": 0.0322,
+      "observed": 0.0065
+     },
+     {
+      "sessions": 166,
+      "predicted": 0.0361,
+      "observed": 0.0663
+     },
+     {
+      "sessions": 141,
+      "predicted": 0.04,
+      "observed": 0.0284
+     },
+     {
+      "sessions": 181,
+      "predicted": 0.0419,
+      "observed": 0.0331
+     },
+     {
+      "sessions": 159,
+      "predicted": 0.0452,
+      "observed": 0.044
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0555,
+      "observed": 0.0688
+     },
+     {
+      "sessions": 162,
+      "predicted": 0.0631,
+      "observed": 0.037
+     },
+     {
+      "sessions": 151,
+      "predicted": 0.0677,
+      "observed": 0.0993
+     },
+     {
+      "sessions": 171,
+      "predicted": 0.0765,
+      "observed": 0.0643
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.3995,
+      "observed": 0.3727
+     }
+    ]
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.7514,
+     "interval": [
+      0.7015,
+      0.8001
+     ]
+    },
+    "pr_auc": {
+     "value": 0.4905,
+     "interval": [
+      0.4064,
+      0.5773
+     ]
+    },
+    "at_5_percent": {
+     "level": -1.8368742125866182,
+     "confusion": {
+      "attack_flagged": 59,
+      "attack_missed": 73,
+      "genuine_flagged": 78,
+      "genuine_passed": 1397
+     },
+     "accuracy": 0.906,
+     "precision": 0.4307,
+     "recall": 0.447,
+     "f1": 0.4387,
+     "false_alarms": {
+      "flagged": 78,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0529,
+      "interval": [
+       0.0412,
+       0.0655
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 59,
+      "of": 132,
+      "people": 91,
+      "share": 0.447,
+      "interval": [
+       0.3596,
+       0.5329
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 9,
+       "of": 75,
+       "people": 58,
+       "share": 0.12,
+       "interval": [
+        0.0533,
+        0.1842
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 50,
+       "of": 57,
+       "people": 50,
+       "share": 0.8772,
+       "interval": [
+        0.7857,
+        0.9608
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.3147091165165462,
+     "confusion": {
+      "attack_flagged": 46,
+      "attack_missed": 86,
+      "genuine_flagged": 6,
+      "genuine_passed": 1469
+     },
+     "accuracy": 0.9428,
+     "precision": 0.8846,
+     "recall": 0.3485,
+     "f1": 0.5,
+     "false_alarms": {
+      "flagged": 6,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0041,
+      "interval": [
+       0.0013,
+       0.0076
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 46,
+      "of": 132,
+      "people": 91,
+      "share": 0.3485,
+      "interval": [
+       0.27,
+       0.4341
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 46,
+       "of": 57,
+       "people": 50,
+       "share": 0.807,
+       "interval": [
+        0.6875,
+        0.902
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      0.0311,
+      0.1173
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 11,
+      "extra_genuine_flagged": 68,
+      "caught_share_interval": [
+       0.0438,
+       0.1258
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -2,
+      "extra_genuine_flagged": -4,
+      "caught_share_interval": [
+       -0.0391,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05327,
+    "calibration_error": 0.0137,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.016,
+      "observed": 0.0062
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0264,
+      "observed": 0.0373
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0341,
+      "observed": 0.0375
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0412,
+      "observed": 0.0807
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0483,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.056,
+      "observed": 0.0435
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.065,
+      "observed": 0.0621
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0778,
+      "observed": 0.0813
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.1012,
+      "observed": 0.0559
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.3775,
+      "observed": 0.3727
+     }
+    ]
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.6748,
+     "interval": [
+      0.6159,
+      0.7342
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3709,
+     "interval": [
+      0.2786,
+      0.4776
+     ]
+    },
+    "at_5_percent": {
+     "level": 0.580963130380845,
+     "confusion": {
+      "attack_flagged": 51,
+      "attack_missed": 81,
+      "genuine_flagged": 58,
+      "genuine_passed": 1417
+     },
+     "accuracy": 0.9135,
+     "precision": 0.4679,
+     "recall": 0.3864,
+     "f1": 0.4232,
+     "false_alarms": {
+      "flagged": 58,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0393,
+      "interval": [
+       0.0271,
+       0.0513
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 51,
+      "of": 132,
+      "people": 91,
+      "share": 0.3864,
+      "interval": [
+       0.2999,
+       0.4807
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 3,
+       "of": 75,
+       "people": 58,
+       "share": 0.04,
+       "interval": [
+        0.0,
+        0.0886
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.6306151094748613,
+     "confusion": {
+      "attack_flagged": 28,
+      "attack_missed": 104,
+      "genuine_flagged": 13,
+      "genuine_passed": 1462
+     },
+     "accuracy": 0.9272,
+     "precision": 0.6829,
+     "recall": 0.2121,
+     "f1": 0.3237,
+     "false_alarms": {
+      "flagged": 13,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0088,
+      "interval": [
+       0.004,
+       0.0149
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 28,
+      "of": 132,
+      "people": 91,
+      "share": 0.2121,
+      "interval": [
+       0.1453,
+       0.2936
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 28,
+       "of": 57,
+       "people": 50,
+       "share": 0.4912,
+       "interval": [
+        0.3653,
+        0.629
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0322,
+      0.0318
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 3,
+      "extra_genuine_flagged": 48,
+      "caught_share_interval": [
+       0.0,
+       0.0488
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -20,
+      "extra_genuine_flagged": 3,
+      "caught_share_interval": [
+       -0.212,
+       -0.0922
+      ]
+     }
+    },
+    "brier": 0.0654,
+    "calibration_error": 0.0326,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.0283,
+      "observed": 0.0373
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0325,
+      "observed": 0.0435
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0358,
+      "observed": 0.075
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0403,
+      "observed": 0.0683
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0472,
+      "observed": 0.0625
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0592,
+      "observed": 0.0559
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0725,
+      "observed": 0.0435
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.092,
+      "observed": 0.05
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.1274,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.2637,
+      "observed": 0.3354
+     }
+    ]
+   }
+  },
+  "context": {
+   "simple_rule": {
+    "roc_auc": {
+     "value": 0.6762,
+     "interval": [
+      0.6259,
+      0.7274
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3639,
+     "interval": [
+      0.2783,
+      0.4594
+     ]
+    },
+    "at_5_percent": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 10,
+      "genuine_passed": 1465
+     },
+     "accuracy": 0.9415,
+     "precision": 0.8276,
+     "recall": 0.3636,
+     "f1": 0.5053,
+     "false_alarms": {
+      "flagged": 10,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0068,
+      "interval": [
+       0.0022,
+       0.012
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 2.0,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 10,
+      "genuine_passed": 1465
+     },
+     "accuracy": 0.9415,
+     "precision": 0.8276,
+     "recall": 0.3636,
+     "f1": 0.5053,
+     "false_alarms": {
+      "flagged": 10,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0068,
+      "interval": [
+       0.0022,
+       0.012
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "brier": 0.05919,
+    "calibration_error": 0.0137,
+    "calibration_groups": [
+     {
+      "sessions": 1391,
+      "predicted": 0.0469,
+      "observed": 0.0546
+     },
+     {
+      "sessions": 216,
+      "predicted": 0.3115,
+      "observed": 0.2593
+     }
+    ]
+   },
+   "logistic_regression": {
+    "roc_auc": {
+     "value": 0.6854,
+     "interval": [
+      0.625,
+      0.7459
+     ]
+    },
+    "pr_auc": {
+     "value": 0.4455,
+     "interval": [
+      0.3591,
+      0.5339
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.393583640242699,
+     "confusion": {
+      "attack_flagged": 52,
+      "attack_missed": 80,
+      "genuine_flagged": 77,
+      "genuine_passed": 1398
+     },
+     "accuracy": 0.9023,
+     "precision": 0.4031,
+     "recall": 0.3939,
+     "f1": 0.3985,
+     "false_alarms": {
+      "flagged": 77,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0522,
+      "interval": [
+       0.0411,
+       0.0636
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 52,
+      "of": 132,
+      "people": 91,
+      "share": 0.3939,
+      "interval": [
+       0.313,
+       0.4815
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 4,
+       "of": 75,
+       "people": 58,
+       "share": 0.0533,
+       "interval": [
+        0.0123,
+        0.1034
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.7310532797196445,
+     "confusion": {
+      "attack_flagged": 40,
+      "attack_missed": 92,
+      "genuine_flagged": 4,
+      "genuine_passed": 1471
+     },
+     "accuracy": 0.9403,
+     "precision": 0.9091,
+     "recall": 0.303,
+     "f1": 0.4545,
+     "false_alarms": {
+      "flagged": 4,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0027,
+      "interval": [
+       0.0006,
+       0.0055
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 40,
+      "of": 132,
+      "people": 91,
+      "share": 0.303,
+      "interval": [
+       0.2368,
+       0.3818
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 40,
+       "of": 57,
+       "people": 50,
+       "share": 0.7018,
+       "interval": [
+        0.5893,
+        0.8154
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0262,
+      0.0447
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 4,
+      "extra_genuine_flagged": 67,
+      "caught_share_interval": [
+       0.0069,
+       0.058
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -8,
+      "extra_genuine_flagged": -6,
+      "caught_share_interval": [
+       -0.101,
+       -0.0266
+      ]
+     }
+    },
+    "brier": 0.05481,
+    "calibration_error": 0.022,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.044,
+      "observed": 0.0621
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0474,
+      "observed": 0.0248
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0496,
+      "observed": 0.1
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0519,
+      "observed": 0.0311
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0544,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0574,
+      "observed": 0.0373
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0603,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0638,
+      "observed": 0.0875
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0701,
+      "observed": 0.0559
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.3578,
+      "observed": 0.3292
+     }
+    ]
+   },
+   "xgboost": {
+    "roc_auc": {
+     "value": 0.6943,
+     "interval": [
+      0.6345,
+      0.7516
+     ]
+    },
+    "pr_auc": {
+     "value": 0.4275,
+     "interval": [
+      0.3399,
+      0.5146
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.3565006256103516,
+     "confusion": {
+      "attack_flagged": 52,
+      "attack_missed": 80,
+      "genuine_flagged": 72,
+      "genuine_passed": 1403
+     },
+     "accuracy": 0.9054,
+     "precision": 0.4194,
+     "recall": 0.3939,
+     "f1": 0.4062,
+     "false_alarms": {
+      "flagged": 72,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0488,
+      "interval": [
+       0.038,
+       0.0598
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 52,
+      "of": 132,
+      "people": 91,
+      "share": 0.3939,
+      "interval": [
+       0.3083,
+       0.4858
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 4,
+       "of": 75,
+       "people": 58,
+       "share": 0.0533,
+       "interval": [
+        0.0114,
+        0.1129
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.34215182065963745,
+     "confusion": {
+      "attack_flagged": 47,
+      "attack_missed": 85,
+      "genuine_flagged": 11,
+      "genuine_passed": 1464
+     },
+     "accuracy": 0.9403,
+     "precision": 0.8103,
+     "recall": 0.3561,
+     "f1": 0.4947,
+     "false_alarms": {
+      "flagged": 11,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0075,
+      "interval": [
+       0.0027,
+       0.0128
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 47,
+      "of": 132,
+      "people": 91,
+      "share": 0.3561,
+      "interval": [
+       0.28,
+       0.4453
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 47,
+       "of": 57,
+       "people": 50,
+       "share": 0.8246,
+       "interval": [
+        0.7119,
+        0.9149
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0192,
+      0.052
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 4,
+      "extra_genuine_flagged": 62,
+      "caught_share_interval": [
+       0.0069,
+       0.0625
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -1,
+      "extra_genuine_flagged": 1,
+      "caught_share_interval": [
+       -0.0246,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05482,
+    "calibration_error": 0.0171,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.0345,
+      "observed": 0.0435
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0456,
+      "observed": 0.0435
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.05,
+      "observed": 0.05
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0533,
+      "observed": 0.0312
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0557,
+      "observed": 0.0807
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0585,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0612,
+      "observed": 0.0932
+     },
+     {
+      "sessions": 159,
+      "predicted": 0.0648,
+      "observed": 0.0503
+     },
+     {
+      "sessions": 162,
+      "predicted": 0.0722,
+      "observed": 0.0494
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.3634,
+      "observed": 0.3292
+     }
+    ]
+   },
+   "neural_network": {
+    "roc_auc": {
+     "value": 0.6977,
+     "interval": [
+      0.6373,
+      0.7539
+     ]
+    },
+    "pr_auc": {
+     "value": 0.4163,
+     "interval": [
+      0.3168,
+      0.5279
+     ]
+    },
+    "at_5_percent": {
+     "level": -2.2403794904204357,
+     "confusion": {
+      "attack_flagged": 54,
+      "attack_missed": 78,
+      "genuine_flagged": 60,
+      "genuine_passed": 1415
+     },
+     "accuracy": 0.9141,
+     "precision": 0.4737,
+     "recall": 0.4091,
+     "f1": 0.439,
+     "false_alarms": {
+      "flagged": 60,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0407,
+      "interval": [
+       0.0279,
+       0.0543
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 54,
+      "of": 132,
+      "people": 91,
+      "share": 0.4091,
+      "interval": [
+       0.322,
+       0.5073
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 6,
+       "of": 75,
+       "people": 58,
+       "share": 0.08,
+       "interval": [
+        0.025,
+        0.1452
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.5309452380658367,
+     "confusion": {
+      "attack_flagged": 48,
+      "attack_missed": 84,
+      "genuine_flagged": 11,
+      "genuine_passed": 1464
+     },
+     "accuracy": 0.9409,
+     "precision": 0.8136,
+     "recall": 0.3636,
+     "f1": 0.5026,
+     "false_alarms": {
+      "flagged": 11,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0075,
+      "interval": [
+       0.0027,
+       0.0128
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 48,
+      "of": 132,
+      "people": 91,
+      "share": 0.3636,
+      "interval": [
+       0.2848,
+       0.4533
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0219,
+      0.065
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 6,
+      "extra_genuine_flagged": 50,
+      "caught_share_interval": [
+       0.0145,
+       0.0797
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": 0,
+      "extra_genuine_flagged": 1,
+      "caught_share_interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "brier": 0.05514,
+    "calibration_error": 0.0122,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.0312,
+      "observed": 0.0373
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0409,
+      "observed": 0.0745
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0463,
+      "observed": 0.0563
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.05,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0541,
+      "observed": 0.0312
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0583,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0633,
+      "observed": 0.0621
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0705,
+      "observed": 0.0375
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0818,
+      "observed": 0.0807
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.3469,
+      "observed": 0.3416
+     }
+    ]
+   },
+   "isolation_forest": {
+    "roc_auc": {
+     "value": 0.6678,
+     "interval": [
+      0.6052,
+      0.7307
+     ]
+    },
+    "pr_auc": {
+     "value": 0.3463,
+     "interval": [
+      0.2603,
+      0.4546
+     ]
+    },
+    "at_5_percent": {
+     "level": 0.5989053096453133,
+     "confusion": {
+      "attack_flagged": 49,
+      "attack_missed": 83,
+      "genuine_flagged": 61,
+      "genuine_passed": 1414
+     },
+     "accuracy": 0.9104,
+     "precision": 0.4455,
+     "recall": 0.3712,
+     "f1": 0.405,
+     "false_alarms": {
+      "flagged": 61,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0414,
+      "interval": [
+       0.0294,
+       0.0533
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 49,
+      "of": 132,
+      "people": 91,
+      "share": 0.3712,
+      "interval": [
+       0.2891,
+       0.4598
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 1,
+       "of": 75,
+       "people": 58,
+       "share": 0.0133,
+       "interval": [
+        0.0,
+        0.0441
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 48,
+       "of": 57,
+       "people": 50,
+       "share": 0.8421,
+       "interval": [
+        0.7308,
+        0.9299
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "at_the_rules_rate": {
+     "level": 0.6466481258023193,
+     "confusion": {
+      "attack_flagged": 24,
+      "attack_missed": 108,
+      "genuine_flagged": 14,
+      "genuine_passed": 1461
+     },
+     "accuracy": 0.9241,
+     "precision": 0.6316,
+     "recall": 0.1818,
+     "f1": 0.2824,
+     "false_alarms": {
+      "flagged": 14,
+      "of": 1475,
+      "people": 231,
+      "share": 0.0095,
+      "interval": [
+       0.0044,
+       0.0159
+      ],
+      "sparse": false
+     },
+     "attacks_caught": {
+      "flagged": 24,
+      "of": 132,
+      "people": 91,
+      "share": 0.1818,
+      "interval": [
+       0.1176,
+       0.25
+      ],
+      "sparse": false
+     },
+     "caught_by_scenario": {
+      "borrowed_wallet": {
+       "flagged": 0,
+       "of": 75,
+       "people": 58,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ],
+       "sparse": false
+      },
+      "relayed_request": {
+       "flagged": 24,
+       "of": 57,
+       "people": 50,
+       "share": 0.4211,
+       "interval": [
+        0.2881,
+        0.56
+       ],
+       "sparse": false
+      }
+     }
+    },
+    "minus_simple_rule": {
+     "roc_auc": [
+      -0.0423,
+      0.0277
+     ],
+     "at_5_percent": {
+      "extra_attacks_caught": 1,
+      "extra_genuine_flagged": 51,
+      "caught_share_interval": [
+       0.0,
+       0.0244
+      ]
+     },
+     "at_the_rules_rate": {
+      "extra_attacks_caught": -24,
+      "extra_genuine_flagged": 4,
+      "caught_share_interval": [
+       -0.2562,
+       -0.12
+      ]
+     }
+    },
+    "brier": 0.06745,
+    "calibration_error": 0.0312,
+    "calibration_groups": [
+     {
+      "sessions": 161,
+      "predicted": 0.0312,
+      "observed": 0.0311
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0346,
+      "observed": 0.0807
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0377,
+      "observed": 0.0563
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0414,
+      "observed": 0.0621
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0478,
+      "observed": 0.0437
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0615,
+      "observed": 0.0683
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.0779,
+      "observed": 0.0497
+     },
+     {
+      "sessions": 160,
+      "predicted": 0.0953,
+      "observed": 0.0563
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.1279,
+      "observed": 0.0559
+     },
+     {
+      "sessions": 161,
+      "predicted": 0.2401,
+      "observed": 0.3168
+     }
+    ]
+   }
+  }
+ }
+}

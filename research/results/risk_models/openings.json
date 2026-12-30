@@ -26,5 +26,18 @@
   "reason": "same models again, to check that the numbers repeat; they did",
   "status": "completed",
   "note": "Written down afterwards; the value above identifies the earlier training record."
+ },
+ {
+  "opened": "2026-12-31T00:45:44+05:30",
+  "protocol_sha256": "e8dfe640bc589f495afd68fa4d98240789faaf0b27182589afe653cb16abdb34",
+  "reason": "Same trained models as the last opening. Now with the opening recorded first, Isolation Forest saved, more measures, and the rule's false alarm rate as a second level.",
+  "status": "completed",
+  "eligible": {
+   "passed_compulsory": 1827,
+   "first_visits_not_scored": 220,
+   "scored": 1607
+  },
+  "people_sha256": "aa1df924635cdaf53558cdab2b99d04e870bf437fd7849b65d3a43913f4aac12",
+  "sessions_sha256": "bfdd31a863f77e8adbb9fa8041abf45c8190ffec7ef5a8186b5087fbb0ac77c1"
  }
 ]

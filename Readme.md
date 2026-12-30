@@ -28,20 +28,21 @@ Everything runs on one computer, with no paid services. The service listens only
 
 | Phase | State |
 |---|---|
-| 1 to 7: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions | Built |
-| 8 to 13: risk models, adaptive checks, benchmarks, QR and screens, experiments, final review | Planned |
+| 1 to 8: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models | Built |
+| 9 to 13: adaptive checks, benchmarks, QR and screens, experiments, final review | Planned |
 
-The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs Phases 8 to 12.
+The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs Phases 9 to 12.
 
 ## Measured so far
 
 | What | Result |
 |---|---|
-| Automatic tests | 315 backend and 170 frontend tests pass |
+| Automatic tests | 358 backend and 170 frontend tests pass |
 | Policy | All nine rules proved. A policy made wrong on purpose is caught |
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
 | 10,000 **simulated** sessions | The compulsory checks stop all 533 attacks made without the student's working wallet, and **none of the 640 made with it** |
+| Risk models, on 132 of those attacks | **No trained model beats a two-condition rule** at the same false alarm rate. The rule finds 48 of 57 relayed requests and none of 75 borrowed wallets |
 
 ## Main limits
 
@@ -64,6 +65,7 @@ Follow the [setup steps](#shield-local-service), then the [demo guide](docs/DEMO
 | [Policy](docs/POLICY.md) | The rules, what is proved, and what is not |
 | [Face check](research/face_comparison/README.md) | Licences, method and error rates |
 | [Simulated sessions](research/simulation/README.md) | What is real, measured or assumed, and the data dictionary |
+| [Risk models](research/risk_models/README.md) | Results, model cards, and one command to check every number |
 | [ML-KEM-768 experiment](research/key_establishment/README.md) | Method and results |
 | [Audit of the minor project](docs/CURRENT_PROJECT_AUDIT.md) | What the earlier app really did |
 
