@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { describe, FIELD_STYLE, readable, Section, StateBadge } from "@/components/shield/shared"
+import FaceEnrolment from "@/components/shield/face-enrolment"
 import { useHolderCheck } from "@/components/shield/use-holder-check"
 import VerifierView from "@/components/shield/verifier-view"
 import WalletView from "@/components/shield/wallet-view"
@@ -409,6 +410,7 @@ export default function RegisterPanel({
                 {selected.display_name}, student ID{" "}
                 <span className="font-mono text-xs text-slate-400 break-all">{selected.id}</span>
               </p>
+              <FaceEnrolment key={selected.id} student={selected} token={token} busy={busy} perform={perform} />
               <form
                 onSubmit={(event) => correct(event, selected, token)}
                 className="flex flex-wrap items-end gap-3 mb-6"

@@ -66,9 +66,6 @@ export default function BiometricCapture({ onBiometricProcessed }: BiometricCapt
     canvas.height = video.videoHeight
     context.drawImage(video, 0, 0)
 
-    // Simulate biometric processing with delay
-    await new Promise((resolve) => setTimeout(resolve, 1200))
-
     const imageData = canvas.toDataURL("image/jpeg")
     setCapturedImage(imageData)
 
@@ -224,25 +221,15 @@ export default function BiometricCapture({ onBiometricProcessed }: BiometricCapt
           transition={{ duration: 0.4 }}
           className="rounded-xl p-8 backdrop-blur-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 border border-purple-500/30"
         >
-          <h3 className="text-lg font-bold text-purple-400 mb-4">Biometric Hash Generated</h3>
+          <h3 className="text-lg font-bold text-purple-400 mb-4">Picture Hash</h3>
           <div className="space-y-3">
             <div className="p-4 rounded-lg bg-slate-900/50 border border-slate-700/50 font-mono text-xs text-slate-300 break-all">
               {biometricHash}
             </div>
-            <div className="grid grid-cols-3 gap-4 text-sm">
-              <div>
-                <p className="text-slate-400">Type</p>
-                <p className="text-purple-400 font-semibold">Facial</p>
-              </div>
-              <div>
-                <p className="text-slate-400">Confidence</p>
-                <p className="text-emerald-400 font-semibold">98.5%</p>
-              </div>
-              <div>
-                <p className="text-slate-400">Encrypted</p>
-                <p className="text-cyan-400 font-semibold">Yes</p>
-              </div>
-            </div>
+            <p className="text-sm text-slate-300">
+              This is the SHA-256 of the picture file. It does not recognise a face: another photo of the same person
+              gives a different hash. The real face comparison is in the Identity Register tab.
+            </p>
           </div>
         </motion.div>
       )}

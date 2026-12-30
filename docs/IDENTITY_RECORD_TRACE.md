@@ -13,7 +13,7 @@ This follows one made-up person through the existing app to show where the minor
 | Part | Receives | What its label says | What is really checked |
 |---|---|---|---|
 | Input form | Full number, name, role, region | "Verified ✓" | Twelve digits, first digit and checksum. Not whose number it is |
-| Camera | One photo | "Confidence 98.5%", "Encrypted: Yes" | Nothing. Both are fixed text; the photo file is hashed |
+| Camera | One photo | "Confidence 98.5%", "Encrypted: Yes" | Nothing. Both were fixed text, removed in Phase 6; the photo file is hashed |
 | Encryption pipeline | Input hash, photo hash, role, region | "Final encrypted passport" | Nothing. By default all five values are random characters |
 | ID card | Name, role, region, dates, photo, masked number, GSP ID | None | Nothing |
 | QR tab | Input hash and type | "VERIFIED", "Integrity Check PASSED" | Nothing. It waits 1.5 s and always passes |

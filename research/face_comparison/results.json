@@ -1,0 +1,72 @@
+{
+ "data": "DigiFace-1M, computer-rendered faces of people who do not exist",
+ "images_per_person": 8,
+ "models": {
+  "face_detection_yunet_2026may.onnx": "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
+  "face_recognition_sface_2021dec.onnx": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
+ },
+ "target_false_match_rate": 0.001,
+ "threshold": 0.517,
+ "opencv_threshold": 0.363,
+ "calibration": {
+  "people": 200,
+  "pictures": {
+   "usable": 1545,
+   "no_face": 42,
+   "too_flat": 6,
+   "too_blurred": 6,
+   "face_too_small": 1
+  },
+  "same_person_pairs": 5236,
+  "different_person_pairs": 1187504,
+  "false_match_rate": 0.000989470351257764,
+  "false_non_match_rate": 0.44442322383498856,
+  "equal_error_rate": 0.10671761246533304,
+  "equal_error_threshold": 0.32949999999999996
+ },
+ "test": {
+  "people": 400,
+  "pictures": {
+   "usable": 3136,
+   "no_face": 45,
+   "too_blurred": 12,
+   "too_flat": 7
+  },
+  "same_person_pairs": 10760,
+  "different_person_pairs": 4904920,
+  "false_match_rate": 0.0009590370485145528,
+  "false_non_match_rate": 0.4133828996282528,
+  "intervals_95": {
+   "false_match_rate": [
+    0.0007608749219780269,
+    0.0011995295942244912
+   ],
+   "false_non_match_rate": [
+    0.39129897838852035,
+    0.4343632047544215
+   ]
+  },
+  "equal_error_rate": 0.09243504026470713,
+  "equal_error_threshold": 0.33949999999999997,
+  "at_looser_threshold": {
+   "target_false_match_rate": 0.01,
+   "threshold": 0.441,
+   "false_match_rate": 0.010032579532387889,
+   "false_non_match_rate": 0.23615241635687734
+  },
+  "at_opencv_threshold": {
+   "false_match_rate": 0.06027682408683526,
+   "false_non_match_rate": 0.11682156133828996
+  },
+  "milliseconds_per_picture": {
+   "median": 12.214187501740525,
+   "p95": 16.984000001320958
+  }
+ },
+ "environment": {
+  "machine": "arm64",
+  "python": "3.14.7",
+  "opencv": "5.1.0",
+  "onnxruntime": "1.32.0"
+ }
+}

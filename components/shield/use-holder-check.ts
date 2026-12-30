@@ -18,6 +18,9 @@ export type HolderCheckState =
 
 export interface HolderCheck {
   state: HolderCheckState
+  /** Optional photo of the person at the desk. Dropped once a decision is made. */
+  photo: string | null
+  setPhoto: (photo: string | null) => void
   /** Verifier: start a session for this credential and ask the holder to prove their key. */
   ask: (credential: SignedCredential) => Promise<void>
   /** Wallet: sign the request. */
@@ -32,6 +35,8 @@ export interface HolderCheck {
 /** One check of one holder, from the verifier's request to the service's decision. */
 export function useHolderCheck(): HolderCheck {
   const [state, setState] = useState<HolderCheckState>({ step: "idle" })
+
+  const [photo, setPhoto] = useState<string | null>(null)
 
   const run = useCallback(async (action: () => Promise<HolderCheckState>): Promise<void> => {
     setState({ step: "working" })
@@ -48,15 +53,16 @@ export function useHolderCheck(): HolderCheck {
     sessionId: string,
     credential: SignedCredential,
     proof: HolderProof | null,
-  ): Promise<HolderCheckState> => ({
-    step: "decided",
-    decision: await client.decide(sessionId, credential, proof),
-    proof,
-    credential,
-  })
+  ): Promise<HolderCheckState> => {
+    const decision = await client.decide(sessionId, credential, proof, photo)
+    setPhoto(null)
+    return { step: "decided", decision, proof, credential }
+  }
 
   return {
     state,
+    photo,
+    setPhoto,
     ask: (credential) =>
       run(async () => {
         const session = await client.startVerification(VERIFIER_ID)
@@ -77,6 +83,9 @@ export function useHolderCheck(): HolderCheck {
       const { decision, credential, proof } = state
       await run(() => submit(decision.session_id, credential, proof))
     },
-    reset: useCallback(() => setState({ step: "idle" }), []),
+    reset: useCallback(() => {
+      setState({ step: "idle" })
+      setPhoto(null)
+    }, []),
   }
 }

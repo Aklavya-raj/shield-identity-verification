@@ -4,6 +4,7 @@ This module collects the evidence. Only the policy turns it into a result.
 """
 
 import secrets
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Literal
 
@@ -23,8 +24,12 @@ from backend.policy.engine import CheckedPolicy
 from backend.policy.language import Outcome
 from backend.services import audit, credential_checks, holder_proof
 from backend.services.credential_format import SignedDocument
+from backend.services.face_templates import FaceResult
 from backend.services.holder_proof import HolderProof
 from backend.services.identifiers import new_id
+
+# Any other face result means that there was nothing to compare.
+FACE_OUTCOMES: dict[FaceResult, Outcome] = {"match": "passed", "different": "failed"}
 
 SessionState = Literal["open", "decided", "expired"]
 ChallengeRejection = Literal["challenge_expired", "challenge_already_used"]
@@ -129,6 +134,7 @@ def decide(
     policy: CheckedPolicy,
     document: SignedDocument,
     proof: HolderProof | None,
+    compare_face: Callable[[str], FaceResult],
 ) -> Decision | ChallengeRejection:
     """Check what was presented and record the one final decision for the session.
 
@@ -154,9 +160,10 @@ def decide(
     checked = credential_checks.check(session, now, trusted, document)
     checks: dict[str, CheckOutcome] = dict.fromkeys(credential_checks.CHECKS, "not_reached")
     checks.update(dict.fromkeys(checked.passed, "passed"))
-    checks["holder_proof"] = "not_reached"
+    checks["holder_proof"] = checks["face_match"] = "not_reached"
 
     failure: str | None = None
+    face_result: FaceResult | None = None
     if not checked.valid or checked.credential_id is None:
         if len(checked.passed) < len(credential_checks.CHECKS):
             checks[credential_checks.CHECKS[len(checked.passed)]] = "failed"
@@ -169,6 +176,9 @@ def decide(
         key = session.get_one(HolderKey, record.key_id).public_key
         if holder_proof.is_valid(key, proof.signature, text):
             checks["holder_proof"] = "passed"
+            # Only now, so that nobody can test faces with a copied credential.
+            face_result = compare_face(record.student_id)
+            checks["face_match"] = FACE_OUTCOMES.get(face_result, "missing")
         else:
             checks["holder_proof"] = "failed"
             failure = "holder_proof_invalid"
@@ -189,6 +199,7 @@ def decide(
         reason=reason,
         policy_version=policy.version,
         checks=checks,
+        face_result=face_result,
         decided_at=now,
     )
     session.add(decision)

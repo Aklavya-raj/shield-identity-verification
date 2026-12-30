@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 29 December 2026, after Phase 5. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 29 December 2026, after Phase 6. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -53,8 +53,9 @@ lib/shield/qr/                  planned
 backend/main.py, manage.py, requirements.txt   exists
 backend/database|routes|services|schemas|tests/   exists
 backend/policy/                 exists
-backend/biometrics/             planned
+backend/biometrics/             exists
 research/key_establishment/     exists, separate experiment
+research/face_comparison/       exists; pictures are not in Git
 research/datasets|simulation|models|training|evaluation|benchmarks|results|figures/   planned
 docs/                           exists
 ```
@@ -76,10 +77,11 @@ docs/                           exists
 |---|---|---|
 | `students` | random ID, fictional reference | Reference is unique |
 | `holder_keys` | student, algorithm, public key | Public key is unique; ML-DSA-65 keys are 1,952 bytes |
+| `face_templates` | student, nonce, encrypted template, time | One per student. No picture. The key is outside the database |
 | `credentials` | random ID, student, key, version, issued, expires, revoked, reason, signed text, signature | Revocation is permanent |
 | `verification_sessions` | verifier, purpose, expires | State is worked out, not stored |
 | `challenges` | session, nonce, expires, consumed | Nonce is unique and consumed once |
-| `decisions` | session, result, reason, policy version, outcome of each check | One final decision per session |
+| `decisions` | session, result, reason, policy version, outcome of each check, face result | One final decision per session |
 | `issuer_account` | password salt and scrypt hash | One row |
 | `audit_events` | sequence, time, action, result, reason, subject ID, previous hash, hash | Append only. No raw identity or face data |
 
@@ -93,4 +95,4 @@ Credential state is worked out from the revocation and expiry times at each quer
 | O2 | **Settled: 22**, named in `.nvmrc`; not yet installed | Phase 2 | The documents and earlier benchmarks use 22; 26 is installed |
 | O3 | **Settled: npm** | Phase 2 | npm recommended: its lockfile is current |
 | O4 | **Settled:** the issuer, after signing in with a local password | Phase 2 | Any local program can call the service unless issuer actions are protected |
-| O5 | Face model and dataset licences | Phase 6 | Start looking early; this can delay the phase |
+| O5 | **Settled:** YuNet (MIT) and SFace (Apache 2.0), tested on rendered faces from DigiFace-1M (non-commercial research) | Phase 6 | No photos of real people are needed. Accuracy on real people stays unmeasured until people agree to take part |

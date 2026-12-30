@@ -1,4 +1,5 @@
-"""Local commands: migrate, set-issuer-password, seed, check-audit, check-policy, serve."""
+"""Local commands: migrate, set-issuer-password, seed, check-audit, check-policy, fetch-face-models,
+serve."""
 
 import argparse
 import getpass
@@ -6,6 +7,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from backend.biometrics import models
 from backend.config import HOST, PORT, Settings
 from backend.database.engine import Database
 from backend.database.migrate import is_current, migrate
@@ -99,6 +101,7 @@ def main() -> int:
             "seed",
             "check-audit",
             "check-policy",
+            "fetch-face-models",
             "serve",
         ],
     )
@@ -125,6 +128,15 @@ def main() -> int:
 
     if command == "check-policy":
         return check_policy(arguments.policy or settings.policy_path)
+
+    if command == "fetch-face-models":
+        try:
+            models.fetch(settings.face_models_path)
+        except (OSError, models.ModelUnavailable) as error:
+            print(f"The face models were not installed: {error}")
+            return 1
+        print(f"Face models are ready in {settings.face_models_path}")
+        return 0
 
     if not path.exists():
         print("There is no register yet. Run the migrate command first.")

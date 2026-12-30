@@ -114,7 +114,7 @@ def test_errors_share_one_shape(client: TestClient) -> None:
         client.get("/nothing-here"),
         client.delete("/health"),
         client.post("/verification-sessions", content="{broken", headers={"Content-Type": "application/json"}),
-        client.post("/verification-sessions", json={"verifier_id": "x" * 70_000}),
+        client.post("/verification-sessions", json={"verifier_id": "x" * 600_000}),
     ]
     assert [r.status_code for r in replies] == [404, 405, 422, 413]
     for reply in replies:

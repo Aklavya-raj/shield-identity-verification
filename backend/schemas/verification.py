@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
-from backend.schemas.register import SignedCredential, signature_bytes
+from backend.schemas.register import Photo, SignedCredential, signature_bytes
 from backend.services.holder_proof import HolderProof
 from backend.schemas.common import (
     ChallengeId,
@@ -28,6 +28,7 @@ class DecisionOut(ResponseModel):
     reason: str
     policy_version: str
     checks: dict[str, Literal["passed", "failed", "missing", "not_reached"]] | None
+    face_result: str | None
     decided_at: AwareDatetime
 
 
@@ -66,6 +67,8 @@ class DecisionCreate(RequestModel):
     credential: SignedCredential
     # Left out when the holder did not reply.
     holder_proof: HolderProofIn | None = None
+    # Optional photo of the person at the desk. Read once and not stored.
+    face_photo: Photo | None = None
 
 
 class AuditEventOut(ResponseModel):

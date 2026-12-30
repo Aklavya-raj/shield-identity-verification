@@ -1,4 +1,4 @@
-"""Register tables. No private keys, raw identity numbers or face data belong here."""
+"""Register tables. No private keys, raw identity numbers or face pictures belong here."""
 
 from datetime import UTC, datetime
 
@@ -65,6 +65,17 @@ class Student(Base):
     display_name: Mapped[str] = mapped_column(String(80))
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class FaceTemplate(Base):
+    """Encrypted. The key is kept outside the register."""
+
+    __tablename__ = "face_templates"
+
+    student_id: Mapped[str] = mapped_column(ForeignKey("students.id"), primary_key=True)
+    nonce: Mapped[bytes] = mapped_column(LargeBinary)
+    sealed: Mapped[bytes] = mapped_column(LargeBinary)
+    enrolled_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
 
 class HolderKey(Base):
@@ -145,6 +156,8 @@ class Decision(Base):
     policy_version: Mapped[str] = mapped_column(String(40))
     # Outcome of every check. Empty only for decisions made before this was recorded.
     checks: Mapped[dict[str, str] | None] = mapped_column(JSON)
+    # Why the face check passed, failed or did not happen. Never a score.
+    face_result: Mapped[str | None] = mapped_column(String(32))
     decided_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
 

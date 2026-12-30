@@ -23,7 +23,8 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `docs/POLICY.md` | The decision rules, what Z3 proves, and what it does not |
 | `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D19 |
 | `research/key_establishment/README.md` | ML-KEM-768 experiment: method, results and limits |
-| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 5 |
+| `research/face_comparison/README.md` | Face check: licences, split, threshold, error rates and limits |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 6 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
 ## Working rules

@@ -57,16 +57,17 @@ def test_records_desk_policy_is_proved() -> None:
 
 
 def test_records_desk_policy_on_every_combination() -> None:
-    """Tries all 6,561 combinations directly, without the solver."""
+    """Tries all 19,683 combinations directly, without the solver."""
     machine = engine.load(RECORDS_DESK).machine
-    for evidence in combinations(engine.REQUIRED):
-        outcomes = evidence.values()
+    for evidence in combinations((*engine.REQUIRED, *engine.OPTIONAL)):
+        outcomes = [evidence[check] for check in engine.REQUIRED]
         if "failed" in outcomes:
             expected = "DENY"
         elif evidence["holder_proof"] == "missing":
             expected = "REVIEW"
         else:
-            expected = "DENY" if "missing" in outcomes else "GRANT"
+            differs = evidence["face_match"] == "failed"
+            expected = "REVIEW" if differs else "DENY" if "missing" in outcomes else "GRANT"
         assert machine.run(evidence).result == expected, evidence
 
 
@@ -84,7 +85,7 @@ def test_solver_catches_the_faulty_policy() -> None:
 
 def test_no_answer_from_the_solver_is_not_a_proof() -> None:
     checked = engine.load(RECORDS_DESK)
-    findings = prove(checked.policy, checked.machine, engine.REQUIRED, effort=1)
+    findings = prove(checked.policy, checked.machine, engine.REQUIRED, engine.OPTIONAL, 1)
     assert statuses(findings)["grant_needs_all_evidence"] == "inconclusive"
     assert not replace(checked, findings=findings).proved
 
@@ -167,6 +168,15 @@ def test_missing_and_unknown_evidence_never_grants() -> None:
         assert machine.run({**without, check: "yes"}).result != "GRANT"  # type: ignore[dict-item]
 
 
+def test_policy_that_ignores_a_failed_optional_check_is_refused() -> None:
+    text = "\n".join(
+        line for line in RECORDS_DESK.read_text().splitlines() if "face_differs" not in line
+    )
+    found = statuses(engine.check(text).findings)
+    assert found["optional_failure_never_grants"] == "violated"
+    assert found["grant_needs_all_evidence"] == "proved"
+
+
 def test_when_no_rule_applies_the_result_is_deny() -> None:
     machine = build(small("rule ok: grant when every compulsory is passed"), ABC)
     decided = machine.run({"a": "passed", "b": "passed"})
@@ -217,6 +227,9 @@ GOOD = "rule ok: grant when every compulsory is passed"
         f"policy p version {'9' * 5000} compulsory a " + GOOD,
         "policy p version 1 compulsory a, a " + GOOD,
         "policy p version 1 compulsory a, d " + GOOD,
+        "policy p version 1 compulsory a optional a " + GOOD,
+        "policy p version 1 compulsory a optional d " + GOOD,
+        "policy p version 1 compulsory a rule ok: grant when b is passed",
         f"policy {'p' * 21} version 1 compulsory a " + GOOD,
         HEAD + GOOD + " #" + "x" * 10_000,
     ],
@@ -287,6 +300,6 @@ def test_check_policy_command(
 def test_version_names_the_exact_text() -> None:
     text = RECORDS_DESK.read_text()
     original, changed = engine.check(text), engine.check(text + "# note\n")
-    assert original.version.startswith("records_desk-1.")
+    assert original.version.startswith("records_desk-2.")
     assert original.version != changed.version
     assert len(original.version) <= 40  # the column's size

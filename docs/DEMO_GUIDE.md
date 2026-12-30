@@ -1,4 +1,4 @@
-# Demonstrations for Phases 1 to 5
+# Demonstrations for Phases 1 to 6
 
 Use made-up details only. Set up the service first (see the README), then start both parts from the project folder:
 
@@ -79,12 +79,23 @@ This uses the older tabs and does not need the service.
 
 No service is needed.
 
-1. Run `backend/.venv/bin/python -m backend.manage check-policy`. All seven rules are proved.
+1. Run `backend/.venv/bin/python -m backend.manage check-policy`. All nine rules are proved.
 2. Open `backend/policy/faulty_control.policy`. It looks reasonable, but `holder_proof` is missing from the list.
 3. Run the same command with `--policy backend/policy/faulty_control.policy`. Z3 shows the exact case: every credential check passed, the holder proof failed, and the result is still a grant.
 
 **Point:** a small mistake in the rules would bring back the copied-credential attack. The solver finds it, and the service refuses to start with such a policy.
 
+## Demo 8: the optional face check
+
+Install the models and the rendered faces first; see `research/face_comparison/README.md`. The pictures are in `research/face_comparison/data/`, one folder per made-up person.
+
+1. Issue a credential to a student and keep it in the wallet. Under **Optional face check**, choose **Use a picture file** and pick `4/27.png`. Tick the agreement box and choose **Enrol face**.
+2. Choose **Show to verifier**. Under the optional photo, pick `4/18.png`, the same made-up person. Ask for proof and approve. The decision is `GRANT` and the face matches.
+3. Do it again with `5/9.png`, a different person. The decision is `REVIEW`, because the faces differ.
+4. Do it again with no photo. The decision is `GRANT`, and the face check shows as missing.
+
+**Point:** the face check can stop a grant, but can never cause one. It cannot tell a person from a photo of them.
+
 ## Automatic checks
 
-`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6 and `test_policy.py` covers demo 7. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.
+`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6, `test_policy.py` demo 7 and `test_face.py` demo 8. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

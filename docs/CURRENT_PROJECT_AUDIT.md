@@ -68,7 +68,7 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 | D2 | **7-layer ID is not unique per person.** The interface never supplies the proof, date of birth, face data or salts, so only role, region and year affect it | Confirmed by running it: two different inputs both gave `GSP-DEL-PK0STGAR-D705` | Phase 2 (random IDs), 3 |
 | D3 | **Full Aadhaar number is kept and exported.** It is stored in state (`input-validator.tsx:160, 176`), shown on the card (`id-card.tsx:85`) and included in the mentor JSON (`mentor-report.tsx:38`) | Read in code | Phase 2 |
 | D4 | HMAC-SHA3 is wrong for keys over 136 bytes: it cuts them short instead of hashing them (`lib/crypto.ts:23`) | Compared with Python `hmac`: matches at 3, 128 and 136 bytes, differs at 137 and 200. Current callers use shorter keys | Phase 3 |
-| D5 | Fixed biometric confidence | `biometric-capture.tsx:239` | Phase 6 |
+| D5 | Fixed biometric confidence. **Fixed in Phase 6** | `biometric-capture.tsx:239` | Phase 6 |
 | D6 | Made-up dashboard values | `security-dashboard.tsx:18-28` | Phase 11 |
 | D7 | Pipeline uses the input's own hash as the HMAC key (`lib/pipeline.ts:84`), so it does not authenticate anything | Read in code | Phase 3 |
 | D8 | ESLint is not installed or configured, so lint cannot run | Exit 127 | Phase 2 |

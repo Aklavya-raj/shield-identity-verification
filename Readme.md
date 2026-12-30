@@ -351,6 +351,8 @@ A FastAPI service with a SQLite register for fictional students, public keys, cr
 
 The issuer signs each credential with ML-DSA-65, and the verifier checks it with an issuer key installed in advance. See [docs/CREDENTIAL_FORMAT.md](docs/CREDENTIAL_FORMAT.md).
 
+**Optional face check:** compares a photo with an encrypted template. A mismatch asks for a review. See [research/face_comparison/README.md](research/face_comparison/README.md) for its error rates and limits.
+
 **Holder proof:** the verifier sends a fresh challenge and the wallet signs it, so a copied credential is denied. See `docs/CREDENTIAL_FORMAT.md` for the limits.
 
 ### First-time setup
@@ -387,6 +389,7 @@ Open the **Identity Register** tab and sign in with the issuer password. Stop ei
 npm run test:backend                                  # backend tests
 backend/.venv/bin/python -m backend.manage check-audit  # check the audit log's links
 backend/.venv/bin/python -m backend.manage check-policy # prove the decision rules with Z3
+backend/.venv/bin/python -m backend.manage fetch-face-models # once, needs the internet: for the optional face check
 ```
 
 To show the sign-in expiring, start the service with `npm run backend -- --sign-in-minutes 1`. The usual 30 minutes can be shortened, not extended.
@@ -565,7 +568,7 @@ npx vitest --watch
 
 - **Nothing leaves this computer.** Only the Identity Register tab uses a backend, and it runs on `127.0.0.1`.
 - **Input values are masked** before they leave the input form. For Aadhaar only the last four digits are kept. Exports carry a keyed reference to the input (HMAC-SHA3-256). Its random key stays in the page, so the input cannot be guessed from the reference. PAN and phone numbers keep only the last two characters, and dates and email addresses are hidden completely. Still use only made-up data.
-- **Biometric images are never transmitted.** Processed via Canvas API in the browser only.
+- **Photos stay on this computer.** The Biometric Capture tab keeps the photo in the page. The optional face check in the Identity Register tab sends one photo to the local service, which compares it and does not store it. It stores an encrypted template only for people who agreed. There is no liveness check.
 - **Simulated mode** (`SIM`) generates random values — always clearly distinguished from real crypto (`REAL`) via badges in the Stage Inspector.
 - **Demo salts** (`demo_national_root_key`, `master_salt`) are insecure defaults in `lib/identity.ts`. The app does not use them: it passes random values made for each page visit. For any real deployment, use lasting cryptographically random 32-byte values for any real deployment.
 - **PQC keypairs are ephemeral.** For production: store ML-DSA secret keys in an HSM; distribute ML-KEM public keys via a trusted certificate authority.

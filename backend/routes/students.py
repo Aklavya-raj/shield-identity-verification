@@ -3,21 +3,26 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from backend.biometrics.face import Problem
+from backend.database.models import FaceTemplate
 from backend.errors import ApiError
 from backend.routes.credentials import present
-from backend.routes.dependencies import Config, Now, Register, Signer, require_issuer
+from backend.routes.dependencies import Config, Faces, Now, Register, Signer, require_issuer
 from backend.schemas.common import StudentId
 from backend.schemas.register import (
     CredentialCreate,
     CredentialOut,
+    FaceEnrol,
+    FaceStatus,
     PublicKeyCreate,
     PublicKeyOut,
     Reference,
     ReferenceChange,
     StudentCreate,
     StudentOut,
+    photo_bytes,
 )
-from backend.services import credentials, students
+from backend.services import credentials, face_templates, students
 
 router = APIRouter(
     prefix="/students", tags=["students"], dependencies=[Depends(require_issuer)]
@@ -72,6 +77,56 @@ def list_keys(student_id: StudentId, database: Register) -> list[PublicKeyOut]:
     with database.reading() as session:
         found = students.list_keys(session, student_id)
         return [PublicKeyOut.model_validate(item) for item in found]
+
+
+FACE_PROBLEMS: dict[Problem, str] = {
+    "picture_unreadable": "The picture could not be read. Use a JPEG or PNG.",
+    "no_face": "No face was found in the picture.",
+    "several_faces": "There is more than one face in the picture.",
+    "face_too_small": "The face is too small. Move closer.",
+    "too_flat": "The picture is too dark or washed out. Change the lighting.",
+    "too_blurred": "The picture is blurred. Hold still and try again.",
+    "model_unavailable": "The face models are not installed. Run fetch-face-models.",
+}
+
+
+@router.get("/{student_id}/face")
+def face_status(student_id: StudentId, database: Register) -> FaceStatus:
+    with database.reading() as session:
+        students.get(session, student_id)
+        template = session.get(FaceTemplate, student_id)
+        return FaceStatus(
+            enrolled=template is not None,
+            enrolled_at=template.enrolled_at if template else None,
+        )
+
+
+@router.put("/{student_id}/face")
+def enrol_face(
+    student_id: StudentId,
+    body: FaceEnrol,
+    database: Register,
+    config: Config,
+    faces: Faces,
+    now: Now,
+) -> FaceStatus:
+    reading = faces.read(photo_bytes(body.photo))
+    if reading.embedding is None:
+        problem = reading.problem or "picture_unreadable"
+        status = 503 if problem == "model_unavailable" else 422
+        raise ApiError(status, problem, FACE_PROBLEMS[problem])
+    key = face_templates.load_key(config.face_key_path, create=True)
+    if key is None:
+        raise ApiError(503, "face_key_unusable", "The key for face templates cannot be read.")
+    with database.writing() as session:
+        template = face_templates.enrol(session, now, key, student_id, reading.embedding)
+        return FaceStatus(enrolled=True, enrolled_at=template.enrolled_at)
+
+
+@router.delete("/{student_id}/face", status_code=204)
+def remove_face(student_id: StudentId, database: Register, now: Now) -> None:
+    with database.writing() as session:
+        face_templates.remove(session, now, student_id)
 
 
 @router.post("/{student_id}/credentials", status_code=201)

@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session
 
 from backend.database.models import Decision, VerificationSession
 from backend.errors import ApiError
-from backend.routes.dependencies import Config, Now, Policy, Register
+from backend.routes.dependencies import Config, Faces, Now, Policy, Register
 from backend.schemas.common import SessionId
+from backend.schemas.register import photo_bytes
 from backend.schemas.verification import (
     ChallengeOut,
     DecisionCreate,
@@ -14,7 +15,7 @@ from backend.schemas.verification import (
     SessionCreate,
     SessionOut,
 )
-from backend.services import issuer_key, verification
+from backend.services import face_templates, issuer_key, verification
 
 router = APIRouter(prefix="/verification-sessions", tags=["verification"])
 
@@ -80,9 +81,13 @@ def decide(
     database: Register,
     config: Config,
     policy: Policy,
+    faces: Faces,
     now: Now,
 ) -> DecisionOut:
     trusted = issuer_key.trusted_key(config.trusted_issuer_path)
+    # Read before the transaction, so that a slow picture does not hold up the register.
+    reading = faces.read(photo_bytes(body.face_photo)) if body.face_photo else None
+    face_key = face_templates.load_key(config.face_key_path)
     with database.writing() as session:
         outcome = verification.decide(
             session,
@@ -92,6 +97,7 @@ def decide(
             policy,
             body.credential.document(),
             body.holder_proof.proof() if body.holder_proof else None,
+            lambda student_id: face_templates.compare(session, face_key, student_id, reading),
         )
         if isinstance(outcome, Decision):
             return DecisionOut.model_validate(outcome)

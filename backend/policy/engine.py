@@ -12,6 +12,8 @@ from backend.services.credential_checks import CHECKS
 
 # Every grant needs all of these. Fixed here, so that no policy file can leave one out.
 REQUIRED: tuple[str, ...] = (*CHECKS, "holder_proof")
+# May be left out, but a failure must never lead to a grant.
+OPTIONAL: tuple[str, ...] = ("face_match",)
 
 
 @dataclass(frozen=True)
@@ -36,9 +38,10 @@ class CheckedPolicy:
 def check(text: str) -> CheckedPolicy:
     """Read, build and check a policy. It may still turn out not to be proved."""
     try:
-        policy = parse(text, REQUIRED)
-        machine = build(policy, REQUIRED)
-        return CheckedPolicy(text, policy, machine, prove(policy, machine, REQUIRED))
+        policy = parse(text, (*REQUIRED, *OPTIONAL))
+        machine = build(policy, (*REQUIRED, *OPTIONAL))
+        findings = prove(policy, machine, REQUIRED, OPTIONAL)
+        return CheckedPolicy(text, policy, machine, findings)
     except RecursionError as error:
         raise PolicyError("The policy's conditions are nested too deeply.") from error
 

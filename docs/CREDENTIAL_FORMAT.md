@@ -84,7 +84,7 @@ Git ignores `backend/.data/`.
 
 ## Assumptions and limits
 
-- The proof shows that someone can use the wallet's key now. It does not show that this person is the student: a borrowed, unlocked wallet gets a `GRANT`.
+- The proof shows that someone can use the wallet's key now. It does not show that this person is the student: a borrowed, unlocked wallet gets a `GRANT`. The optional face check can catch this, but only if the verifier uses it, and a photo of the student would pass it.
 - The wallet cannot check who is really asking. A false desk could pass a real desk's request on to the holder and return the reply (a relay attack). The wallet shows the verifier's name so that the holder can refuse.
 - Verifiers do not sign in. Any program on this computer can start a session under any verifier name.
 - The verifier trusts the installed public key file. Someone who can replace that file, or edit the service, can make it accept their own credentials.

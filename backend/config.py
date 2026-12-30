@@ -23,12 +23,20 @@ class Settings:
     verification_session_lifetime: timedelta = timedelta(minutes=10)
     challenge_lifetime: timedelta = timedelta(seconds=60)
     max_credential_lifetime: timedelta = field(default=timedelta(days=5 * 366))
-    max_body_bytes: int = 64 * 1024
+    max_body_bytes: int = 512 * 1024  # room for one photo
 
     # Two folders, because the issuer and the verifier are separate roles.
     @property
     def issuer_key_path(self) -> Path:
         return self.database_path.parent / "issuer" / "signing-key.json"
+
+    @property
+    def face_key_path(self) -> Path:
+        return self.database_path.parent / "verifier" / "face-template.key"
+
+    @property
+    def face_models_path(self) -> Path:
+        return self.database_path.parent / "models"
 
     @property
     def trusted_issuer_path(self) -> Path:

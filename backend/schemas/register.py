@@ -17,6 +17,16 @@ ML_DSA_65_PRIVATE_KEY_BYTES = 4032
 Reference = Annotated[str, Field(pattern=r"^DEMO-[A-Z0-9]{3,16}$")]
 
 
+def photo_bytes(value: str) -> bytes:
+    try:
+        return base64.b64decode(value, validate=True)
+    except binascii.Error:
+        return b""  # read as an unreadable picture
+
+
+Photo = Annotated[str, Field(min_length=1, max_length=400_000, description="JPEG or PNG, base64")]
+
+
 class IssuerLogin(RequestModel):
     password: SecretStr = Field(max_length=256)
 
@@ -40,6 +50,18 @@ class StudentCreate(RequestModel):
 
 class ReferenceChange(RequestModel):
     reference: Reference
+
+
+class FaceEnrol(RequestModel):
+    """The student must have agreed. The photo is read once and not stored."""
+
+    consent: Literal[True]
+    photo: Photo
+
+
+class FaceStatus(ResponseModel):
+    enrolled: bool
+    enrolled_at: AwareDatetime | None
 
 
 class StudentOut(ResponseModel):

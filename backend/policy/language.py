@@ -2,6 +2,7 @@
 
     policy records_desk version 1
     compulsory issuer_signature, holder_proof
+    optional face_match
     rule check_failed: deny when any compulsory is failed
     rule all_proven: grant when every compulsory is passed
 
@@ -26,8 +27,9 @@ NO_RULE = "no_rule_applies"
 MAX_LENGTH = 10_000
 
 GRAMMAR = r"""
-start: "policy" NAME "version" INT compulsory rule+
+start: "policy" NAME "version" INT compulsory optional? rule+
 compulsory: "compulsory" NAME ("," NAME)*
+optional: "optional" NAME ("," NAME)*
 rule: "rule" NAME ":" RESULT "when" either
 either: both ("or" both)*
 both: single ("and" single)*
@@ -87,6 +89,7 @@ class Policy:
     name: str
     version: int
     compulsory: tuple[str, ...]
+    optional: tuple[str, ...]
     rules: tuple[Rule, ...]
 
 
@@ -120,13 +123,16 @@ class _Build(Transformer[Token, Policy]):
     def compulsory(self, items: list[Token]) -> tuple[str, ...]:
         return tuple(str(item) for item in items)
 
+    optional = compulsory
+
     def rule(self, items: list) -> Rule:
         return Rule(str(items[0]), items[1].upper(), items[2])
 
     def start(self, items: list) -> Policy:
         name, version, compulsory, *rules = items
+        optional = rules.pop(0) if isinstance(rules[0], tuple) else ()
         filled = (Rule(r.name, r.result, _fill(r.condition, compulsory)) for r in rules)
-        return Policy(str(name), int(version), compulsory, tuple(filled))
+        return Policy(str(name), int(version), compulsory, optional, tuple(filled))
 
 
 def _fill(condition: Condition | _Group, compulsory: tuple[str, ...]) -> Condition:
@@ -168,14 +174,17 @@ def parse(text: str, known_checks: Collection[str]) -> Policy:
         raise PolicyError("The policy cannot be read.") from error
 
     names = [rule.name for rule in policy.rules]
-    used = set(policy.compulsory).union(*(checks_in(rule.condition) for rule in policy.rules))
+    listed = (*policy.compulsory, *policy.optional)
+    unknown = set(listed) - set(known_checks)
+    unlisted = set().union(*(checks_in(rule.condition) for rule in policy.rules)) - set(listed)
     problems = [
         (len(policy.name) > 20, "The policy's name is longer than 20 characters."),
         (not 1 <= policy.version <= 9999, "The version must be between 1 and 9999."),
-        (len(set(policy.compulsory)) != len(policy.compulsory), "A compulsory check is repeated."),
+        (len(set(listed)) != len(listed), "A check is listed twice."),
         (len(set(names)) != len(names), "Two rules have the same name."),
         (NO_RULE in names, f"A rule cannot be called {NO_RULE}."),
-        (used - set(known_checks), f"Unknown check: {', '.join(sorted(used - set(known_checks)))}."),
+        (unknown, f"Unknown check: {', '.join(sorted(unknown))}."),
+        (unlisted, f"Used but not listed: {', '.join(sorted(unlisted))}."),
     ]
     for found, message in problems:
         if found:

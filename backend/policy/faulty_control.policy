@@ -2,10 +2,13 @@
 # holder_proof was left out, so a copied credential would be granted.
 # The service refuses to use this file.
 
-policy faulty_control version 1
+policy faulty_control version 2
 
 compulsory format, trusted_issuer, issuer_signature, in_register,
            not_revoked, not_expired, details_current
 
+optional face_match
+
 rule check_failed:      deny  when any compulsory is failed
+rule face_differs:      review when face_match is failed
 rule all_checks_passed: grant when every compulsory is passed

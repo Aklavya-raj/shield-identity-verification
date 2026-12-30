@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from backend.biometrics.face import FaceReader
 from backend.config import Settings
 from backend.database.engine import Database
 from backend.errors import ApiError
@@ -30,6 +31,10 @@ def get_policy(request: Request) -> CheckedPolicy:
     return request.app.state.policy
 
 
+def get_face_reader(request: Request) -> FaceReader:
+    return request.app.state.face_reader
+
+
 def get_issuer_sessions(request: Request) -> IssuerSessions:
     return request.app.state.issuer_sessions
 
@@ -38,6 +43,7 @@ Now = Annotated[datetime, Depends(current_time)]
 Register = Annotated[Database, Depends(get_database)]
 Config = Annotated[Settings, Depends(get_settings)]
 Policy = Annotated[CheckedPolicy, Depends(get_policy)]
+Faces = Annotated[FaceReader, Depends(get_face_reader)]
 Sessions = Annotated[IssuerSessions, Depends(get_issuer_sessions)]
 
 

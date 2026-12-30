@@ -23,6 +23,8 @@ export const studentSchema = z.object({
   updated_at: time,
 })
 
+export const faceStatusSchema = z.object({ enrolled: z.boolean(), enrolled_at: time.nullable() })
+
 export const publicKeySchema = z.object({
   id: z.string(),
   student_id: z.string(),
@@ -93,6 +95,8 @@ export const decisionSchema = z.object({
   reason: z.string(),
   policy_version: z.string(),
   checks: z.record(z.enum(["passed", "failed", "missing", "not_reached"])).nullable(),
+  /** Why the face check passed, failed or did not happen. */
+  face_result: z.string().nullable(),
   decided_at: time,
 })
 
@@ -143,6 +147,7 @@ export const errorSchema = z.object({
 export type Health = z.infer<typeof healthSchema>
 export type IssuerToken = z.infer<typeof issuerTokenSchema>
 export type Student = z.infer<typeof studentSchema>
+export type FaceStatus = z.infer<typeof faceStatusSchema>
 export type PublicKey = z.infer<typeof publicKeySchema>
 export type Credential = z.infer<typeof credentialSchema>
 export type SignedCredential = z.infer<typeof signedCredentialSchema>

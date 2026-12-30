@@ -38,3 +38,6 @@ __pycache__/
 *.sqlite3
 *.pem
 *.key
+
+# Face images and templates are never committed, rendered or not
+research/face_comparison/data/

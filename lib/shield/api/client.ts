@@ -10,6 +10,7 @@ import {
   credentialStatusSchema,
   decisionSchema,
   errorSchema,
+  faceStatusSchema,
   healthSchema,
   issuerTokenSchema,
   publicKeySchema,
@@ -26,6 +27,7 @@ import type {
   CredentialStatus,
   Decision,
   ErrorField,
+  FaceStatus,
   Health,
   HolderProof,
   IssuerToken,
@@ -69,6 +71,10 @@ export interface ShieldClient {
   changeReference(token: string, studentId: string, reference: string): Promise<Student>
   registerPublicKey(token: string, studentId: string, publicKey: Uint8Array): Promise<PublicKey>
   listPublicKeys(token: string, studentId: string): Promise<PublicKey[]>
+  faceStatus(token: string, studentId: string): Promise<FaceStatus>
+  /** `photo` is a base64 JPEG or PNG. Call this only when the person has agreed. */
+  enrolFace(token: string, studentId: string, photo: string): Promise<FaceStatus>
+  removeFace(token: string, studentId: string): Promise<void>
   issueCredential(token: string, studentId: string, keyId: string, expiresAt: Date): Promise<Credential>
   listCredentials(token: string, studentId: string): Promise<Credential[]>
   revokeCredential(token: string, credentialId: string, reason: RevocationReason): Promise<Credential>
@@ -79,8 +85,13 @@ export interface ShieldClient {
   startVerification(verifierId: string): Promise<VerificationSession>
   getVerification(sessionId: string): Promise<VerificationSession>
   issueChallenge(sessionId: string): Promise<Challenge>
-  /** `proof` is null when the holder did not reply. */
-  decide(sessionId: string, credential: SignedCredential, proof: HolderProof | null): Promise<Decision>
+  /** `proof` is null when the holder did not reply. `photo` is optional. */
+  decide(
+    sessionId: string,
+    credential: SignedCredential,
+    proof: HolderProof | null,
+    photo?: string | null,
+  ): Promise<Decision>
   listAuditEvents(token: string, filter?: { limit?: number; before?: number }): Promise<AuditEvent[]>
   checkAuditLog(token: string): Promise<AuditCheck>
 }
@@ -180,6 +191,17 @@ export function createShieldClient(
     listPublicKeys: (token, studentId) =>
       call(z.array(publicKeySchema), `/students/${id(studentId)}/keys`, { token }),
 
+    faceStatus: (token, studentId) => call(faceStatusSchema, `/students/${id(studentId)}/face`, { token }),
+    enrolFace: (token, studentId, photo) =>
+      call(faceStatusSchema, `/students/${id(studentId)}/face`, {
+        method: "PUT",
+        token,
+        body: { consent: true, photo },
+      }),
+    removeFace: async (token, studentId) => {
+      await send(`/students/${id(studentId)}/face`, { method: "DELETE", token })
+    },
+
     issueCredential: (token, studentId, keyId, expiresAt) =>
       call(credentialSchema, `/students/${id(studentId)}/credentials`, {
         method: "POST",
@@ -208,12 +230,13 @@ export function createShieldClient(
     getVerification: (sessionId) => call(verificationSessionSchema, `/verification-sessions/${id(sessionId)}`),
     issueChallenge: (sessionId) =>
       call(challengeSchema, `/verification-sessions/${id(sessionId)}/challenges`, { method: "POST" }),
-    decide: (sessionId, { payload, signature }, proof) =>
+    decide: (sessionId, { payload, signature }, proof, photo = null) =>
       call(decisionSchema, `/verification-sessions/${id(sessionId)}/decision`, {
         method: "POST",
         body: {
           credential: { payload, signature },
           holder_proof: proof && { challenge_id: proof.challengeId, signature: toBase64(proof.signature) },
+          face_photo: photo,
         },
       }),
 

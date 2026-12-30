@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 5 complete. **Next:** Phase 6, face comparison. Settle O5 (model and dataset licences) first.
+**Current state:** Phases 1 to 6 complete. **Next:** Phase 7, synthetic authentication data.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -11,7 +11,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 3 Signed credentials | 28 Dec–3 Jan | Complete | 29 Dec 2026 |
 | 4 Holder proof | 4–10 Jan | Complete | 29 Dec 2026 |
 | 5 Policy and Z3 | 11–17 Jan | Complete | 29 Dec 2026 |
-| 6 Face comparison | 18–24 Jan | Not started | |
+| 6 Face comparison | 18–24 Jan | Complete; real people not measured | 29 Dec 2026 |
 | 7 Synthetic data | 25–31 Jan | Not started | |
 | 8 Risk models | 1–7 Feb | Not started | |
 | 9 Adaptive ranking | 8–14 Feb | Not started | |
@@ -290,3 +290,39 @@ Median times over 300 runs: key generation 0.10 ms, signing 0.29 ms, checking 0.
 **Limits:** the proof covers the policy, not the checks that feed it. The limits of Phase 4 still apply: a borrowed wallet would now get a `GRANT`. See `POLICY.md`.
 
 **Not tested:** Node.js 22, Safari and Firefox, running with the network off.
+
+## Phase 6: 29 December 2026
+
+**Done**
+- An optional one-to-one face check in the local service: find the face, check quality, align, compare. YuNet through OpenCV 5.1.0, SFace through ONNX Runtime 1.32.0.
+- Settled O5. All licences allow this project's use. Testing uses computer-rendered faces, so no real person's photo was needed.
+- Templates are encrypted with AES-256-GCM, tied to one student and one model, and stored only with agreement. They can be removed. Photos are never stored, and neither is the score.
+- The policy lists `face_match` as optional. A mismatch gives `REVIEW`. Z3 proves that a failed optional check never leads to a grant. Migration `0004`.
+- The face is compared only after the holder proof has passed.
+- Fixed D5: the camera tab no longer shows "98.5% confidence" or "Encrypted: Yes".
+
+**Checkpoint met:** licences, split and calibration are recorded in `research/face_comparison/README.md`. Metrics for real people are **pending**.
+
+| Measured on 400 rendered people, threshold 0.517 | Result |
+|---|---|
+| Different people wrongly matched | 0.096% (target 0.1%) |
+| Same person not matched | **41.3%**, a weak result on hard pictures |
+| Equal error rate | 9.2% |
+| Time per picture | median 12.2 ms, P95 17.0 ms |
+
+**Evidence** (Node.js 26.1.0, Python 3.14.7)
+
+| Check | Result |
+|---|---|
+| Backend tests | 289 of 289 passed |
+| Frontend tests | 170 of 170 passed |
+| Face numbers against OpenCV's own SFace code | Same to within 0.000002 on 74 pictures |
+| All 19,683 combinations of evidence, without Z3 | Decided as expected |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| Fourteen rules broken on purpose, one at a time | Thirteen caught at first. The size limit for pictures was not really tested; a better test now catches it |
+| Headless Chrome with the real service and models | Same rendered person `GRANT`; different person `REVIEW`; no photo, no face, refused camera, not a picture and removed template all handled. No page errors or outside requests |
+
+**Limits:** no liveness check, so a photo of the right face passes. Someone with a borrowed wallet can avoid the check by showing no face, because it is optional. Deleted templates may stay in unused parts of the database file until SQLite reuses them; they are encrypted.
+
+**Not tested:** a real camera with a real face, results by skin tone, age or gender, Node.js 22, Safari and Firefox, running with the network off.

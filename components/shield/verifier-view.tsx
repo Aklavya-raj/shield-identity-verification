@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { describe, FIELD_STYLE, readable, Section, StateBadge } from "@/components/shield/shared"
+import FacePhoto from "@/components/shield/face-photo"
 import type { HolderCheck } from "@/components/shield/use-holder-check"
 import { createShieldClient } from "@/lib/shield/api/client"
 import { parsePresented } from "@/lib/shield/wallet"
@@ -22,6 +23,7 @@ const CHECK_LABELS: Record<string, string> = {
   not_expired: "Not expired",
   details_current: "Reference is up to date",
   holder_proof: "Holder proved their key",
+  face_match: "Face matches the enrolled one (optional)",
 }
 
 const OUTCOMES: Record<NonNullable<Decision["checks"]>[string], { label: string; style: string }> = {
@@ -74,6 +76,7 @@ function HolderCheckResult({ holderCheck }: { holderCheck: HolderCheck }): React
               return (
                 <li key={name} className={outcome.style}>
                   {outcome.label}: {label}
+                  {name === "face_match" && state.decision.face_result && `. ${readable(state.decision.face_result)}.`}
                 </li>
               )
             })}
@@ -181,6 +184,13 @@ export default function VerifierView({
           </Button>
         </div>
       </form>
+      <div className="mt-6">
+        <FacePhoto label="Optional: photo of the person here" photo={holderCheck.photo} onPhotoChange={holderCheck.setPhoto} />
+        <p className="mt-2 text-xs text-slate-400">
+          Add it before the wallet replies. It is compared once and not kept. It cannot tell a person from a picture of
+          them, so look at the person too.
+        </p>
+      </div>
       <p role="status" className="mt-3 text-sm min-h-5 text-red-300">
         {problem}
       </p>

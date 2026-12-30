@@ -30,14 +30,18 @@ class Finding:
 
 
 def prove(
-    policy: Policy, machine: Machine, required: Collection[str], effort: int = 5_000_000
+    policy: Policy,
+    machine: Machine,
+    required: Collection[str],
+    optional: Collection[str] = (),
+    effort: int = 5_000_000,
 ) -> tuple[Finding, ...]:
-    """`required` comes from the service, so a policy cannot shorten its own list.
+    """`required` and `optional` come from the service, so a policy cannot shorten them.
 
     `effort` limits Z3's work. Unlike a time limit, it gives the same answer each run.
     """
     context = z3.Context()  # separate, because Z3's shared one is not thread-safe
-    checks = sorted({*required, *policy.compulsory, *_asked(machine)})
+    checks = sorted({*required, *optional, *policy.compulsory, *_asked(machine)})
     value = {check: z3.Int(check, context) for check in checks}
     allowed = z3.And([z3.And(v >= 0, v < len(OUTCOMES)) for v in value.values()])
 
@@ -124,6 +128,17 @@ def prove(
             "failure_means_deny",
             "If any required check failed, the result is deny.",
             z3.And(z3.Not(gives("DENY")), z3.Or([has(c, "failed") for c in sorted(required)])),
+        ),
+        *(
+            [
+                always(
+                    "optional_failure_never_grants",
+                    "If an optional check failed, the result is not a grant.",
+                    z3.And(gives("GRANT"), z3.Or([has(c, "failed") for c in sorted(optional)])),
+                )
+            ]
+            if optional
+            else []
         ),
         always(
             "machine_matches_rules",

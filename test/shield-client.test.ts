@@ -101,6 +101,34 @@ describe("wallet", () => {
     expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({ payload, signature: "AAAA" })
   })
 
+  it("sends a face photo with the consent it was given under, and with a decision only when there is one", async () => {
+    const { client, fetcher } = replyWith(200, { enrolled: true, enrolled_at: STUDENT.created_at })
+    expect((await client.enrolFace("secret", "stu_1", "cGhvdG8=")).enrolled).toBe(true)
+    const [url, request] = fetcher.mock.calls[0]
+    expect([String(url), request?.method]).toEqual(["http://127.0.0.1:8000/students/stu_1/face", "PUT"])
+    expect(JSON.parse(String(request?.body))).toEqual({ consent: true, photo: "cGhvdG8=" })
+
+    await failure(client.decide("ses_1", { payload: "{}", signature: "AAAA" }, null, "cGhvdG8="))
+    expect(JSON.parse(String(fetcher.mock.calls[1][1]?.body)).face_photo).toBe("cGhvdG8=")
+  })
+
+  it("does not show a decision that leaves out the face result", async () => {
+    const decision = {
+      id: "dec_1",
+      session_id: "ses_1",
+      credential_id: null,
+      result: "GRANT",
+      reason: "all_checks_passed",
+      policy_version: "records_desk-2.5e676d64",
+      checks: { face_match: "missing" },
+      decided_at: STUDENT.created_at,
+    }
+    const decide = (body: object) =>
+      replyWith(201, body).client.decide("ses_1", { payload: "{}", signature: "AAAA" }, null)
+    expect((await failure(decide(decision))).code).toBe("unexpected_reply")
+    expect((await decide({ ...decision, face_result: "no_photo" })).face_result).toBe("no_photo")
+  })
+
   it("reads presented text without trusting its shape", () => {
     expect(parsePresented('{"payload":"x","signature":"y"}')).toEqual({ payload: "x", signature: "y" })
     for (const text of ["", "null", "[]", '{"payload":1,"signature":"y"}', "{broken"]) expect(parsePresented(text)).toBeNull()

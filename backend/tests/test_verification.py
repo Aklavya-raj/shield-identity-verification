@@ -36,7 +36,7 @@ def test_holder_proof_is_accepted(desk: Desk, presented: Presented) -> None:
     reply = desk.decide(session, document, desk.prove(challenge, document))
     assert outcome(reply) == ("GRANT", "all_checks_passed")
     names = [*credential_checks.CHECKS, "holder_proof"]
-    assert reply.json()["checks"] == dict.fromkeys(names, "passed")
+    assert reply.json()["checks"] == dict.fromkeys(names, "passed") | {"face_match": "missing"}
     assert reply.json()["policy_version"] == engine.load(Settings().policy_path).version
     assert decision_of(desk, session) == reply.json()
 
