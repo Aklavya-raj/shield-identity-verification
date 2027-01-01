@@ -4,7 +4,7 @@
     backend/.venv/bin/python -m research.adaptive.evaluate --check   # repeats and compares
 
 A development run, not the final comparison: it uses validation people, and every time is
-provisional. The test people are kept for Phase 12. Uses the service's own policy and
+provisional. The test people are not used here. Uses the service's own policy and
 ranking code. Training and the login data are not needed.
 """
 

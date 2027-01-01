@@ -77,7 +77,7 @@ In all ten runs, **no session was granted without every required check**, and no
 
 - Everything is simulated, and two of the three checks rest on our own assumed figures. The estimates mostly recover what we put into the simulator.
 - All times are provisional. None may be used in a claim about speed.
-- Validation people were also used to choose Phase 8 thresholds. The **test people were not used**.
+- Validation people were also used to choose Phase 8 thresholds. The **test people were not used** in this phase. Phase 8 did score them, so Phase 12 must either say so or use new people.
 - Borrowed wallets and relayed requests are treated as one kind of attack. A phone code helps only against the second, so its value is averaged.
 - The local service cannot see where a visit comes from. The interface offers example visits, marked as simulated.
 - The page reports the visit details and what staff saw on the card. False visit details can change the advice but not the decision.

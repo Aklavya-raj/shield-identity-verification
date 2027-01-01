@@ -4,7 +4,7 @@
 
 Needs the simulated sessions (research/simulation/data/). Estimates use the training people
 only. Rows of test people are dropped by their split before any label or outcome is kept, so
-that the test group stays unused until the comparison of Phase 12.
+that Phase 9 learns nothing from the test people.
 
 Writes backend/advice/estimates.json and research/adaptive/frozen/validation.csv.
 """
