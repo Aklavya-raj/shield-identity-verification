@@ -1,6 +1,6 @@
 import { Section } from "@/components/shield/shared"
-import adaptive from "@/research/results/adaptive/metrics.json"
 import benchmarks from "@/research/results/benchmarks/metrics.json"
+import experiments from "@/research/results/experiments/metrics.json"
 import faces from "@/research/face_comparison/results.json"
 import risk from "@/research/results/risk_models/metrics.json"
 
@@ -49,11 +49,15 @@ const RISK = [
 ] as const
 
 const STRATEGIES = [
-  ["No optional check", adaptive.for_reference.no_optional_check],
-  ["Fixed order", adaptive.strategies.simple_rule.fixed_order],
-  ["Hand-written rules", adaptive.strategies.simple_rule.rule_order],
-  ["Information gain", adaptive.strategies.simple_rule.information_gain],
-  ["Information gain per second", adaptive.strategies.simple_rule.gain_per_second],
+  ["Fixed order", "fixed_order"],
+  ["Hand-written rules", "rule_order"],
+  ["Information gain", "information_gain"],
+  ["Information gain per second", "gain_per_second"],
+] as const
+
+const LEVELS = [
+  ["Asking on suspicious and first visits", experiments.operating_points.usual.strategies],
+  ["Asking on every visit", experiments.operating_points.strict.strategies],
 ] as const
 
 export const TIMINGS = [
@@ -102,18 +106,27 @@ export default function ResearchView(): React.JSX.Element {
         />
         <p className="mt-4 text-sm">No trained model caught more attacks than the simple rule.</p>
       </Section>
-      <Section title="Suggested checks (simulated sessions, provisional times)">
-        <Table
-          caption="A development run on validation sessions, not the final comparison."
-          head={["Strategy", "Genuine asked", "Genuine sent to review", "Borrowed wallets caught", "Relayed requests caught"]}
-          rows={STRATEGIES.map(([name, r]) => [
-            name,
-            of([r.genuine_asked, r.genuine_sessions]),
-            r.genuine_sent_to_review,
-            of(r.borrowed_wallet_caught),
-            of(r.relayed_request_caught),
-          ])}
-        />
+      <Section title="Final comparison (simulated sessions, assumed times)">
+        <div className="space-y-6">
+          {LEVELS.map(([title, found]) => (
+            <Table
+              key={title}
+              caption={`${title}. ${experiments.sessions.toLocaleString("en")} sessions of people not used before. Wallet attacks are those that pass every required check.`}
+              head={["Strategy", "Wallet attacks granted", "Genuine sent to review", "Extra prompts per 100", "Extra seconds, mean"]}
+              rows={STRATEGIES.map(([name, key]) => [
+                name,
+                percent(found[key].false_acceptance_wallet.mean),
+                percent(found[key].served_sent_to_review.mean),
+                (100 * found[key].optional_prompts.mean).toFixed(1),
+                found[key].extra_seconds.mean.toFixed(1),
+              ])}
+            />
+          ))}
+        </div>
+        <p className="mt-4 text-sm">
+          Information gain did exactly the same as the hand-written rules. Per second, it was worse. No session was
+          granted without every required check.
+        </p>
       </Section>
       <Section title="Face check (computer-rendered faces)">
         <p className="text-sm">
@@ -126,7 +139,7 @@ export default function ResearchView(): React.JSX.Element {
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>How long a real camera takes to open, and to read codes that a person holds up.</li>
           <li>How long people take to reply, show a card or have a photo taken.</li>
-          <li>The final comparison of the strategies, in Phase 12.</li>
+          <li>How long a manual review takes.</li>
         </ul>
       </Section>
     </div>

@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 11 complete, except for times that need a person: a real camera, and people's own time. **Next:** Phase 12, comparative experiments. Settle the open items at the end of this file first.
+**Current state:** Phases 1 to 12 complete, except for times that need a person: a real camera, and people's own time. **Next:** Phase 13, final review. Settle the open items at the end of this file first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -17,7 +17,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 9 Adaptive ranking | 8–14 Feb | Complete; times are provisional and no improvement is claimed | 1 Jan 2027 |
 | 10 Benchmarking | 15–21 Feb | Computing and test-camera scans measured; people's times and a real camera pending | 1 Jan 2027 |
 | 11 QR and frontend | 22–28 Feb | Complete; tested with a video in place of the camera | 1 Jan 2027 |
-| 12 Experiments | 1–7 Mar | Not started | |
+| 12 Experiments | 1–7 Mar | Complete, on simulated sessions with assumed times; no benefit from AI ranking | 1 Jan 2027 |
 | 13 Final review | 8–12 Mar | Not started | |
 
 ## Phase 1: 28 December 2026
@@ -524,7 +524,45 @@ backend/.venv/bin/python -m research.risk_models.review
 
 **Worth knowing:** scanning takes about 200 times as long as the computing in a session, because each code is shown for 350 ms. Showing them faster would save time but flash more.
 
-## Open items, not part of Phase 11
+## Phase 12: 1 January 2027
+
+**Done**
+- `research/experiments/`: the four strategies on 36,703 held-out simulated sessions of people not used before, at two levels, with paired intervals, ablations, what-ifs and 100 repeated trials.
+- The plan was frozen and committed (`82d03e7`) before any held-out session was made.
+- Every kind of visit was also played through the real service.
+- `research/EXPERIMENT_REPORT.md`. The Research screen shows the final numbers.
+- `research/results/simulation/`: missing values and class plots of the Phase 7 sessions, which did not change.
+
+**Result: no benefit from AI ranking was shown**
+
+| Usual level | Wallet attacks granted | Genuine sent to review | Extra prompts per 100 | Extra seconds (assumed) |
+|---|---|---|---|---|
+| A fixed order, D gain per second | 60.6% | 5.9% | 28.1 | 3.0 |
+| B hand-written rules, C information gain | 60.6% | 0.6% | 15.0 | 2.3 |
+
+B and C did the same in every session, and so did A and D. Asking everyone lets through far fewer attacks (0.3% to 6.0%) but costs 16 to 21 seconds each.
+
+**Evidence**
+
+| Check | Result |
+|---|---|
+| All four strategies saw the same sessions | Yes; saved session by session |
+| Grants without every required check | 0, in 32 runs and 800 trial runs |
+| Real service against the replay | 186 of 186 kinds of visit the same |
+| Results repeated from saved sessions | Identical |
+| Backend, frontend and browser | 426 tests, 179 tests and 82 checks passed |
+| Typecheck, lint, build | Passed |
+| Deliberate breaks of the experiment code | 15 of 15 caught |
+
+**Found on the way**
+- **Phase 9 was too kind to D.** It assumed that a photo's result is known at once. The application learns it only at the decision. Its report now says so.
+- The what-if table ignored changes in the photo's time at first. Fixed, with a test.
+
+**Checkpoint met:** same sessions for all, error rates given next to times, and every policy violation counted.
+
+**Still pending:** people's times, a real camera, how long a manual review takes, and the face check on real people.
+
+## Open items, not part of Phase 12
 
 - **Three issuer maintenance findings.** A review asked for these to be carried forward. Their text is not in this repository or in the review message, so they are **not listed here and not fixed**. They need to be added by whoever has them.
-- **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Phases 9 to 11 went ahead without them. Decide whether to add them before Phase 12. Adding them would change the sessions, so the models would have to be trained and tested again.
+- **Phase 7 fields, decided on 1 January 2027.** Image quality, scan retries, incomplete scans and a face score in each session are left out: without a real camera or real faces they would be invented, and adding them would reopen Phases 7 to 9. The missing-value report and class plots were added instead. The four fields are future work, once real scans exist.

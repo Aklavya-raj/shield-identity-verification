@@ -52,6 +52,8 @@ Everything is in `backend/advice/estimates.json`, made by `prepare.py` from 4,75
 
 ## Development run
 
+> **Corrected in Phase 12.** This run assumed that a photo's result is known at once. In the application it is known only at the decision, so the card is suggested as well. "Fixed order" and "gain per second" therefore cost more time than shown here, not less. The final comparison is in [`EXPERIMENT_REPORT.md`](../EXPERIMENT_REPORT.md).
+
 1,938 simulated **validation** sessions, including 177 with a failed or missing required check. Full table: [`TABLES.md`](../results/adaptive/TABLES.md).
 
 | Strategy | Genuine sessions asked, of 1,639 | Extra seconds, mean (**provisional**) | Genuine sent to review | Borrowed wallets caught | Relayed requests caught |

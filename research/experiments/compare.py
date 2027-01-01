@@ -17,7 +17,7 @@ import json
 import platform
 import sys
 import zlib
-from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -167,7 +167,7 @@ def compare(rows: list[Row], runs: dict[str, list[Played]], seed: int) -> dict[s
                 m: {"difference": round(a["seconds"][m] - b["seconds"][m], 2), "interval": interval(drawn[one][m] - drawn[other][m], 2)}
                 for m in ("median", "p95")
             },
-            "sessions_with_another_outcome": sum(x != y for x, y in zip(runs[one], runs[other], strict=True)),
+            "sessions_played_differently": sum(x != y for x, y in zip(runs[one], runs[other], strict=True)),
         }
     return results
 
@@ -317,7 +317,7 @@ def what_if(rows: list[Row], estimates: Estimates) -> list[dict[str, Any]]:
 
     Gives D its best case: the photo's result is known at once. The estimates are told the truth.
     """
-    usual, groups = estimates.ask_from, Groups(rows)
+    usual = estimates.ask_from
     face = estimates.checks["face_match"]
     found = []
     for fails in FACE_FAILS:
@@ -332,7 +332,7 @@ def what_if(rows: list[Row], estimates: Estimates) -> list[dict[str, Any]]:
                 changed.append(row | {"face_match": result, "face_match_seconds": str(float(row["face_match_seconds"]) * photo / 5.0)})
             told = play.changed(estimates, "face_match", genuine=genuine, seconds=photo)
             d, c = (
-                point(groups, run(changed, Setup(s, usual, photo_known_at_once=True), told))
+                point(Groups(changed), run(changed, Setup(s, usual, photo_known_at_once=True), told))
                 for s in ("gain_per_second", "information_gain")
             )
             first = ranking._order("gain_per_second", ("face_match", "staff_card_check"), visit_of({"first_visit": "1"}), usual, told)[0][0]
@@ -342,33 +342,36 @@ def what_if(rows: list[Row], estimates: Estimates) -> list[dict[str, Any]]:
                 "photo_seconds": photo, "face_fails_genuine": fails, "d_starts_with": first,
                 "seconds_saved_per_session": round(saved, 3), "more_reviews_per_100": round(100 * more, 2),
                 # If a review takes longer than this, D costs more time than it saves.
-                "review_break_even_seconds": round(saved / more, 1) if more > 0 and saved > 0 else None,
+                "review_break_even_seconds": round(saved / more, 1) if first == "face_match" and more > 0 and saved > 0 else None,
             })
     return found
 
 
-def repeat_trials(plan: dict[str, Any], estimates: Estimates) -> list[dict[str, Any]]:
-    """New made-up sessions each time, from people and takeovers drawn again."""
+def one_trial(seed: int) -> list[dict[str, Any]]:
+    """New made-up sessions, from people and takeovers drawn again."""
+    plan, estimates = read_protocol(), ranking.load()
+    assert estimates is not None
     source = sessions.simulator.read_features(sessions.simulator.DATA / "login_features.csv", plan["heldout"]["group"])
-    players = {
-        (at, s): Player(Setup(s, level), estimates)
-        for at, chosen in plan["operating_points"].items() for s, level in chosen["levels"].items()
-    }
-    found = []
-    for trial in range(plan["trials"]["count"]):
-        seed = plan["trials"]["first_seed"] + trial
-        rows = sessions.make(*sessions.resampled(*source, seed), plan["trials"]["sessions"], seed)
-        groups = Groups(rows)
-        for (at, strategy), player in players.items():
-            r = point(groups, [player.play(row) for row in rows])
+    rows = sessions.make(*sessions.resampled(*source, seed), plan["trials"]["sessions"], seed)
+    groups, found = Groups(rows), []
+    for at, chosen in plan["operating_points"].items():
+        for strategy, level in chosen["levels"].items():
+            r = point(groups, run(rows, Setup(strategy, level), estimates))
             found.append({
-                "trial": trial + 1, "seed": seed, "operating_point": at, "strategy": strategy,
+                "trial": seed - plan["trials"]["first_seed"] + 1, "seed": seed, "operating_point": at, "strategy": strategy,
                 "sessions": len(rows), "wallet_attacks": r["false_acceptance_wallet"]["of"], "served": r["served_asked"]["of"],
                 **{m: r[m]["mean"] for m in ("false_acceptance_all", "false_acceptance_wallet", "served_sent_to_review", "optional_prompts", "extra_seconds")},
                 "median_seconds": r["seconds"]["median"], "p95_seconds": r["seconds"]["p95"],
                 "violations": r["grants_without_every_required_check"] + r["checks_asked_after_a_required_check_did_not_pass"],
             })
     return found
+
+
+def repeat_trials() -> list[dict[str, Any]]:
+    plan = read_protocol()["trials"]
+    with ProcessPoolExecutor(4) as pool:  # about 90 seconds on an M1
+        done = pool.map(one_trial, range(plan["first_seed"], plan["first_seed"] + plan["count"]))
+        return [row for trial in done for row in trial]
 
 
 def summarise_trials(trials: list[dict[str, Any]]) -> dict[str, Any]:
@@ -448,6 +451,7 @@ def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compare the four strategies on held-out sessions.")
     parser.add_argument("--freeze", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--keep-trials", action="store_true", help="use the saved trials, which take most of the time")
     options = parser.parse_args(arguments)
     if options.freeze:
         if PROTOCOL.exists():
@@ -458,10 +462,8 @@ def main(arguments: list[str] | None = None) -> int:
 
     from research.experiments import report
 
-    if not options.check:
-        estimates = ranking.load()
-        assert estimates is not None
-        trials = repeat_trials(read_protocol(), estimates)
+    if not options.check and not options.keep_trials:
+        trials = repeat_trials()
         with (RESULTS / "trials.csv").open("w", newline="") as file:
             writer = csv.DictWriter(file, trials[0], lineterminator="\n")
             writer.writeheader()

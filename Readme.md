@@ -28,22 +28,23 @@ Everything runs on one computer, with no paid services. The service listens only
 
 | Phase | State |
 |---|---|
-| 1 to 11: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models, adaptive checks, benchmarks, QR codes and screens | Built |
-| 12 and 13: experiments, final review | Planned |
+| 1 to 11: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models, adaptive checks, benchmarks, QR codes and screens, experiments | Built |
+| 13: final review | Planned |
 
-The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs the time people take, and Phase 12.
+**Research question:** can SHIELD reduce waiting time and prompts while keeping every mandatory check and comparable error rates? **This was not shown.** Every mandatory check was kept, but asking less often also let more attacks through, and AI ranking did no better than a short hand-written rule. All of this is on simulated sessions with assumed times. See the [experiment report](research/EXPERIMENT_REPORT.md).
 
 ## Measured so far
 
 | What | Result |
 |---|---|
-| Automatic tests | 407 backend tests, 179 frontend tests and 82 checks in a browser pass |
+| Automatic tests | 426 backend tests, 179 frontend tests and 82 checks in a browser pass |
 | Policy | All 11 rules proved. A policy made wrong on purpose is caught |
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
 | 10,000 **simulated** sessions | The compulsory checks stop all 533 attacks made without the student's working wallet, and **none of the 640 made with it** |
 | Risk models, on 132 of those attacks | **No trained model beats a two-condition rule** at thresholds matched to its false alarm rate (a comparison added after earlier use of the test set). The rule finds 48 of 57 relayed requests and none of 75 borrowed wallets |
 | Adaptive checks, development run on simulated sessions | No grant without every required check in ten runs. The four orders gave only two different behaviours, and **information gain did no better than a short hand-written rule**. Times are provisional |
+| Final comparison, 36,703 held-out **simulated** sessions | Of the attacks made with the student's wallet, 60.6% get through when only unusual and first visits are checked, and 6.0% when everyone shows a card. **Information gain and the hand-written rule did exactly the same; gain per second was worse** |
 | Speed on an Apple M1 | A whole session takes about 20 ms of computing, or 40 ms with a face photo. **Time taken by people is not measured** |
 | Scanning the QR codes | About 4.2 s for 13 codes, over 20 scans. A video replaced the camera, so **a real camera is not measured** |
 
@@ -70,6 +71,7 @@ Follow the [setup steps](#shield-local-service), then the [demo guide](docs/DEMO
 | [Simulated sessions](research/simulation/README.md) | What is real, measured or assumed, and the data dictionary |
 | [Risk models](research/risk_models/README.md) | Results, model cards, and one command to check every number |
 | [Adaptive checks](research/adaptive/README.md) | How a check is suggested, first results and limits |
+| [Experiment report](research/EXPERIMENT_REPORT.md) | The final comparison: method, results, negative results and limits |
 | [Benchmarks](research/benchmarks/README.md) | Times, memory, method and what is still assumed |
 | [ML-KEM-768 experiment](research/key_establishment/README.md) | Method and results |
 | [Audit of the minor project](docs/CURRENT_PROJECT_AUDIT.md) | What the earlier app really did |

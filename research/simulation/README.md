@@ -1,6 +1,6 @@
 # Simulated records-desk sessions
 
-**The sessions are simulated. Nobody was observed at a records desk.** They exist to train and compare the risk models of Phase 8 and the adaptive checks of Phase 9. Results on them do not show how SHIELD would perform with real students.
+**The sessions are simulated. Nobody was observed at a records desk.** They exist to train and compare the risk models of Phase 8 and the adaptive checks of Phase 9. Phase 12 uses new ones, made the same way from group B. Results on them do not show how SHIELD would perform with real students.
 
 Three kinds of evidence go into them, and they are kept apart:
 
@@ -21,7 +21,7 @@ It covers logins at a Norwegian online service from February 2020 to February 20
 `login_patterns.py` checks the download against its published MD5 value, then keeps 1 user in 100 and every user with a confirmed account takeover. A hash of the user number puts each user in one of two groups:
 
 - **Group A** shapes the simulated sessions.
-- **Group B** is never seen by the simulator. It is kept to test the Phase 8 models on login data they were not made from.
+- **Group B** shapes none of the sessions described here. It tested the Phase 8 models on login data they were not made from, and it shapes the held-out sessions of Phase 12.
 
 | Successful logins by returning users | Group A, normal | Group A, takeover | Group B, normal | Group B, takeover |
 |---|---|---|---|---|
@@ -71,6 +71,8 @@ The planned shares apply to return visits. The 1,157 first visits are never atta
 **What this shows:** the compulsory checks stop all 533 attacks that lack the student's working wallet. They stop none of the 640 that use it. Only those 640 are left for a risk model or an optional check to find.
 
 **How telling each input is alone**, among sessions that pass the compulsory checks (0.5 is no better than guessing): reply time 0.67, new network 0.65, new country 0.65, first visit 0.57, all others 0.55 or less.
+
+Missing values and class sizes, with a plot: [`TABLES.md`](../results/simulation/TABLES.md).
 
 ## Files
 

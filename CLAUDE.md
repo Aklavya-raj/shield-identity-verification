@@ -27,6 +27,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `research/simulation/README.md` | Simulated sessions: what is real, measured or assumed; data dictionary and limits |
 | `research/risk_models/README.md` | Risk models: question, method, results, limits; the command that repeats the report |
 | `research/adaptive/README.md` | Adaptive checks: who decides, the four strategies, estimates, development results and limits |
+| `research/EXPERIMENT_REPORT.md` | Final comparison of the four strategies: plan, results, negative results, limits |
 | `research/benchmarks/README.md` | Measured computing times and memory; what is still assumed or pending |
 | `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 11 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
@@ -87,6 +88,7 @@ npm run test:browser   # whole workflow in headless Chrome; build first, ports 3
 npm run backend        # local service on 127.0.0.1:8000
 backend/.venv/bin/python -m backend.manage check-policy   # prove the policy with Z3
 backend/.venv/bin/python -m research.risk_models.report --check   # repeat the Phase 8 numbers
+backend/.venv/bin/python -m research.experiments.compare --check   # repeat the Phase 12 numbers
 ```
 
 Database set-up commands are in `README.md`. After changing a model, add an Alembic migration; a test compares the two.
