@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** all 13 phases are built and reviewed. Still missing: times and scans that need people, the face check on real people, and the university's report and slides. **Next:** the unresolved issues in `COMPLETION_REPORT.md`.
+**Current state:** all 13 phases are built and reviewed. Still missing: times and scans that need people, the face check on real people, and a rehearsal. The university's report and slides are drafted outside this repository. **Next:** the unresolved issues in `COMPLETION_REPORT.md`.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 

@@ -5,9 +5,9 @@
 | Status | Meaning | Rows |
 |---|---|---|
 | **Done** | Built, tested, with evidence | 15 |
-| **Partly** | Works, but something promised is missing | 5 |
+| **Partly** | Works, but something promised is missing | 6 |
 | **Changed** | Done in a different way, for the reason given | 3 |
-| **Not done** | Does not exist | 2 |
+| **Not done** | Does not exist | 1 |
 
 ## What the synopsis promised
 
@@ -41,7 +41,7 @@
 
 | # | Item | Status | Where |
 |---|---|---|---|
-| 24 | University report in its own format, slides, and a rehearsed demonstration | **Not done** | Material is ready: [demo script](DEMO_GUIDE.md), [viva questions](VIVA.md), [diagrams](DIAGRAMS.md), [paper draft](PAPER_DRAFT.md) |
+| 24 | University report in its own format, slides, and a rehearsed demonstration | **Partly** | Report and slides are drafted, outside this repository. The team must check them and rehearse. Material: [demo script](DEMO_GUIDE.md), [viva questions](VIVA.md), [diagrams](DIAGRAMS.md), [paper draft](PAPER_DRAFT.md) |
 | 25 | Tagged release of the code | **Not done** | Needs the team's explicit decision |
 
 ## The research question

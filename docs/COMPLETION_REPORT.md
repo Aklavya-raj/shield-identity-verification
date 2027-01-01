@@ -7,7 +7,7 @@
 - **The verification works.** A copied credential is refused, and every check that can run on this computer passed.
 - **The research question was answered: the benefit was not shown.** AI ranking did no better than a short hand-written rule.
 - **Anything that needs real people is unfinished:** their times, a real camera, and the face check.
-- Of 25 requirements, 15 are done, 5 partly, 3 done in a different way, and 2 submission items are not done. See [REQUIREMENTS.md](REQUIREMENTS.md).
+- Of 25 requirements, 15 are done, 6 partly, 3 done in a different way, and 1 submission item is not done. See [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Checks that were run
 
@@ -78,7 +78,7 @@
 **Before the demonstration**
 
 - [ ] Rehearse the [ten-minute script](DEMO_GUIDE.md) and try the camera in the room.
-- [ ] Write the university's report and slides in its own format.
+- [ ] Check the drafted university report and slides, complete the two highlighted places in the report, and sign it. Both are kept outside this repository because they have names.
 - [ ] Fill in week 2 of [WEEKLY_PROGRESS.md](WEEKLY_PROGRESS.md) from your own notes.
 
 **Decisions for the team**

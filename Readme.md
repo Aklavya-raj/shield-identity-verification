@@ -26,9 +26,9 @@ Everything runs on one computer, with no paid services. The service listens only
 
 ## Status: 1 January 2027
 
-All 13 phases are built and reviewed. [What was promised and what exists](docs/REQUIREMENTS.md): 15 requirements done, 5 partly, 3 done in a different way, and 2 submission items not done.
+All 13 phases are built and reviewed. [What was promised and what exists](docs/REQUIREMENTS.md): 15 requirements done, 6 partly, 3 done in a different way, and 1 submission item not done.
 
-**Still missing:** how long real people take, a real camera, the face check on real people, and the university's own report and slides.
+**Still missing:** how long real people take, a real camera, the face check on real people, and a rehearsal. The university's report and slides are drafted and kept outside this repository.
 
 **Research question:** can SHIELD reduce waiting time and prompts while keeping every mandatory check and comparable error rates? **This was not shown.** Every mandatory check was kept, but asking less often also let more attacks through, and AI ranking did no better than a short hand-written rule. All of this is on simulated sessions with assumed times. See the [experiment report](research/EXPERIMENT_REPORT.md).
 
