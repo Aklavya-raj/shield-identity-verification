@@ -31,7 +31,7 @@ For anyone trying the SHIELD prototype: as the university (issuer), the student 
 | To | Do this |
 |---|---|
 | Correct a reference | Enter it under **Corrected reference** and choose **Correct reference**. Then revoke the credential as **Replaced** and issue a new one, because the old one still shows the wrong reference |
-| Cancel a credential | Choose a reason, then **Revoke**. This cannot be undone |
+| Cancel a credential | Choose a reason, then **Revoke**. This cannot be undone. After **key compromised**, the student must choose **Make a new key** before a new credential |
 | Enrol a face | With the student's agreement, add a photo and choose **Enrol face**. Only an encrypted template is kept. **Remove face** deletes it |
 
 A student can have one active credential at a time.

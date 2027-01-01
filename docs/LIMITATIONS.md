@@ -23,7 +23,7 @@
 | Differences by skin tone, age or gender | The data has no such labels | Nothing. **Unknown** |
 | How accurate staff are with a card, and how long a review takes | Needs staff | Our assumptions |
 | Real visits to a records desk | No such data | Simulated sessions that follow real website login patterns |
-| Node.js 22, other browsers, phones, other computers, screen readers | Not available or not done | Node.js 26 and Chrome on one M1 |
+| Other browsers, phones, other computers, screen readers | Not available or not done | Chrome on one M1, with Node.js 22 and 26 |
 
 ## Limits of the results
 
@@ -37,7 +37,7 @@
 
 - Software keys, all on one Mac. They are separate keys, not separate hardware, and neither Python nor JavaScript can reliably erase them from memory.
 - The wallet lives in page memory. Refreshing the page empties it.
-- A forgotten issuer password means a new key and new credentials for everyone. There is no planned way to change keys.
+- A forgotten issuer password means a new key and new credentials for everyone. If the key file is lost, `set-issuer-password --replace-issuer-key` makes a new issuer, but there is no gradual change from one key to the next.
 - The verifier needs the register to check revocation. It does not work if the service cannot be reached; it then decides nothing.
 - The ML-KEM-768 experiment encrypts messages but does not show who sent them. SHIELD's own flow does not use it.
 - The JavaScript library for ML-DSA-65 has had no independent security audit, and JavaScript does not guarantee constant time.

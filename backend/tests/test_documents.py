@@ -1,7 +1,6 @@
 """The documents must agree with the code they describe."""
 
 import re
-import subprocess
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -15,13 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 
 
-def tracked(pattern: str) -> list[Path]:
-    """Git's files and new ones, but nothing that Git ignores."""
-    listed = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", pattern],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    )
-    return [ROOT / name for name in listed.stdout.splitlines() if (ROOT / name).exists()]
+def documents() -> list[Path]:
+    """Without asking Git, so that it also works in a downloaded copy."""
+    return [*ROOT.glob("*.md"), *DOCS.rglob("*.md"), *(ROOT / "research").rglob("*.md")]
 
 
 def anchors(page: Path) -> set[str]:
@@ -30,7 +25,7 @@ def anchors(page: Path) -> set[str]:
 
 
 def test_every_link_in_the_documents_leads_somewhere() -> None:
-    pages = tracked("*.md")
+    pages = documents()
     assert len(pages) > 25
     broken = []
     for page in pages:

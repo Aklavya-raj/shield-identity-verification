@@ -64,10 +64,10 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 | **Cryptography (classical)** | Web Crypto API (`SHA-256`, `SubtleCrypto`) + [`js-sha3`](https://npmjs.com/package/js-sha3) (SHA3-256/512) + [`@noble/hashes`](https://npmjs.com/package/@noble/hashes) (HMAC-SHA3) | js-sha3 0.8.x, @noble/hashes 2.4.0 |
 | **Cryptography (PQC)** | [`@noble/post-quantum`](https://npmjs.com/package/@noble/post-quantum) — ML-DSA-65 (FIPS 204), ML-KEM-768 (FIPS 203) | 0.7.1 |
 | **QR Code** | [`qrcode.react`](https://npmjs.com/package/qrcode.react) | 4.2.0 |
-| **PDF Export** | [`jspdf`](https://npmjs.com/package/jspdf) | 2.5.x |
+| **PDF Export** | [`jspdf`](https://npmjs.com/package/jspdf) | 4.2.x |
 | **Charts** | [Recharts](https://recharts.org/) | 2.15.4 |
-| **Forms** | React Hook Form + Zod | 7.x / 3.x |
-| **Testing** | [Vitest](https://vitest.dev/) | 1.x |
+| **Forms** | React Hook Form + Zod | 7.x / 4.x |
+| **Testing** | [Vitest](https://vitest.dev/) | 5.x |
 | **Fonts** | Geist Sans, Geist Mono, Source Serif 4 (via `next/font`) | — |
 | **Package Manager** | npm | — |
 

@@ -53,22 +53,22 @@ The other 20 use BSD, MIT, MIT-CMU and Apache-2.0 licences. Versions are in `res
 | @noble/hashes | 2.4.0 | MIT | HMAC-SHA3 |
 | qrcode.react | 4.2.0 | ISC | Draws QR codes |
 | jsqr | 1.4.0 | Apache-2.0 | Reads QR codes |
-| zod | 3.25.76 | MIT | Checks the service's replies |
+| zod | 4.6.7 | MIT | Checks the service's replies |
 | tailwindcss, Radix UI, lucide-react | 4.1.18, several, 0.454.0 | MIT, MIT, ISC | Look and controls |
-| framer-motion, js-sha3, jspdf, reactflow | 12.23.26, 0.8.0, 2.5.2, 11.11.4 | MIT | Earlier project's screens |
-| typescript, vitest, eslint | 5.9.3, 1.6.1, 9.39.5 | Apache-2.0, MIT, MIT | Development |
+| framer-motion, js-sha3, jspdf, reactflow | 12.23.26, 0.8.0, 4.2.1, 11.11.4 | MIT | Earlier project's screens |
+| typescript, vitest, eslint | 5.9.3, 5.1.2, 9.39.5 | Apache-2.0, MIT, MIT | Development |
 
-The lockfile lists 750 packages, counting versions for other systems:
+The lockfile lists 701 packages, counting versions for other systems:
 
 | Licence | Packages |
 |---|---|
-| MIT | 624 |
-| ISC | 39 |
+| MIT | 566 |
+| ISC | 37 |
 | Apache-2.0 | 37 |
-| MPL-2.0 (`lightningcss`, `axe-core`) | 13 |
+| MPL-2.0 (`lightningcss`, `axe-core`) | 25 |
 | BSD-2-Clause and BSD-3-Clause | 11 |
 | LGPL-3.0-or-later, alone or with others (`sharp`, an optional part of Next.js for images) | 14 |
-| Others, all permissive or a choice | 12 |
+| Others, all permissive or a choice | 11 |
 
 MPL and LGPL ask for changes to those packages to be shared. We changed none. Anyone who distributes a built copy should check this again.
 
@@ -76,16 +76,14 @@ Several packages in `package.json` came with the original page template and are 
 
 ## Known security problems
 
-From `npm audit` and `pip-audit` on 1 January 2027. **None is fixed yet.** Each fix is a new major version, which needs its own testing, or is not available.
+From `npm audit` and `pip-audit` on 1 January 2027.
 
-| Package | Severity | Reached here? | Fix |
-|---|---|---|---|
-| jspdf 2.5.2, with dompurify | Critical, high | **Only in the earlier project's PDF report**, which writes plain text. The HTML function that uses dompurify is never called | jspdf 4.2.1 |
-| zod 3.25.76 | High: very large lists can use up memory | Only for replies from our own local service | zod 4.6.7 |
-| vitest 1.6.1, with vite, vite-node, esbuild, tinypool | Critical and moderate | **Development only**, not in the built page. Do not run Vitest's browser interface or open untrusted sites while tests run | vitest 5 |
-| pillow 13.0.0 | CVE-2026-137940: a crafted picture can crash one calculation | Only installed with Matplotlib. SHIELD reads photos with OpenCV | None listed |
+| Package | State |
+|---|---|
+| JavaScript packages | **None known.** jsPDF, Zod and Vitest were updated that day, because their older versions had known problems |
+| pillow 13.0.0 | CVE-2026-137940: a crafted picture can crash one calculation. **Not fixed: no newer version is listed.** Pillow is only installed with Matplotlib for the experiments. SHIELD reads photos with OpenCV |
 
-Repeat the check (this sends package names and versions to the npm and PyPI services):
+Repeat the check (this sends package names and versions to the npm service):
 
 ```bash
 npm audit

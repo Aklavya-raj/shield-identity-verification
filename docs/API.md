@@ -95,7 +95,7 @@ Every error has the same shape. A rejected value is never repeated in it, becaus
 | 403 | `origin_not_allowed`: a page from another address |
 | 404 | `student_not_found`, `credential_not_found`, `verification_session_not_found`, `challenge_not_found`, `face_template_not_found`, `public_key_not_found`, `route_not_found` |
 | 405 | `method_not_allowed` |
-| 409 | `duplicate_reference`, `duplicate_public_key`, `active_credential_exists`, `already_revoked`, `credential_not_signed`, `session_decided`, `session_expired`, `challenge_expired`, `challenge_already_used` |
+| 409 | `duplicate_reference`, `duplicate_public_key`, `active_credential_exists`, `already_revoked`, `key_compromised`, `credential_not_signed`, `session_decided`, `session_expired`, `challenge_expired`, `challenge_already_used` |
 | 411 | `length_required` |
 | 413 | `request_too_large`, above 512 KB |
 | 422 | `invalid_request` with the fields, `invalid_expiry`, and for a photo: `picture_unreadable`, `no_face`, `several_faces`, `face_too_small`, `too_flat`, `too_blurred` |

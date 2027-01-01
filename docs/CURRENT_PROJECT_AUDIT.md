@@ -97,7 +97,7 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 | D12 | Crypto part fixed in Phase 3: NIST vectors for ML-DSA-65, ML-KEM-768 and HMAC-SHA3-256, and known values for the pipeline and GSP ID. Fixed for SHIELD in Phase 11: `test/browser/workflow.mjs` uses the real interface, service and a browser. `e2e.test.ts` still rebuilds the old pipeline's logic and now says so |
 | D13 | Fixed: Verhoeff checksum and exact age |
 | D14 | Register events are saved and hash-linked. The Audit Trail tab still shows page activity only, and says so |
-| D15 | `.nvmrc` names Node.js 22; 26 is still installed |
+| D15 | Fixed: `.nvmrc` names Node.js 22, and both 22.24.0 and 26.1.0 pass every check |
 | D16 | Found in Phase 2, fixed in Phase 3. The plain SHA-256 of the input was kept and exported, so an Aadhaar number could be found by guessing. It is now an HMAC with a random page key |
 | D17 | Found in Phase 2, fixed in Phase 4. Generating a QR code logged "generated and verified" before any check. It now logs "not verified" |
 | D18 | Found and fixed in Phase 3. Masked PAN, phone and date of birth values kept the first four and last two characters and were exported, so a phone number left 10,000 possibilities. PAN and phone now keep only the last two; dates and email addresses are hidden completely |

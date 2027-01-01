@@ -19,11 +19,12 @@
 |---|---|---|---|
 | Installation | `npm ci`; `pip install -r ...` for both lists | Fresh copy | Passed: 10 s and 38 s with packages partly cached |
 | Set-up commands | `PY -m backend.manage migrate`, `set-issuer-password`, `seed`, `check-audit` | Fresh copy | Passed: 4 students, log of 15 events intact |
-| Backend tests | `npm run test:backend` | Project | 435 passed |
+| Backend tests | `npm run test:backend` | Project | 438 passed, after the changes below |
 | Backend tests | The same | Fresh copy, offline, no face files | 424 of 426 at commit `c08eb6f`, 2 skipped for the missing face files. One passed only after the block was lifted, see below |
 | Frontend tests | `npx vitest run` | Project, and fresh copy offline | 179 passed in both |
 | Types | `npx tsc --noEmit` | Both | Passed |
 | Style | `npm run lint` | Project | 0 errors, 16 warnings in older code |
+| Node.js 22.24.0, the version the project asks for | Installation, frontend tests, types, lint, build, browser workflow, and the backend tests that use Node.js | Fresh copy | Passed: 179 tests and 82 browser checks |
 | Production build | `npm run build` | Project, and fresh copy offline | Passed |
 | Whole workflow in a browser | `npm run test:browser` | Both | 82 of 82 checks; no request left the computer |
 | Running offline | `npm run backend` and `npm run start` | Fresh copy, offline | Service ready, 11 rules proved, page served |
@@ -42,11 +43,23 @@
 | Face error rates | `PY research/face_comparison/evaluate.py` | Fresh copy | Same rates; only the date and speed differ |
 | ML-KEM-768 | `PY -m research.key_establishment.experiment` | Fresh copy | Same counts; only the date differs |
 | Python packages fit together | `PY -m pip check` | Project | Passed |
-| Known security problems | `npm audit`, `pip-audit` | Project | **Found some.** See [DEPENDENCIES.md](DEPENDENCIES.md) |
+| Known security problems | `npm audit`, `pip-audit` | Project | None left in the JavaScript packages. One in Pillow, which SHIELD does not use for photos. See [DEPENDENCIES.md](DEPENDENCIES.md) |
 | Secrets and personal data | Search of tracked files and file names in the history | Project | No keys, databases, face pictures or enrolment numbers. A team member's name was an example in one form and was replaced |
 | Documents agree with the code | `backend/tests/test_documents.py`, new | Project | 9 passed. Links, API list, error codes, database diagram and counts |
 
 **The one failure.** With the network blocked, the test that runs a short benchmark failed. The block also stops the `ps` command, which that test uses to read memory. Without the block, the same test passed in the same copy. It is not a defect of SHIELD.
+
+## Changes after the first review
+
+- **Packages updated:** jsPDF 4.2.1, Zod 4.6.7 and Vitest 5.1.2. `npm audit` now finds nothing.
+- **The issuer code was read again,** and two faults were found and fixed. Each has a test that fails without the fix.
+
+| Fault | Before | Now |
+|---|---|---|
+| A key reported as compromised could be used again | After revoking a credential as `key_compromised`, a new one could be issued to the same key, so whoever had copied the key could pass again. An old test even expected this | Refused with `key_compromised`. The student must make a new key |
+| A lost signing key was replaced silently | If the key file was missing, `set-issuer-password` made a new issuer without asking, and every credential became invalid | It stops and explains. `--replace-issuer-key` does it on purpose |
+
+**Still open from that review, by design:** a credential revoked for another reason cannot later be marked as compromised, because revocation is final. Until then, the key can be used for a new credential.
 
 ## What could not be run
 
@@ -55,7 +68,6 @@
 | A real camera reading codes from a phone | Needs a person |
 | How long people take | Needs people who agree |
 | Face check on real people | Needs written agreement |
-| Node.js 22, the version named in `.nvmrc` | Not installed. Node.js 26 was used |
 | Safari, Firefox, phones, a second computer | Not available or not set up for automatic tests |
 | Screen reader | Needs a person |
 | A new timing run | Not repeated, because the saved one is evidence. Its tables were recalculated |
@@ -67,12 +79,11 @@
 
 - [ ] Rehearse the [ten-minute script](DEMO_GUIDE.md) and try the camera in the room.
 - [ ] Write the university's report and slides in its own format.
-- [ ] Fill in weeks 1 and 2 of [WEEKLY_PROGRESS.md](WEEKLY_PROGRESS.md) from your own notes.
+- [ ] Fill in week 2 of [WEEKLY_PROGRESS.md](WEEKLY_PROGRESS.md) from your own notes.
 
 **Decisions for the team**
 
 - [ ] Choose a licence. There is none.
-- [ ] Update jsPDF, Zod and Vitest, which have known problems. Each is a new major version.
 - [ ] Agree who did which part, for the viva.
 - [ ] Decide whether to tag a release.
 - [ ] Decide what to do with the old SHIELD branch in the minor project's repository.
@@ -80,7 +91,7 @@
 **Open since earlier phases**
 
 - [ ] Time at least 20 trials of each check with people, and about 20 real camera scans.
-- [ ] Three issuer maintenance findings from a review. **Their text was never found, so they are neither listed nor fixed.**
+- [ ] Three issuer maintenance findings from a review. **Their text was never found, so they are neither listed nor fixed.** The review below is a separate one.
 
 ## Repeat everything
 

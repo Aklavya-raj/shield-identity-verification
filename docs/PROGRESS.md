@@ -574,7 +574,9 @@ B and C did the same in every session, and so did A and D. Asking everyone lets 
 **Found on the way**
 - The synopsis promised a neural network to estimate what each check is worth. The service uses counts instead, because no trained model did better. It also promised a second key as an extra check; the card check was built instead. Both are marked as changed.
 - Hypothesis, NetworkX, Plotly and Recharts were named in the synopsis and are not used by SHIELD.
-- Some packages have known security problems. Recorded in `DEPENDENCIES.md`, not fixed.
+- Some packages had known security problems. jsPDF, Zod and Vitest were updated afterwards.
+- A second reading of the issuer code found two faults: a compromised key could get a new credential, and a lost signing key was replaced without asking. Both fixed, each with a test.
+- SHIELD also works on Node.js 22.24.0.
 - One form showed a team member's name as its example. Replaced.
 - All the work was done between 28 December and 1 January, so the weekly report does not spread it over later weeks.
 

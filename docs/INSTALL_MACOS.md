@@ -1,6 +1,6 @@
 # Install SHIELD on a MacBook with an M1 chip
 
-**Tested on 1 January 2027** from a fresh copy of the repository: MacBook Air M1, 8 GB, macOS 27.4, Node.js 26.1.0, npm 11.13.0, Python 3.14.7. The project asks for Node.js 22 or later, but **Node.js 22 itself and other computers were not tested**.
+**Tested on 1 January 2027** from a fresh copy of the repository: MacBook Air M1, 8 GB, macOS 27.4, Node.js 26.1.0, npm 11.13.0, Python 3.14.7. Node.js 22.24.0 was tested as well. **Other computers were not tested.**
 
 You need the internet for steps 1 to 3 and 5. After that, SHIELD works offline. Allow about 2.5 GB of disk space.
 
@@ -29,7 +29,7 @@ python3.14 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements.txt
 ```
 
-`npm ci` installs the exact versions in the lockfile. It reports known problems in some packages; see [DEPENDENCIES.md](DEPENDENCIES.md). Do not run `npm audit fix --force`, which makes breaking changes.
+`npm ci` installs the exact versions in the lockfile.
 
 ## 4. Prepare the register
 
@@ -86,6 +86,7 @@ Without the optional face files, two tests are skipped.
 | `Service not available` on the page | Start window 1. Open the page at `localhost:3000`, not another address |
 | "The register needs the migrate command" | Run `migrate` from step 4, then restart the service |
 | "No issuer password is set" | Run `set-issuer-password` |
+| "The issuer's signing key is missing" | Put `backend/.data/issuer/signing-key.json` back from a copy. If it is gone for good, add `--replace-issuer-key` and issue every credential again |
 | Port 3000 or 8000 is in use | Stop the other program. `lsof -nP -iTCP:8000 -sTCP:LISTEN` shows which one it is |
 | The camera does not open | Allow it in System Settings, Privacy & Security, Camera. Or use pictures, or paste the credential |
 | "Too many sign-in attempts" | Wait one minute |

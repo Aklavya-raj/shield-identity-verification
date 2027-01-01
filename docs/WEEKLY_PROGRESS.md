@@ -4,19 +4,24 @@
 
 **Read this first.** The work was done ahead of the plan. Git shows that Phases 1 to 13 were all done **between 28 December 2026 and 1 January 2027**. So the reports below follow the real dates:
 
-- Weeks 1 and 2 have no recorded work in this repository. Write those from your own notes, or say that the work started in week 3.
+- Week 1 was planning. Its report was already written and is kept outside this repository.
+- Week 2 has no recorded work in this repository. Write it from your own notes, or say that the register was built in week 3.
 - Week 3 holds all 13 phases.
 - Weeks 4 to 13 are not filled in, because they have not happened. Suggestions for real work are at the end.
 
 **Do not report a finished phase as the achievement of a later week.** The commit dates are public.
 
-## Week 1: 14 to 20 December 2026, and week 2: 21 to 27 December 2026
+## Week 1: 14 to 20 December 2026
 
-**Target For The Week:** Review the minor project and define risks (week 1). Build the identity register (week 2).
+Already reported (WPR-1): reviewed the minor project, studied NIST SP 800-63B-4 and FIPS 204, and wrote the synopsis and presentation. It says that no experiments were done that week, which agrees with this repository.
 
-**Achievements:** *To be written by the team.* There is no commit, test or measurement from these weeks. Both targets were met on 28 December.
+## Week 2: 21 to 27 December 2026
 
-**Future Work Plans:** Start the audit, then the register.
+**Target For The Week:** Build the local identity register.
+
+**Achievements:** *To be written by the team.* There is no commit, test or measurement from this week. The register was built on 28 December.
+
+**Future Work Plans:** Build the register, then sign credentials.
 
 ## Week 3: 28 December 2026 to 3 January 2027
 
