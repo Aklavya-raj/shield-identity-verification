@@ -9,6 +9,7 @@
 | Borrowed, unlocked wallet | `GRANT`, unless an optional check is done and fails | In the final simulation, 99.0% got through at the usual level |
 | Relay: a false desk passes a real desk's request to the student | `GRANT` if the student approves | 9.7% got through at the usual level, if the attacker's network and country look unusual. A local attacker would look normal |
 | A photo or screen showing the right face | Passes the face check | There is no liveness check |
+| A hidden or blurred face, with a borrowed wallet | `GRANT`. An unusable photo counts as no photo, because the check is optional | The reason, such as "No face", appears only beside the result. Staff should then start again with another photo |
 | Someone who can edit the service's files, trusted key or policy lists | Can make it accept anything | Assumed not to happen |
 | Another program on the same computer | Can start sessions under any verifier name | Verifiers do not sign in |
 | Removing the newest audit entries | Not noticed from the log alone | Edits and removals further back are noticed |

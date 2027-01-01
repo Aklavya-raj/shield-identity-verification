@@ -111,7 +111,7 @@ export default function ResearchView(): React.JSX.Element {
           {LEVELS.map(([title, found]) => (
             <Table
               key={title}
-              caption={`${title}. ${experiments.sessions.toLocaleString("en")} sessions of people not used before. Wallet attacks are those that pass every required check.`}
+              caption={`${title}. ${experiments.sessions.toLocaleString("en")} sessions of people not used before. Wallet attacks are those that pass every required check. Reviews are counted over genuine sessions that passed every required check.`}
               head={["Strategy", "Wallet attacks granted", "Genuine sent to review", "Extra prompts per 100", "Extra seconds, mean"]}
               rows={STRATEGIES.map(([name, key]) => [
                 name,

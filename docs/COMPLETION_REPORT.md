@@ -19,7 +19,7 @@
 |---|---|---|---|
 | Installation | `npm ci`; `pip install -r ...` for both lists | Fresh copy | Passed: 10 s and 38 s with packages partly cached |
 | Set-up commands | `PY -m backend.manage migrate`, `set-issuer-password`, `seed`, `check-audit` | Fresh copy | Passed: 4 students, log of 15 events intact |
-| Backend tests | `npm run test:backend` | Project | 438 passed, after the changes below |
+| Backend tests | `npm run test:backend` | Project | 440 passed, after the changes below |
 | Backend tests | The same | Fresh copy, offline, no face files | 424 of 426 at commit `c08eb6f`, 2 skipped for the missing face files. One passed only after the block was lifted, see below |
 | Frontend tests | `npx vitest run` | Project, and fresh copy offline | 179 passed in both |
 | Types | `npx tsc --noEmit` | Both | Passed |
@@ -58,6 +58,14 @@
 |---|---|---|
 | A key reported as compromised could be used again | After revoking a credential as `key_compromised`, a new one could be issued to the same key, so whoever had copied the key could pass again. An old test even expected this | Refused with `key_compromised`. The student must make a new key |
 | A lost signing key was replaced silently | If the key file was missing, `set-issuer-password` made a new issuer without asking, and every credential became invalid | It stops and explains. `--replace-issuer-key` does it on purpose |
+
+**A third review** repeated the saved results, recounted the headline numbers from the raw sessions with separate code, and read the service and the screens again. The numbers agreed. Three things were corrected:
+
+| Fault | Before | Now |
+|---|---|---|
+| Losing both key files still replaced the issuer silently | The protection above looked only for the verifier's copy of the public key | It also looks for signed credentials in the register |
+| The faulty control policy had more than one fault | It had not followed the real policy to version 3, so Z3 reported three broken rules, not the two in `POLICY.md` | It differs only in the missing holder's proof, and a test compares the two files |
+| "Genuine sent to review" meant two things | 5.9% here and 7.9% in `TABLES.md`, without saying that the second includes sessions with no reply | The experiment report, the paper draft and the results page say what is counted. No number changed |
 
 **Still open from that review, by design:** a credential revoked for another reason cannot later be marked as compromised, because revocation is final. Until then, the key can be used for a new credential.
 

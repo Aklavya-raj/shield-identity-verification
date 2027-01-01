@@ -36,7 +36,7 @@ All 13 phases are built and reviewed. [What was promised and what exists](docs/R
 
 | What | Result |
 |---|---|
-| Automatic tests | 438 backend tests, 179 frontend tests and 82 checks in a browser pass |
+| Automatic tests | 440 backend tests, 179 frontend tests and 82 checks in a browser pass |
 | Policy | All 11 rules proved. A policy made wrong on purpose is caught |
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |

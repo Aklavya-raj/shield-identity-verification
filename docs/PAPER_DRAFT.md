@@ -4,7 +4,7 @@
 
 ## Abstract
 
-A copied image of a QR identity card looks the same as the card. We built SHIELD, a prototype for a university records desk in which the person must also prove that they hold the key linked to a signed credential. Credentials and replies are signed with ML-DSA-65. A small policy, whose rules are checked by the Z3 solver, makes every decision. When the policy permits an optional check, such as a face photo or a comparison with a university card, SHIELD can suggest which to do first. We asked whether ranking by expected information gain reduces waiting time and prompts while keeping every mandatory check and comparable error rates. On 36,703 held-out simulated sessions, with a plan fixed beforehand, no mandatory check was skipped. Ranking by information gain behaved exactly like a short hand-written rule. Gain per second was worse: it sent 5.9% of genuine sessions to manual review instead of 0.6%. Asking only on unusual or first visits saved time but let 60.6% of the attacks made with the student's own wallet through, against 6.0% when everyone was asked for a card. The benefit we looked for was not shown. Times taken by people are assumed, and face results come from computer-rendered faces.
+A copied image of a QR identity card looks the same as the card. We built SHIELD, a prototype for a university records desk in which the person must also prove that they hold the key linked to a signed credential. Credentials and replies are signed with ML-DSA-65. A small policy, whose rules are checked by the Z3 solver, makes every decision. When the policy permits an optional check, such as a face photo or a comparison with a university card, SHIELD can suggest which to do first. We asked whether ranking by expected information gain reduces waiting time and prompts while keeping every mandatory check and comparable error rates. On 36,703 held-out simulated sessions, with a plan fixed beforehand, no mandatory check was skipped. Ranking by information gain behaved exactly like a short hand-written rule. Gain per second was worse: of the genuine sessions that passed every mandatory check, it sent 5.9% to manual review instead of 0.6%. Asking only on unusual or first visits saved time but let 60.6% of the attacks made with the student's own wallet through, against 6.0% when everyone was asked for a card. The benefit we looked for was not shown. Times taken by people are assumed, and face results come from computer-rendered faces.
 
 ## 1. Introduction
 
@@ -64,6 +64,8 @@ Z3 proved all 11 statements about the policy. A copy without the holder's proof 
 | Usual | B and C | 60.6% (58.5 to 62.5) | 0.6% | 15.0 | 2.3 |
 | Strict | A and D | 0.3% (0.1 to 0.5) | 42.0% | 200 | 21.3 |
 | Strict | B and C | 6.0% (5.0 to 7.0) | 3.0% | 103 | 16.1 |
+
+"Genuine sent to review" counts genuine sessions that passed every mandatory check. In another 759 genuine sessions there was no reply, and they go to review under every strategy.
 
 - **C did the same as B in every session, and D the same as A.** With two checks available, both C and B ask for the card first.
 - **At the usual level, where false acceptance is equal, D sent 5.3 points more genuine sessions to review** (5.1 to 5.5) than C and took 0.70 seconds longer (0.69 to 0.72).

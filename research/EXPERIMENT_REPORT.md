@@ -54,7 +54,7 @@ A failed optional check leads to `REVIEW`, where a person decides. No strategy c
 | Wallet attack | Borrowed wallet or relayed request. The mandatory checks pass, so only an optional check can stop it: 2,363 sessions |
 | False acceptance | Attacks granted, of all 4,369 attacks or of the wallet attacks |
 | False rejection | Genuine sessions denied, of all 32,334 |
-| Sent to review | Reported separately. Not counted as accepted or rejected |
+| Genuine sent to review | The 30,469 genuine sessions that passed every mandatory check. Not counted as accepted or rejected. In another 759 genuine sessions there was no reply, and they go to review under every strategy. With them, and over all 32,334 genuine sessions, 5.9% becomes 7.9% and 0.6% becomes 2.9% at the usual level. `TABLES.md` gives both |
 | Time and prompts | The 30,469 genuine sessions that passed every mandatory check. Time excludes the manual review |
 
 ## Results
