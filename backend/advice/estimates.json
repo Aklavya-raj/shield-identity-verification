@@ -1,0 +1,75 @@
+{
+ "note": "From SIMULATED training sessions. Not measurements of real people.",
+ "made_by": "research/adaptive/prepare.py",
+ "sessions": {
+  "total": 4751,
+  "attacks": 386,
+  "by_signs": [
+   [
+    234,
+    4129
+   ],
+   [
+    32,
+    464
+   ],
+   [
+    120,
+    158
+   ]
+  ]
+ },
+ "base_rate": 0.0814,
+ "by_signs": [
+  0.0569,
+  0.0708,
+  0.7562
+ ],
+ "checks": {
+  "face_match": {
+   "attack": {
+    "passed": 0.0051,
+    "failed": 0.9794,
+    "missing": 0.0154
+   },
+   "genuine": {
+    "passed": 0.5769,
+    "failed": 0.408,
+    "missing": 0.0151
+   },
+   "outcome_basis": "measured on computer-rendered faces",
+   "seconds": 5.0,
+   "seconds_basis": "assumed"
+  },
+  "staff_card_check": {
+   "attack": {
+    "passed": 0.1105,
+    "failed": 0.838,
+    "missing": 0.0514
+   },
+   "genuine": {
+    "passed": 0.9604,
+    "failed": 0.0217,
+    "missing": 0.0179
+   },
+   "outcome_basis": "assumed",
+   "seconds": 14.8,
+   "seconds_basis": "assumed"
+  },
+  "registered_phone_code": {
+   "attack": {
+    "passed": 0.5553,
+    "failed": 0.3368,
+    "missing": 0.108
+   },
+   "genuine": {
+    "passed": 0.9249,
+    "failed": 0.027,
+    "missing": 0.0481
+   },
+   "outcome_basis": "assumed",
+   "seconds": 20.1,
+   "seconds_basis": "assumed"
+  }
+ }
+}

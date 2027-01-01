@@ -105,6 +105,11 @@ class FaceReader:
         self._folder = folder
         self._lock = Lock()  # the detector keeps its input size between calls
 
+    @property
+    def available(self) -> bool:
+        """Whether both model files are there. They are checked fully when first used."""
+        return all((self._folder / m.name).is_file() for m in (models.DETECTOR, models.EMBEDDER))
+
     @cached_property
     def _detector(self) -> cv2.FaceDetectorYN:
         content = np.frombuffer(models.read(self._folder, models.DETECTOR), np.uint8)

@@ -91,9 +91,14 @@ def test_decisions_are_those_the_real_service_gave(made):
         assert row["passed_compulsory"] == int(measured["result"] == "GRANT")
 
 
-def test_the_service_was_measured_with_the_current_policy():
-    assert SERVICE["policy_version"] == engine.load(Settings().policy_path).version
+def test_the_measured_decisions_hold_under_the_current_policy():
+    """Measured under version 2. The timings stay, because the frozen sessions use them."""
+    assert SERVICE["policy_version"] == "records_desk-2.5e676d64"
     assert set(SERVICE["outcomes"]) == set(BY_NAME)
+    machine = engine.load(Settings().policy_path).machine
+    for name, found in SERVICE["outcomes"].items():
+        evidence = {check: "missing" if o == "not_reached" else o for check, o in found["checks"].items()}
+        assert machine.run(evidence).result == found["result"], name
 
 
 def test_inputs_hold_no_answers(made):

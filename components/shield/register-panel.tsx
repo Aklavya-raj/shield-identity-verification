@@ -280,7 +280,7 @@ export default function RegisterPanel({
         <p className="text-sm mb-4">
           Student records saved on this computer by the local SHIELD service. Use made-up details only. The
           issuer, wallet and verifier are separate roles with separate keys, shown on one page for demonstration.
-          Signatures and checks here are real; nothing on this tab is simulated.
+          Signatures and checks here are real. Only the visit examples in the verifier view are simulated.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className={ready ? "text-emerald-300" : "text-amber-300"}>

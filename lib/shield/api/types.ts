@@ -119,6 +119,34 @@ export const challengeSchema = z.object({
   expires_at: time,
 })
 
+export const strategies = ["fixed_order", "rule_order", "information_gain", "gain_per_second"] as const
+
+export const adviceSchema = z.object({
+  session_id: z.string(),
+  strategy: z.enum(strategies),
+  permitted: z.array(z.string()),
+  unavailable: z.array(z.object({ check: z.string(), reason: z.string() })),
+  ranking: z.array(
+    z.object({
+      check: z.string(),
+      gain_bits: z.number().nullable(),
+      seconds: z.number().nullable(),
+      seconds_basis: z.string().nullable(),
+      reason: z.string(),
+    }),
+  ),
+  /** Null when no check is suggested. */
+  recommended: z.string().nullable(),
+  reason: z.string(),
+  attack_estimate: z.number().nullable(),
+  ask_from: z.number().nullable(),
+  low_confidence: z.boolean(),
+  /** What the policy says so far. Only a decision is final. */
+  policy_result_now: z.enum(["GRANT", "DENY", "REVIEW"]),
+  policy_reason_now: z.string(),
+  policy_version: z.string(),
+})
+
 export const auditEventSchema = z.object({
   sequence: z.number().int(),
   occurred_at: time,
@@ -157,6 +185,17 @@ export type RevocationReason = (typeof revocationReasons)[number]
 export type Decision = z.infer<typeof decisionSchema>
 export type VerificationSession = z.infer<typeof verificationSessionSchema>
 export type Challenge = z.infer<typeof challengeSchema>
+export type Strategy = (typeof strategies)[number]
+export type Advice = z.infer<typeof adviceSchema>
+/** What staff saw when they compared the person with their university card. */
+export type StaffCard = "matches" | "differs"
+export interface AdviceQuestion {
+  strategy: Strategy
+  /** Leave a sign out when it is not known. */
+  visit: { new_network?: boolean; new_country?: boolean }
+  photoTaken: boolean
+  staffCard: StaffCard | null
+}
 /** The wallet's reply to a challenge. */
 export interface HolderProof {
   challengeId: string

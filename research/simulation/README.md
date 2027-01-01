@@ -10,7 +10,7 @@ Three kinds of evidence go into them, and they are kept apart:
 | What the compulsory checks decide, and how long the service takes | **Measured**: each scenario was played 40 times against the real service |
 | Face check results | **Measured** in Phase 6, on computer-rendered faces |
 | How often each scenario happens, and how long people take to reply | **Assumed** by us |
-| Staff card check and code to a registered phone | **Assumed**. Neither is built |
+| Staff card check and code to a registered phone | **Assumed**. The card check was built in Phase 9 but not measured; the code is not built |
 
 ## The login dataset
 

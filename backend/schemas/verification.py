@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
+from backend.advice.ranking import Strategy
 from backend.schemas.register import Photo, SignedCredential, signature_bytes
 from backend.services.holder_proof import HolderProof
 from backend.schemas.common import (
@@ -13,6 +14,9 @@ from backend.schemas.common import (
     ResponseModel,
     SessionId,
 )
+
+
+StaffCard = Literal["matches", "differs"]
 
 
 class SessionCreate(RequestModel):
@@ -69,6 +73,55 @@ class DecisionCreate(RequestModel):
     holder_proof: HolderProofIn | None = None
     # Optional photo of the person at the desk. Read once and not stored.
     face_photo: Photo | None = None
+    # Optional: what staff saw when they compared the person with their university card.
+    staff_card: StaffCard | None = None
+
+
+class VisitDetails(RequestModel):
+    """Signs about this visit. Leave out what is not known. Used for advice only."""
+
+    new_network: bool | None = None
+    new_country: bool | None = None
+
+
+class AdviceRequest(RequestModel):
+    """Asks which optional check to do next. The answer cannot change a decision."""
+
+    credential: SignedCredential
+    strategy: Strategy = "information_gain"
+    visit: VisitDetails = VisitDetails()
+    photo_taken: bool = False
+    staff_card: StaffCard | None = None
+
+
+class RankedCheckOut(ResponseModel):
+    check: str
+    gain_bits: float | None
+    seconds: float | None
+    seconds_basis: str | None
+    reason: str
+
+
+class UnavailableCheckOut(ResponseModel):
+    check: str
+    reason: str
+
+
+class AdviceOut(ResponseModel):
+    session_id: SessionId
+    strategy: Strategy
+    permitted: list[str]
+    unavailable: list[UnavailableCheckOut]
+    ranking: list[RankedCheckOut]
+    recommended: str | None
+    reason: str
+    attack_estimate: float | None
+    ask_from: float | None
+    low_confidence: bool
+    # What the policy says about the evidence so far. Only a decision is final.
+    policy_result_now: Literal["GRANT", "DENY", "REVIEW"]
+    policy_reason_now: str
+    policy_version: str
 
 
 class AuditEventOut(ResponseModel):

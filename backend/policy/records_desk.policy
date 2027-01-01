@@ -1,15 +1,17 @@
 # Rules for the records desk. The first rule that applies decides.
 # If no rule applies, the result is deny.
 
-policy records_desk version 2
+policy records_desk version 3
 
 compulsory format, trusted_issuer, issuer_signature, in_register,
            not_revoked, not_expired, details_current, holder_proof
 
-# A person looks when the faces differ, because the comparison makes mistakes.
-optional face_match
+# These may be left out. If one fails, a person looks, because each can be wrong.
+optional face_match, staff_card_check, registered_phone_code
 
 rule check_failed:         deny   when any compulsory is failed
 rule holder_proof_missing: review when holder_proof is missing
 rule face_differs:         review when face_match is failed
+rule card_differs:         review when staff_card_check is failed
+rule code_wrong:           review when registered_phone_code is failed
 rule all_checks_passed:    grant  when every compulsory is passed

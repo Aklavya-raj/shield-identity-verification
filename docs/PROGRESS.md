@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 8 complete. **Next:** Phase 9, adaptive checks. Settle the open items at the end of this file first.
+**Current state:** Phases 1 to 9 complete. **Next:** Phase 10, benchmarking. Settle the open items at the end of this file first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -14,7 +14,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 6 Face comparison | 18–24 Jan | Complete; real people not measured | 29 Dec 2026 |
 | 7 Synthetic data | 25–31 Jan | Complete; login patterns are real, sessions are simulated | 31 Dec 2026 |
 | 8 Risk models | 1–7 Feb | Complete; no trained model beats the simple rule at matched thresholds, a comparison added after earlier test use | 31 Dec 2026 |
-| 9 Adaptive ranking | 8–14 Feb | Not started | |
+| 9 Adaptive ranking | 8–14 Feb | Complete; times are provisional and no improvement is claimed | 1 Jan 2027 |
 | 10 Benchmarking | 15–21 Feb | Not started | |
 | 11 QR and frontend | 22–28 Feb | Not started | |
 | 12 Experiments | 1–7 Mar | Not started | |
@@ -427,7 +427,43 @@ Commit `3794900` was reviewed from its saved outputs, without training and witho
 backend/.venv/bin/python -m research.risk_models.review
 ```
 
-## Open items, not part of Phase 8
+## Phase 9: 1 January 2027
+
+**Done**
+- `backend/advice/`: four strategies that order the optional checks the policy permits. They decide nothing.
+- The policy engine now says which optional checks are permitted. Policy version 3 adds `staff_card_check` and `registered_phone_code`. The code is not built and is shown as not available.
+- `POST /verification-sessions/{id}/advice`, and `staff_card` in the decision request. Each suggestion is logged as `check_advised`. No migration was needed.
+- A panel in the verifier view: permitted checks, order, suggestion, reason and the policy's result so far.
+- `research/adaptive/`: estimates from training sessions and a development run on validation sessions. The test people were not used.
+
+**Checkpoint met,** in the browser, for one request with a new network and country: permitted were face, card and code; the order was card, then face, with the code not available; the policy said `REVIEW` while the holder's proof was missing, and `GRANT` once the proof and the card had passed.
+
+**Evidence**
+
+| Check | Result |
+|---|---|
+| Backend tests | 394 of 394 passed (26 new for this phase) |
+| Frontend tests | 171 of 171 passed (1 new) |
+| Typecheck, production build | Passed |
+| `npm run lint` | 0 errors, 22 warnings, all in earlier code |
+| `check-policy` | 11 of 11 rules proved; 28 states |
+| All 177,147 combinations of evidence, without Z3 | Decided as expected |
+| Deliberate breaks | 21 of 21 caught |
+| All 11 scenarios measured again under version 3, in a copy | Same decisions, reasons and checks as under version 2 |
+| Ten evaluation runs | 0 grants without every required check |
+| Browser run in headless Chrome | Passed; no page errors and no outside requests |
+
+**Results:** see `research/adaptive/README.md`. Information gain did no better than a short hand-written rule. Gain per second was quicker but sent 96 genuine sessions to review instead of 3.
+
+**Found and fixed while testing**
+- The first version still offered optional checks when a required one was missing, because a failed optional check changes `DENY` to `REVIEW` there. Checks are now permitted only while a grant is possible.
+- The Identity Register tab said that nothing on it is simulated. The visit examples are, so the text now says so.
+
+**Pending for Phase 10:** measure how long the face photo and card check take, and replace the times marked `assumed` in `backend/advice/estimates.json`. Until then no claim about speed can be made.
+
+**Kept as it was:** `service_results.json` still holds the timings measured under policy version 2, because the frozen sessions were made from them.
+
+## Open items, not part of Phase 9
 
 - **Three issuer maintenance findings.** A review asked for these to be carried forward. Their text is not in this repository or in the review message, so they are **not listed here and not fixed**. They need to be added by whoever has them.
-- **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Decide whether to add them before Phase 9 or Phase 11. Adding them would change the sessions, so the models would have to be trained and tested again.
+- **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Phase 9 went ahead without them. Decide whether to add them before Phase 11. Adding them would change the sessions, so the models would have to be trained and tested again.

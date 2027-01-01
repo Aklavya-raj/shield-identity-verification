@@ -26,7 +26,8 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `research/face_comparison/README.md` | Face check: licences, split, threshold, error rates and limits |
 | `research/simulation/README.md` | Simulated sessions: what is real, measured or assumed; data dictionary and limits |
 | `research/risk_models/README.md` | Risk models: question, method, results, limits; the command that repeats the report |
-| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 6 |
+| `research/adaptive/README.md` | Adaptive checks: who decides, the four strategies, estimates, development results and limits |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 9 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
 ## Working rules

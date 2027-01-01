@@ -129,6 +129,23 @@ describe("wallet", () => {
     expect((await decide({ ...decision, face_result: "no_photo" })).face_result).toBe("no_photo")
   })
 
+  it("asks for advice with only what is known, and refuses a reply without the policy's result", async () => {
+    const advice = {
+      session_id: "ses_1", strategy: "information_gain", permitted: ["staff_card_check"], unavailable: [],
+      ranking: [], recommended: null, reason: "No extra check.", attack_estimate: 0.05, ask_from: 0.08,
+      low_confidence: false, policy_reason_now: "holder_proof_missing", policy_version: "records_desk-1",
+    }
+    const question = { strategy: "information_gain", visit: {}, photoTaken: true, staffCard: null } as const
+    const held = { payload: "{}", signature: "AAAA", secretKey: "must not be sent" }
+    const { client, fetcher } = replyWith(200, { ...advice, policy_result_now: "REVIEW" })
+    expect((await client.advise("ses_1", held, question)).recommended).toBeNull()
+    expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body))).toEqual({
+      credential: { payload: "{}", signature: "AAAA" },
+      strategy: "information_gain", visit: {}, photo_taken: true, staff_card: null,
+    })
+    expect((await failure(replyWith(200, advice).client.advise("ses_1", held, question))).code).toBe("unexpected_reply")
+  })
+
   it("reads presented text without trusting its shape", () => {
     expect(parsePresented('{"payload":"x","signature":"y"}')).toEqual({ payload: "x", signature: "y" })
     for (const text of ["", "null", "[]", '{"payload":1,"signature":"y"}', "{broken"]) expect(parsePresented(text)).toBeNull()

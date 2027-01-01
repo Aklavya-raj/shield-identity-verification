@@ -57,7 +57,7 @@ def test_records_desk_policy_is_proved() -> None:
 
 
 def test_records_desk_policy_on_every_combination() -> None:
-    """Tries all 19,683 combinations directly, without the solver."""
+    """Tries all 177,147 combinations directly, without the solver."""
     machine = engine.load(RECORDS_DESK).machine
     for evidence in combinations((*engine.REQUIRED, *engine.OPTIONAL)):
         outcomes = [evidence[check] for check in engine.REQUIRED]
@@ -66,7 +66,7 @@ def test_records_desk_policy_on_every_combination() -> None:
         elif evidence["holder_proof"] == "missing":
             expected = "REVIEW"
         else:
-            differs = evidence["face_match"] == "failed"
+            differs = "failed" in [evidence[check] for check in engine.OPTIONAL]
             expected = "REVIEW" if differs else "DENY" if "missing" in outcomes else "GRANT"
         assert machine.run(evidence).result == expected, evidence
 
@@ -300,6 +300,6 @@ def test_check_policy_command(
 def test_version_names_the_exact_text() -> None:
     text = RECORDS_DESK.read_text()
     original, changed = engine.check(text), engine.check(text + "# note\n")
-    assert original.version.startswith("records_desk-2.")
+    assert original.version.startswith("records_desk-3.")
     assert original.version != changed.version
     assert len(original.version) <= 40  # the column's size

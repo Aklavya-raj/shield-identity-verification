@@ -1,4 +1,4 @@
-# Demonstrations for Phases 1 to 6
+# Demonstrations for Phases 1 to 9
 
 Use made-up details only. Set up the service first (see the README), then start both parts from the project folder:
 
@@ -79,7 +79,7 @@ This uses the older tabs and does not need the service.
 
 No service is needed.
 
-1. Run `backend/.venv/bin/python -m backend.manage check-policy`. All nine rules are proved.
+1. Run `backend/.venv/bin/python -m backend.manage check-policy`. All 11 rules are proved.
 2. Open `backend/policy/faulty_control.policy`. It looks reasonable, but `holder_proof` is missing from the list.
 3. Run the same command with `--policy backend/policy/faulty_control.policy`. Z3 shows the exact case: every credential check passed, the holder proof failed, and the result is still a grant.
 
@@ -96,6 +96,17 @@ Install the models and the rendered faces first; see `research/face_comparison/R
 
 **Point:** the face check can stop a grant, but can never cause one. It cannot tell a person from a photo of them.
 
+## Demo 9: a suggested check
+
+1. Issue a credential, choose **Show to verifier**, then **Ask holder for proof**. The **Suggested optional check** panel opens. It lists what the policy permits and says that a phone code is not available.
+2. Set the visit to **Example: usual network and country**. No extra check is suggested.
+3. Set it to **Example: new network and new country**. The university card is suggested, with the reason. The policy's result so far is `REVIEW`, because the holder has not replied.
+4. Change the order to **Information gain per second**. The face photo comes first, because it is quicker.
+5. Set **University card** to **The person matches the card** and approve in the wallet. The decision is `GRANT`.
+6. Repeat with **The person does not match**. The decision is `REVIEW`. Repeat with a match but **Decide without a reply**: still `REVIEW`, because no optional check replaces the holder's proof.
+
+**Point:** the advice only orders checks that the policy permits. The policy decides, and the required checks always apply.
+
 ## Automatic checks
 
-`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6, `test_policy.py` demo 7 and `test_face.py` demo 8. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.
+`backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6, `test_policy.py` demo 7, `test_face.py` demo 8 and `test_advice.py` demo 9. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

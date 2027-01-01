@@ -42,8 +42,9 @@ describe("holder proof", () => {
       credential,
       holder_proof: { challenge_id: challenge.id, signature: Buffer.from(proof.signature).toString("base64") },
       face_photo: null,
+      staff_card: null,
     })
-    expect(JSON.parse(bodies[1])).toEqual({ credential, holder_proof: null, face_photo: null })
+    expect(JSON.parse(bodies[1])).toEqual({ credential, holder_proof: null, face_photo: null, staff_card: null })
     expect(bodies.join()).not.toContain(Buffer.from(wallet.secretKey).toString("base64").slice(0, 100))
   })
 })

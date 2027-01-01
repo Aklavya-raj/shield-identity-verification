@@ -1,0 +1,275 @@
+{
+ "note": "Development run on SIMULATED validation sessions. Times are provisional. Not evidence that any strategy is better.",
+ "policy_version": "records_desk-3.6b4d114d",
+ "estimates_sha256": "895fd200653b95df61acc285f5e8e512da8ac2d75ccbe2ebcf70b0519bcb63f5",
+ "sessions_sha256": "82c8b7e92e51e26ea969c113f9fed548ffb461ad7e3a2072e1f2fcae17585bfd",
+ "ask_from": 0.0814,
+ "sessions": 1938,
+ "people": 231,
+ "for_reference": {
+  "no_optional_check": {
+   "genuine_sessions": 1639,
+   "genuine_asked": 0,
+   "prompts_per_100_genuine": 0.0,
+   "provisional_extra_seconds_mean": 0.0,
+   "provisional_extra_seconds_p95": 0.0,
+   "genuine_sent_to_review": 0,
+   "borrowed_wallet_caught": [
+    0,
+    70
+   ],
+   "relayed_request_caught": [
+    0,
+    52
+   ],
+   "first_check_asked": {},
+   "stopped_sessions": 177,
+   "stopped_results": {
+    "DENY": 140,
+    "REVIEW": 37
+   },
+   "checks_asked_after_a_required_check_did_not_pass": 0,
+   "grants_without_every_required_check": 0
+  },
+  "every_permitted_check": {
+   "genuine_sessions": 1639,
+   "genuine_asked": 1639,
+   "prompts_per_100_genuine": 217.9,
+   "provisional_extra_seconds_mean": 27.32,
+   "provisional_extra_seconds_p95": 59.06,
+   "genuine_sent_to_review": 707,
+   "borrowed_wallet_caught": [
+    70,
+    70
+   ],
+   "relayed_request_caught": [
+    52,
+    52
+   ],
+   "first_check_asked": {
+    "face_match": 1761
+   },
+   "stopped_sessions": 177,
+   "stopped_results": {
+    "DENY": 140,
+    "REVIEW": 37
+   },
+   "checks_asked_after_a_required_check_did_not_pass": 0,
+   "grants_without_every_required_check": 0
+  }
+ },
+ "strategies": {
+  "simple_rule": {
+   "fixed_order": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 223,
+    "prompts_per_100_genuine": 14.1,
+    "provisional_extra_seconds_mean": 0.82,
+    "provisional_extra_seconds_p95": 6.0,
+    "genuine_sent_to_review": 96,
+    "borrowed_wallet_caught": [
+     0,
+     70
+    ],
+    "relayed_request_caught": [
+     34,
+     52
+    ],
+    "first_check_asked": {
+     "face_match": 257
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   },
+   "rule_order": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 223,
+    "prompts_per_100_genuine": 14.3,
+    "provisional_extra_seconds_mean": 2.3,
+    "provisional_extra_seconds_p95": 17.94,
+    "genuine_sent_to_review": 3,
+    "borrowed_wallet_caught": [
+     0,
+     70
+    ],
+    "relayed_request_caught": [
+     34,
+     52
+    ],
+    "first_check_asked": {
+     "staff_card_check": 257
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   },
+   "information_gain": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 223,
+    "prompts_per_100_genuine": 14.1,
+    "provisional_extra_seconds_mean": 2.24,
+    "provisional_extra_seconds_p95": 17.51,
+    "genuine_sent_to_review": 3,
+    "borrowed_wallet_caught": [
+     0,
+     70
+    ],
+    "relayed_request_caught": [
+     34,
+     52
+    ],
+    "first_check_asked": {
+     "staff_card_check": 257
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   },
+   "gain_per_second": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 223,
+    "prompts_per_100_genuine": 14.1,
+    "provisional_extra_seconds_mean": 0.82,
+    "provisional_extra_seconds_p95": 6.0,
+    "genuine_sent_to_review": 96,
+    "borrowed_wallet_caught": [
+     0,
+     70
+    ],
+    "relayed_request_caught": [
+     34,
+     52
+    ],
+    "first_check_asked": {
+     "face_match": 257
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   }
+  },
+  "logistic_regression": {
+   "fixed_order": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 312,
+    "prompts_per_100_genuine": 19.8,
+    "provisional_extra_seconds_mean": 1.16,
+    "provisional_extra_seconds_p95": 6.48,
+    "genuine_sent_to_review": 134,
+    "borrowed_wallet_caught": [
+     5,
+     70
+    ],
+    "relayed_request_caught": [
+     37,
+     52
+    ],
+    "first_check_asked": {
+     "face_match": 354
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   },
+   "rule_order": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 312,
+    "prompts_per_100_genuine": 20.0,
+    "provisional_extra_seconds_mean": 3.19,
+    "provisional_extra_seconds_p95": 19.78,
+    "genuine_sent_to_review": 3,
+    "borrowed_wallet_caught": [
+     5,
+     70
+    ],
+    "relayed_request_caught": [
+     37,
+     52
+    ],
+    "first_check_asked": {
+     "staff_card_check": 354
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   },
+   "information_gain": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 312,
+    "prompts_per_100_genuine": 19.7,
+    "provisional_extra_seconds_mean": 3.12,
+    "provisional_extra_seconds_p95": 19.55,
+    "genuine_sent_to_review": 3,
+    "borrowed_wallet_caught": [
+     5,
+     70
+    ],
+    "relayed_request_caught": [
+     37,
+     52
+    ],
+    "first_check_asked": {
+     "staff_card_check": 354
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   },
+   "gain_per_second": {
+    "genuine_sessions": 1639,
+    "genuine_asked": 312,
+    "prompts_per_100_genuine": 19.8,
+    "provisional_extra_seconds_mean": 1.16,
+    "provisional_extra_seconds_p95": 6.48,
+    "genuine_sent_to_review": 134,
+    "borrowed_wallet_caught": [
+     5,
+     70
+    ],
+    "relayed_request_caught": [
+     37,
+     52
+    ],
+    "first_check_asked": {
+     "face_match": 354
+    },
+    "stopped_sessions": 177,
+    "stopped_results": {
+     "DENY": 140,
+     "REVIEW": 37
+    },
+    "checks_asked_after_a_required_check_did_not_pass": 0,
+    "grants_without_every_required_check": 0
+   }
+  }
+ }
+}

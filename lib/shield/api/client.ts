@@ -2,6 +2,7 @@
 
 import { z } from "zod"
 import {
+  adviceSchema,
   auditCheckSchema,
   auditEventSchema,
   challengeSchema,
@@ -19,6 +20,8 @@ import {
   verificationSessionSchema,
 } from "./types"
 import type {
+  Advice,
+  AdviceQuestion,
   AuditCheck,
   AuditEvent,
   Challenge,
@@ -34,6 +37,7 @@ import type {
   PublicKey,
   RevocationReason,
   SignedCredential,
+  StaffCard,
   Student,
   VerificationSession,
 } from "./types"
@@ -91,7 +95,10 @@ export interface ShieldClient {
     credential: SignedCredential,
     proof: HolderProof | null,
     photo?: string | null,
+    staffCard?: StaffCard | null,
   ): Promise<Decision>
+  /** Suggests an optional check. It cannot change a decision. */
+  advise(sessionId: string, credential: SignedCredential, question: AdviceQuestion): Promise<Advice>
   listAuditEvents(token: string, filter?: { limit?: number; before?: number }): Promise<AuditEvent[]>
   checkAuditLog(token: string): Promise<AuditCheck>
 }
@@ -230,13 +237,25 @@ export function createShieldClient(
     getVerification: (sessionId) => call(verificationSessionSchema, `/verification-sessions/${id(sessionId)}`),
     issueChallenge: (sessionId) =>
       call(challengeSchema, `/verification-sessions/${id(sessionId)}/challenges`, { method: "POST" }),
-    decide: (sessionId, { payload, signature }, proof, photo = null) =>
+    decide: (sessionId, { payload, signature }, proof, photo = null, staffCard = null) =>
       call(decisionSchema, `/verification-sessions/${id(sessionId)}/decision`, {
         method: "POST",
         body: {
           credential: { payload, signature },
           holder_proof: proof && { challenge_id: proof.challengeId, signature: toBase64(proof.signature) },
           face_photo: photo,
+          staff_card: staffCard,
+        },
+      }),
+    advise: (sessionId, { payload, signature }, { strategy, visit, photoTaken, staffCard }) =>
+      call(adviceSchema, `/verification-sessions/${id(sessionId)}/advice`, {
+        method: "POST",
+        body: {
+          credential: { payload, signature },
+          strategy,
+          visit,
+          photo_taken: photoTaken,
+          staff_card: staffCard,
         },
       }),
 

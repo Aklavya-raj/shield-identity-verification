@@ -2,7 +2,7 @@ import { useCallback, useState } from "react"
 import { describe } from "@/components/shield/shared"
 import { createShieldClient, ShieldApiError } from "@/lib/shield/api/client"
 import { proveHolder } from "@/lib/shield/holder-proof"
-import type { Challenge, Decision, HolderProof, SignedCredential } from "@/lib/shield/api/types"
+import type { Challenge, Decision, HolderProof, SignedCredential, StaffCard } from "@/lib/shield/api/types"
 import type { Wallet } from "@/lib/shield/wallet"
 
 const client = createShieldClient()
@@ -21,6 +21,9 @@ export interface HolderCheck {
   /** Optional photo of the person at the desk. Dropped once a decision is made. */
   photo: string | null
   setPhoto: (photo: string | null) => void
+  /** Optional: what staff saw on the person's university card. Dropped with the photo. */
+  staffCard: StaffCard | null
+  setStaffCard: (staffCard: StaffCard | null) => void
   /** Verifier: start a session for this credential and ask the holder to prove their key. */
   ask: (credential: SignedCredential) => Promise<void>
   /** Wallet: sign the request. */
@@ -37,6 +40,7 @@ export function useHolderCheck(): HolderCheck {
   const [state, setState] = useState<HolderCheckState>({ step: "idle" })
 
   const [photo, setPhoto] = useState<string | null>(null)
+  const [staffCard, setStaffCard] = useState<StaffCard | null>(null)
 
   const run = useCallback(async (action: () => Promise<HolderCheckState>): Promise<void> => {
     setState({ step: "working" })
@@ -54,8 +58,9 @@ export function useHolderCheck(): HolderCheck {
     credential: SignedCredential,
     proof: HolderProof | null,
   ): Promise<HolderCheckState> => {
-    const decision = await client.decide(sessionId, credential, proof, photo)
+    const decision = await client.decide(sessionId, credential, proof, photo, staffCard)
     setPhoto(null)
+    setStaffCard(null)
     return { step: "decided", decision, proof, credential }
   }
 
@@ -63,6 +68,8 @@ export function useHolderCheck(): HolderCheck {
     state,
     photo,
     setPhoto,
+    staffCard,
+    setStaffCard,
     ask: (credential) =>
       run(async () => {
         const session = await client.startVerification(VERIFIER_ID)
@@ -86,6 +93,7 @@ export function useHolderCheck(): HolderCheck {
     reset: useCallback(() => {
       setState({ step: "idle" })
       setPhoto(null)
+      setStaffCard(null)
     }, []),
   }
 }

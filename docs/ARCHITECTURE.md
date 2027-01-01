@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 29 December 2026, after Phase 6. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 1 January 2027, after Phase 9. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -59,6 +59,8 @@ research/face_comparison/       exists; pictures are not in Git
 research/simulation/            exists; the login dataset and sessions are not in Git
 research/risk_models/           exists; advice only, not connected to the service
 research/results/risk_models/   exists; tables and plots of Phase 8
+backend/advice/                 exists; orders permitted checks, decides nothing
+research/adaptive/              exists; estimates and development run of Phase 9
 research/benchmarks/            planned
 docs/                           exists
 ```

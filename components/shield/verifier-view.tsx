@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { describe, FIELD_STYLE, readable, Section, StateBadge } from "@/components/shield/shared"
 import FacePhoto from "@/components/shield/face-photo"
+import AdvicePanel from "@/components/shield/advice-panel"
 import type { HolderCheck } from "@/components/shield/use-holder-check"
 import { createShieldClient } from "@/lib/shield/api/client"
 import { parsePresented } from "@/lib/shield/wallet"
@@ -24,6 +25,8 @@ const CHECK_LABELS: Record<string, string> = {
   details_current: "Reference is up to date",
   holder_proof: "Holder proved their key",
   face_match: "Face matches the enrolled one (optional)",
+  staff_card_check: "Person matches their university card (optional)",
+  registered_phone_code: "Code sent to the registered phone (optional, not built)",
 }
 
 const OUTCOMES: Record<NonNullable<Decision["checks"]>[string], { label: string; style: string }> = {
@@ -197,6 +200,7 @@ export default function VerifierView({
       <div role="status" aria-label="Holder check" className="mb-6 text-sm">
         <HolderCheckResult holderCheck={holderCheck} />
       </div>
+      <AdvicePanel holderCheck={holderCheck} />
       {check && (
         <div className="mb-6 text-sm">
           <p className={`font-semibold ${check.valid ? "text-emerald-300" : "text-red-300"}`}>

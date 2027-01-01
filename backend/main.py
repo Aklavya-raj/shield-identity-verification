@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from backend.advice import ranking
 from backend.biometrics.face import FaceReader
 from backend.config import Settings
 from backend.database.engine import Database
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.database = database
     app.state.policy = policy
+    app.state.estimates = ranking.load()  # None if unusable: advice is optional
     app.state.face_reader = FaceReader(settings.face_models_path)
     app.state.issuer_sessions = IssuerSessions(settings)
     install_error_handlers(app)
