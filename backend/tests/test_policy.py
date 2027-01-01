@@ -83,6 +83,18 @@ def test_solver_catches_the_faulty_policy() -> None:
         engine.load(FAULTY)
 
 
+def test_the_faulty_policy_has_only_the_fault_it_names() -> None:
+    """Otherwise the control would not show what leaving out the holder's proof does."""
+    real = RECORDS_DESK.read_text().partition("policy records_desk")[2]
+    faulty = FAULTY.read_text().partition("policy faulty_control")[2]
+    without = "".join(
+        line for line in real.splitlines(True) if not line.startswith("rule holder_proof_missing")
+    )
+    assert faulty.strip() == without.replace(", holder_proof\n", "\n").strip()
+    broken = [f.property for f in engine.read(FAULTY).findings if f.status != "proved"]
+    assert broken == ["grant_needs_all_evidence", "failure_means_deny"]
+
+
 def test_no_answer_from_the_solver_is_not_a_proof() -> None:
     checked = engine.load(RECORDS_DESK)
     findings = prove(checked.policy, checked.machine, engine.REQUIRED, engine.OPTIONAL, 1)

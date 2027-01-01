@@ -1,14 +1,17 @@
 # DELIBERATELY WRONG. Used to show that the solver catches a dangerous policy.
-# holder_proof was left out, so a copied credential would be granted.
-# The service refuses to use this file.
+# The same as records_desk, but holder_proof was left out, so a copied credential
+# would be granted. The service refuses to use this file.
 
-policy faulty_control version 2
+policy faulty_control version 3
 
 compulsory format, trusted_issuer, issuer_signature, in_register,
            not_revoked, not_expired, details_current
 
-optional face_match
+# These may be left out. If one fails, a person looks, because each can be wrong.
+optional face_match, staff_card_check, registered_phone_code
 
-rule check_failed:      deny  when any compulsory is failed
-rule face_differs:      review when face_match is failed
-rule all_checks_passed: grant when every compulsory is passed
+rule check_failed:         deny   when any compulsory is failed
+rule face_differs:         review when face_match is failed
+rule card_differs:         review when staff_card_check is failed
+rule code_wrong:           review when registered_phone_code is failed
+rule all_checks_passed:    grant  when every compulsory is passed
