@@ -93,13 +93,18 @@ def install_trusted_key(path: Path, key: MLDSA65PublicKey) -> None:
     )
 
 
-def trusted_key(path: Path) -> MLDSA65PublicKey:
-    """The one issuer key the verifier accepts. Never read from a credential."""
+def installed_key(path: Path) -> MLDSA65PublicKey | None:
     try:
         key = serialization.load_pem_public_key(path.read_bytes())
     except (FileNotFoundError, ValueError):
-        key = None
-    if not isinstance(key, MLDSA65PublicKey):
+        return None
+    return key if isinstance(key, MLDSA65PublicKey) else None
+
+
+def trusted_key(path: Path) -> MLDSA65PublicKey:
+    """The one issuer key the verifier accepts. Never read from a credential."""
+    key = installed_key(path)
+    if key is None:
         raise ApiError(
             503, "trusted_issuer_missing", "The verifier has no trusted issuer key. See the README."
         )

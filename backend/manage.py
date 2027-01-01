@@ -18,9 +18,22 @@ from backend.seed import seed
 from backend.services import audit, issuer_auth, issuer_key
 
 
-def set_issuer_password(database: Database, settings: Settings) -> int:
+def set_issuer_password(
+    database: Database, settings: Settings, replace_issuer_key: bool = False
+) -> int:
     """Set the password. The first time, also create the issuer's signing key."""
     signer = None
+    if (
+        settings.trusted_issuer_path.exists()
+        and not settings.issuer_key_path.exists()
+        and not replace_issuer_key
+    ):
+        print(
+            f"The issuer's signing key is missing: {settings.issuer_key_path}\n"
+            "Put it back from a copy if you can. A new key makes every credential issued so far\n"
+            "invalid. To accept that, add --replace-issuer-key. Nothing was changed."
+        )
+        return 1
     if settings.issuer_key_path.exists():
         current = getpass.getpass("Current issuer password: ")
         signer = issuer_key.unlock(settings.issuer_key_path, current)
@@ -39,12 +52,14 @@ def set_issuer_password(database: Database, settings: Settings) -> int:
             if signer is None:
                 signer = issuer_key.create()
                 audit.record(session, now, "issuer_key_created", subject_id=signer.issuer_id)
+                print("Creating the issuer's signing key and installing its public half.")
+            # Last, so that a failure here also undoes the password change. The private key
+            # goes first: a public key that verifiers trust must never be without it.
+            issuer_key.save(settings.issuer_key_path, signer, password)
+            if issuer_key.installed_key(settings.trusted_issuer_path) != signer.key.public_key():
                 issuer_key.install_trusted_key(
                     settings.trusted_issuer_path, signer.key.public_key()
                 )
-                print("Created the issuer's signing key and installed its public half.")
-            # Last, so that a failure here also undoes the password change.
-            issuer_key.save(settings.issuer_key_path, signer, password)
     except ValueError as error:
         print(f"{error}. Nothing was changed.")
         return 1
@@ -109,6 +124,11 @@ def main() -> int:
         "--policy", type=Path, help="with check-policy: check this file instead of the one in use"
     )
     parser.add_argument(
+        "--replace-issuer-key",
+        action="store_true",
+        help="with set-issuer-password: if the signing key is lost, make a new one",
+    )
+    parser.add_argument(
         "--sign-in-minutes",
         type=int,
         choices=range(1, 31),
@@ -147,7 +167,7 @@ def main() -> int:
         return 1
 
     if command == "set-issuer-password":
-        return set_issuer_password(database, settings)
+        return set_issuer_password(database, settings, arguments.replace_issuer_key)
     if command == "check-audit":
         return check_audit(database)
     if command == "seed":

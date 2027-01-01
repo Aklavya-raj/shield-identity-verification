@@ -273,6 +273,52 @@ def test_changing_the_password_keeps_the_signing_key(
     assert settings.trusted_issuer_path.read_bytes() == trusted
 
 
+def test_a_lost_signing_key_is_replaced_only_on_request(
+    settings: Settings, signer: IssuerSigner, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    database = manage.Database(settings.database_path)
+    trusted = settings.trusted_issuer_path.read_bytes()
+    settings.issuer_key_path.unlink()
+    answer_prompts(monkeypatch)  # refused before any question
+    assert manage.set_issuer_password(database, settings) == 1
+    assert "--replace-issuer-key" in capsys.readouterr().out
+    assert settings.trusted_issuer_path.read_bytes() == trusted
+    assert not settings.issuer_key_path.exists()
+
+    answer_prompts(monkeypatch, "a new long password", "a new long password")
+    assert manage.set_issuer_password(database, settings, replace_issuer_key=True) == 0
+    database.engine.dispose()
+    new = issuer_key.unlock(settings.issuer_key_path, "a new long password")
+    assert new is not None and new.issuer_id != signer.issuer_id
+    assert issuer_key.trusted_key(settings.trusted_issuer_path) == new.key.public_key()
+
+
+def test_a_failed_key_installation_can_be_repeated(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stopped half way: no trusted key without its private half, and the password is unchanged."""
+    settings.issuer_key_path.unlink(missing_ok=True)
+    settings.trusted_issuer_path.unlink(missing_ok=True)
+    database = manage.Database(settings.database_path)
+
+    def full_disk(*_: object) -> None:
+        raise OSError("No space left on device")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(issuer_key, "install_trusted_key", full_disk)
+        answer_prompts(broken, "a new long password", "a new long password")
+        with pytest.raises(OSError):
+            manage.set_issuer_password(database, settings)
+    assert not settings.trusted_issuer_path.exists()
+
+    answer_prompts(monkeypatch, *["a new long password"] * 3)
+    assert manage.set_issuer_password(database, settings) == 0
+    database.engine.dispose()
+    signer = issuer_key.unlock(settings.issuer_key_path, "a new long password")
+    assert signer is not None
+    assert issuer_key.trusted_key(settings.trusted_issuer_path) == signer.key.public_key()
+
+
 def test_signing_key_is_forgotten_when_the_sign_in_ends(desk: Desk) -> None:
     sessions = desk.client.app.state.issuer_sessions  # type: ignore[attr-defined]
     token = desk.headers["Authorization"].removeprefix("Bearer ")
