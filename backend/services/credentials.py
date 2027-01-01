@@ -98,6 +98,12 @@ def get(session: Session, credential_id: str) -> Credential:
     return credential
 
 
+def any_signed(session: Session) -> bool:
+    """Whether a new issuer key would make any credential invalid."""
+    found = session.scalar(select(Credential.id).where(Credential.signature.is_not(None)).limit(1))
+    return found is not None
+
+
 def document_of(session: Session, credential_id: str) -> SignedDocument:
     """The signed credential, for handing to its holder."""
     credential = get(session, credential_id)

@@ -293,6 +293,21 @@ def test_a_lost_signing_key_is_replaced_only_on_request(
     assert issuer_key.trusted_key(settings.trusted_issuer_path) == new.key.public_key()
 
 
+def test_losing_both_key_files_does_not_replace_the_issuer_silently(
+    desk: Desk, settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The register still holds credentials that a new key would make invalid."""
+    desk.credential()
+    settings.issuer_key_path.unlink()
+    settings.trusted_issuer_path.unlink()
+    database = manage.Database(settings.database_path)
+    answer_prompts(monkeypatch)  # refused before any question
+    assert manage.set_issuer_password(database, settings) == 1
+    database.engine.dispose()
+    assert "--replace-issuer-key" in capsys.readouterr().out
+    assert not settings.trusted_issuer_path.exists()
+
+
 def test_a_failed_key_installation_can_be_repeated(
     settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:

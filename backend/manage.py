@@ -15,7 +15,7 @@ from backend.main import create_app
 from backend.policy import engine
 from backend.policy.language import PolicyError
 from backend.seed import seed
-from backend.services import audit, issuer_auth, issuer_key
+from backend.services import audit, credentials, issuer_auth, issuer_key
 
 
 def set_issuer_password(
@@ -23,11 +23,9 @@ def set_issuer_password(
 ) -> int:
     """Set the password. The first time, also create the issuer's signing key."""
     signer = None
-    if (
-        settings.trusted_issuer_path.exists()
-        and not settings.issuer_key_path.exists()
-        and not replace_issuer_key
-    ):
+    with database.reading() as session:
+        in_use = settings.trusted_issuer_path.exists() or credentials.any_signed(session)
+    if in_use and not settings.issuer_key_path.exists() and not replace_issuer_key:
         print(
             f"The issuer's signing key is missing: {settings.issuer_key_path}\n"
             "Put it back from a copy if you can. A new key makes every credential issued so far\n"
