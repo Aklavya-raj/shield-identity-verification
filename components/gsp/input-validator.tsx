@@ -259,7 +259,7 @@ export default function InputValidator({ onDataGenerated, onCardDetailsChange }:
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Aklavya Raj"
+              placeholder="e.g. Asha Example"
               className="w-full px-4 py-3 rounded-lg bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-all duration-300"
             />
           </div>
