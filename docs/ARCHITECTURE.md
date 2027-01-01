@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 1 January 2027, after Phase 12. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 1 January 2027, after Phase 13. Detailed diagrams are in `DIAGRAMS.md`. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 

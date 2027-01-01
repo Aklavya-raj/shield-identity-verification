@@ -29,7 +29,12 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `research/adaptive/README.md` | Adaptive checks: who decides, the four strategies, estimates, development results and limits |
 | `research/EXPERIMENT_REPORT.md` | Final comparison of the four strategies: plan, results, negative results, limits |
 | `research/benchmarks/README.md` | Measured computing times and memory; what is still assumed or pending |
-| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 11 |
+| `docs/COMPLETION_REPORT.md`, `docs/REQUIREMENTS.md` | Final review: every check run, unresolved issues, and what was promised against what exists |
+| `docs/INSTALL_MACOS.md`, `docs/USER_MANUAL.md`, `docs/API.md`, `docs/DIAGRAMS.md` | How to install and use it; the service's operations; diagrams. `test_documents.py` compares them with the code |
+| `docs/LIMITATIONS.md`, `docs/DEPENDENCIES.md` | Limits and future scope; licences and known security problems |
+| `docs/VIVA.md`, `docs/WEEKLY_PROGRESS.md`, `docs/PAPER_DRAFT.md` | Submission material. Keep names out of them |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; a ten-minute demonstration and the detailed demos |
+| `docs/MINOR_PROJECT.md` | The minor project's part of the old README |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
 ## Working rules
@@ -91,4 +96,4 @@ backend/.venv/bin/python -m research.risk_models.report --check   # repeat the P
 backend/.venv/bin/python -m research.experiments.compare --check   # repeat the Phase 12 numbers
 ```
 
-Database set-up commands are in `README.md`. After changing a model, add an Alembic migration; a test compares the two.
+Database set-up commands are in `docs/INSTALL_MACOS.md`. After changing a model, add an Alembic migration; a test compares the two.

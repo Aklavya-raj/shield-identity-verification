@@ -163,3 +163,17 @@ backend/.venv/bin/python -m research.experiments.compare           # also the 10
 | `results/simulation/TABLES.md` | Missing values and class sizes of the earlier simulated sessions |
 
 The earlier test people, whom Phase 8 had scored, give the same picture. They are in `TABLES.md` for comparison only.
+
+## Every experiment in this project
+
+| Experiment | Kind | Report | Tables and plots | Raw results | Check, no downloads needed |
+|---|---|---|---|---|---|
+| ML-KEM-768 messages | Measured | [Report](key_establishment/README.md) | In the report | [results.json](key_establishment/results.json) | `research.key_establishment.experiment`; overwrites the file |
+| Face comparison | Measured, rendered faces | [Report](face_comparison/README.md) | In the report | [results.json](face_comparison/results.json) | Needs the pictures: `research/face_comparison/evaluate.py` |
+| Simulated sessions | Simulated, from real login patterns | [Report](simulation/README.md) | [Tables](results/simulation/TABLES.md), [classes](results/simulation/classes.png) | [Summary](simulation/simulation_summary.json) | Needs the login data: `research/simulation/simulate.py` |
+| Risk models | Simulated | [Report](risk_models/README.md) | [Tables](results/risk_models/TABLES.md), [calibration](results/risk_models/calibration.png), [training](results/risk_models/training_curves.png), [importance](results/risk_models/feature_importance.png) | [metrics.json](results/risk_models/metrics.json), [comparison.csv](results/risk_models/comparison.csv) | `research.risk_models.report --check` |
+| Ranking, development run | Simulated | [Report](adaptive/README.md) | [Tables](results/adaptive/TABLES.md) | [metrics.json](results/adaptive/metrics.json) | `research.adaptive.evaluate --check` |
+| Computing times | Measured | [Report](benchmarks/README.md) | [Tables](results/benchmarks/TABLES.md), [latency](results/benchmarks/latency.png), [steps](results/benchmarks/session_steps.png), [timing model](results/benchmarks/timing_model.png) | [timings.csv](benchmarks/raw/timings.csv), [memory.csv](benchmarks/raw/memory.csv), [qr_scans.csv](benchmarks/raw/qr_scans.csv) | `research.benchmarks.analyse --check` |
+| The four strategies | Simulated | This page | [Tables](results/experiments/TABLES.md), [strategies](results/experiments/strategies.png), [ablations](results/experiments/ablations.png) | [Each session](results/experiments/each_session.csv.gz), [trials.csv](results/experiments/trials.csv), [live.csv](results/experiments/live.csv) | `research.experiments.compare --check` |
+
+Run each with `backend/.venv/bin/python -m`, or without `-m` for a file name. All were repeated on 1 January 2027; see the [completion report](../docs/COMPLETION_REPORT.md).

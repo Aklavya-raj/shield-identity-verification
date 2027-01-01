@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 12 complete, except for times that need a person: a real camera, and people's own time. **Next:** Phase 13, final review. Settle the open items at the end of this file first.
+**Current state:** all 13 phases are built and reviewed. Still missing: times and scans that need people, the face check on real people, and the university's report and slides. **Next:** the unresolved issues in `COMPLETION_REPORT.md`.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -18,7 +18,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 10 Benchmarking | 15–21 Feb | Computing and test-camera scans measured; people's times and a real camera pending | 1 Jan 2027 |
 | 11 QR and frontend | 22–28 Feb | Complete; tested with a video in place of the camera | 1 Jan 2027 |
 | 12 Experiments | 1–7 Mar | Complete, on simulated sessions with assumed times; no benefit from AI ranking | 1 Jan 2027 |
-| 13 Final review | 8–12 Mar | Not started | |
+| 13 Final review | 8–12 Mar | Complete; items that need people or a team decision are open | 1 Jan 2027 |
 
 ## Phase 1: 28 December 2026
 
@@ -562,7 +562,25 @@ B and C did the same in every session, and so did A and D. Asking everyone lets 
 
 **Still pending:** people's times, a real camera, how long a manual review takes, and the face check on real people.
 
-## Open items, not part of Phase 12
+## Phase 13: 1 January 2027
+
+**Done**
+- Compared the synopsis with the code: `REQUIREMENTS.md`. 15 requirements done, 5 partly, 3 changed, 2 submission items not done.
+- Ran every check again, also in a fresh copy and with the network blocked. Commands and results: `COMPLETION_REPORT.md`.
+- Wrote the installation guide, diagrams, API document, user manual, viva questions, weekly report, paper draft, limitations and licence list. The demo guide now starts with a ten-minute script.
+- Shortened the README. Its old part is now `MINOR_PROJECT.md`.
+- Added `test_documents.py`: links, API list, error codes, database diagram and requirement counts must match the code.
+
+**Found on the way**
+- The synopsis promised a neural network to estimate what each check is worth. The service uses counts instead, because no trained model did better. It also promised a second key as an extra check; the card check was built instead. Both are marked as changed.
+- Hypothesis, NetworkX, Plotly and Recharts were named in the synopsis and are not used by SHIELD.
+- Some packages have known security problems. Recorded in `DEPENDENCIES.md`, not fixed.
+- One form showed a team member's name as its example. Replaced.
+- All the work was done between 28 December and 1 January, so the weekly report does not spread it over later weeks.
+
+**Checkpoint met:** each finished requirement names a file, a test and its evidence. Unfinished ones are marked.
+
+## Open items
 
 - **Three issuer maintenance findings.** A review asked for these to be carried forward. Their text is not in this repository or in the review message, so they are **not listed here and not fixed**. They need to be added by whoever has them.
 - **Phase 7 fields, decided on 1 January 2027.** Image quality, scan retries, incomplete scans and a face score in each session are left out: without a real camera or real faces they would be invented, and adding them would reopen Phases 7 to 9. The missing-value report and class plots were added instead. The four fields are future work, once real scans exist.

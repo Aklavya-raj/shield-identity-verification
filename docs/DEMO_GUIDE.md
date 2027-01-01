@@ -1,4 +1,31 @@
-# Demonstrations for Phases 1 to 11
+# Demonstrations
+
+## A ten-minute demonstration
+
+**Before the audience arrives**
+
+- [ ] Build once: `npm run build`. Start `npm run backend` and `npm run start`. **Overview** says **Ready** and **11 of 11**.
+- [ ] Sign in on **Issuer** shortly before you start, because the sign-in lasts 30 minutes.
+- [ ] Turn Wi-Fi off. Everything must still work.
+- [ ] Try the camera in this room's light. Keep `npm run test:browser` results or a recording as a fallback, and say so if you use it.
+- [ ] Do not refresh the page during the demonstration. It empties the wallet.
+
+| Minutes | Show | Say |
+|---|---|---|
+| 0 to 1 | **Overview** | "A screenshot of an identity card looks the same as the card. We ask the person to prove that they hold the key." |
+| 1 to 3 | **Wallet:** create a key. **Issuer:** register `DEMO-LIVE`, issue a credential | "The university signs the credential with a post-quantum signature." |
+| 3 to 5 | **Wallet:** show as QR codes. **Verifier:** scan, then **Ask holder for proof**. **Wallet:** approve. Result: `GRANT` | "The codes prove nothing yet. The signed reply does." |
+| 5 to 6 | **Send the same reply again.** It is refused | "Each request works once." |
+| 6 to 7 | Copy the text from the verifier's box. Make a new wallet key and issue to a second student. Paste the first credential, ask for proof, approve. Result: `DENY` | "The copy is a genuine credential in the wrong hands." |
+| 7 to 8 | Terminal: `check-policy`, then the same with `--policy backend/policy/faulty_control.policy` | "We left out one rule on purpose, and the solver shows the attack it would allow." |
+| 8 to 9 | **Research** | "On simulated sessions, the AI ranking did no better than a hand-written rule. We report that." |
+| 9 to 10 | The limits on **Overview** | "A borrowed, unlocked wallet still passes. Real people and a real camera are not measured yet." |
+
+**If the camera fails,** choose **Show to verifier** on **Wallet** and continue.
+
+**Not rehearsed yet by the team.** The steps are tested automatically, but the times are an estimate.
+
+# Each demonstration in detail
 
 Use made-up details only. Set up the service first (see the README), then start both parts from the project folder:
 
