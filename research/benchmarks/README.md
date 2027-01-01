@@ -2,7 +2,7 @@
 
 **Question:** how long does SHIELD's own work take on this computer, and how much memory does it need?
 
-**Answer:** a whole session with every required check takes about **20 ms of computing** (95th percentile 41 ms). Adding a face photo makes it about 40 ms. Waiting at the desk will therefore depend almost entirely on **people**, whose time has **not been measured**.
+**Answer:** a whole session with every required check takes about **20 ms of computing** (95th percentile 41 ms). Adding a face photo makes it about 40 ms. Scanning the QR codes takes about **4.2 s** with a test camera. Waiting at the desk will therefore depend on scanning and on **people**, whose time has **not been measured**.
 
 This measures the SHIELD application. The published `pqc-js-benchmarks` repository is separate and was not changed.
 
@@ -35,8 +35,12 @@ Apple M1, 8 GB, mains power, Python 3.14.7, Node.js 26.1.0. 8 runs, 14,304 measu
 |---|---|
 | Computing | **Measured** here |
 | People: approving, showing a card, having a photo taken | **Assumed**, from the simulator. Not in any table here |
-| Camera delay | **Pending.** Needs a person |
-| QR scanning | **Pending.** The reader is built in Phase 11; measure it then |
+| QR scanning | **Measured with a test camera:** 20 scans of 13 codes, median 4.2 s. A video of the codes replaced the camera |
+| Real camera: opening it, and reading codes that a person holds up | **Pending.** Needs a person |
+
+The scan time is mostly our choice: 13 codes shown for 350 ms each. Looking for a code in one picture takes 31 ms. Every test scan started at the first code with perfect pictures, so a real scan will be slower.
+
+**To time a real camera,** follow demo 10 in `docs/DEMO_GUIDE.md` about 20 times and choose **Save the times**. To repeat the test-camera timings: `npm run build`, then `npm run test:browser -- --timings 20`.
 
 "Whole session" means every request from start to decision with no pause. It is not the time a student would wait.
 
@@ -72,6 +76,7 @@ backend/.venv/bin/python -m research.adaptive.evaluate
 
 | Raw file | Contents |
 |---|---|
+| `raw/qr_scans.csv` | Every test-camera scan: time to open, to the first code and to the last, pictures searched, repeats |
 | `raw/timings.csv` | Every trial: run, operation, size (bytes or pixels), warm-up, milliseconds, right answer |
 | `raw/memory.csv` | Resident memory in megabytes, or the peak where the name says so |
 | `raw/environment.json` | Hardware, versions, power, and the load before each run |

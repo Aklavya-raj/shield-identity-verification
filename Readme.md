@@ -8,15 +8,15 @@ B.Tech Computer Science major project, December 2026 to March 2027. It is an **a
 
 ## How it works
 
-1. **The issuer** signs a credential with ML-DSA-65, a post-quantum signature.
-2. **The verifier** checks the signature, expiry and revocation, then sends a fresh request that lasts 60 seconds.
+1. **The issuer** signs a credential with ML-DSA-65, a post-quantum signature. The student's wallet shows it as a loop of about 13 QR codes.
+2. **The verifier** scans the codes, checks the signature, expiry and revocation, then sends a fresh request that lasts 60 seconds.
 3. **The student's wallet** signs that request with its own key.
 4. **A small policy** decides. The Z3 solver proves its main rules each time the service starts, and the service does not start without that proof.
 
 | Situation | Decision |
 |---|---|
 | Good credential, and the holder proves their key | `GRANT` |
-| Copied credential shown from another wallet | `DENY` |
+| Copied QR codes or credential shown from another wallet | `DENY` |
 | Expired, revoked or altered credential | `DENY` |
 | No reply from the holder | `REVIEW` |
 | Optional face or card check finds a different person | `REVIEW` |
@@ -28,16 +28,16 @@ Everything runs on one computer, with no paid services. The service listens only
 
 | Phase | State |
 |---|---|
-| 1 to 10: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models, adaptive checks, benchmarks | Built |
-| 11 to 13: QR and screens, experiments, final review | Planned |
+| 1 to 11: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models, adaptive checks, benchmarks, QR codes and screens | Built |
+| 12 and 13: experiments, final review | Planned |
 
-The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs the time people take, and Phases 11 and 12.
+The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs the time people take, and Phase 12.
 
 ## Measured so far
 
 | What | Result |
 |---|---|
-| Automatic tests | 406 backend and 171 frontend tests pass |
+| Automatic tests | 407 backend tests, 179 frontend tests and 82 checks in a browser pass |
 | Policy | All 11 rules proved. A policy made wrong on purpose is caught |
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
@@ -45,6 +45,7 @@ The research question, whether SHIELD can reduce waiting time and prompts withou
 | Risk models, on 132 of those attacks | **No trained model beats a two-condition rule** at thresholds matched to its false alarm rate (a comparison added after earlier use of the test set). The rule finds 48 of 57 relayed requests and none of 75 borrowed wallets |
 | Adaptive checks, development run on simulated sessions | No grant without every required check in ten runs. The four orders gave only two different behaviours, and **information gain did no better than a short hand-written rule**. Times are provisional |
 | Speed on an Apple M1 | A whole session takes about 20 ms of computing, or 40 ms with a face photo. **Time taken by people is not measured** |
+| Scanning the QR codes | About 4.2 s for 13 codes, over 20 scans. A video replaced the camera, so **a real camera is not measured** |
 
 ## Main limits
 
@@ -77,7 +78,7 @@ Follow the [setup steps](#shield-local-service), then the [demo guide](docs/DEMO
 
 # The minor project: GSP Security Platform
 
-SHIELD grew out of this earlier app, which is still included. It is a browser demonstration of hashing, post-quantum signatures and an identity card. Its **Identity Register** tab is the SHIELD part.
+SHIELD grew out of this earlier app, which is still included. It is a browser demonstration of hashing, post-quantum signatures and an identity card. Its tabs are under **Earlier project** in the app; the other screens are SHIELD.
 
 ## 📋 Table of Contents
 
@@ -119,7 +120,7 @@ The **GSP Security Platform** is a client-side Next.js 16 (App Router) web appli
 | 🪪 **7-Layer Identity Mode** | Optional opt-in toggle. SHA3-512 biometric binding, HMAC-SHA3 sovereign root key, time-evolving salt, namespace binding, Base32-Crockford + CRC16 human-safe ID. |
 | 📱 **QR Generator** | H-level error-correction QR code (`qrcode.react`) encoding passport metadata; the code is not signed, and the app says that it is not verified. |
 | 🆔 **ID Card Designer** | Visual GSP card with biometric photo, GSP ID, masked Aadhaar, validity dates, and embedded QR. Print/Download and JSON export supported. |
-| 📊 **Security Dashboard** | For display only: the entropy figure is random, and the trends and component status are fixed text. |
+| 📊 **Session Summary** | Counts the steps recorded on the page since it was opened. |
 | 🗂️ **Audit Trail** | Append-only, color-coded reverse-chronological event timeline. Events: `INPUT_VALIDATION`, `BIOMETRIC_CAPTURE`, `ENCRYPTION_STAGE`, `QR_GENERATION`, `PQC_*`. Accessible via `window.__GSP_AUDIT__`. |
 | 📄 **Mentor Report** | 7-item pipeline completeness checklist with PDF export (jsPDF) and JSON export. |
 | 🔬 **Stage Inspector** | Per-stage Copy / Trace / Provenance actions; SIM vs REAL badge; timestamp and provenance metadata per stage. |
@@ -452,6 +453,7 @@ Open the **Identity Register** tab and sign in with the issuer password. Stop ei
 
 ```bash
 npm run test:backend                                  # backend tests
+npm run test:browser                                  # whole workflow in headless Chrome, after npm run build
 backend/.venv/bin/python -m backend.manage check-audit  # check the audit log's links
 backend/.venv/bin/python -m backend.manage check-policy # prove the decision rules with Z3
 backend/.venv/bin/python -m backend.manage fetch-face-models # once, needs the internet: for the optional face check
@@ -509,8 +511,8 @@ Follow this step-by-step sequence to generate a complete GSP passport:
 2. In the ML-DSA-65 panel: generate a keypair, sign the GSP ID, verify or tamper
 3. In the ML-KEM-768 panel: generate a keypair, encapsulate and decapsulate a shared secret
 
-### Dashboard (Always Visible)
-The **Security Dashboard** tab shows live stats and system component status. The **Mentor Checklist** below it can be exported as **PDF** or **JSON**.
+### Session Summary
+The **Session Summary** tab counts the steps recorded on the page. The **Mentor Checklist** below it can be exported as **PDF** or **JSON**.
 
 ---
 
@@ -518,7 +520,7 @@ The **Security Dashboard** tab shows live stats and system component status. The
 
 | Component | File | Description |
 |---|---|---|
-| `SecurityDashboard` | `security-dashboard.tsx` | Stats grid (ops, success rate, entropy, sessions) + system status grid |
+| `SecurityDashboard` | `security-dashboard.tsx` | Counts of steps recorded and successful |
 | `InputValidator` | `input-validator.tsx` | Validates Aadhaar / PAN / DOB / Email / Phone; SHA-256 hash output; input masking |
 | `BiometricCapture` | `biometric-capture.tsx` | Live webcam feed + CSS scan overlay; SHA-256 hash of captured JPEG frame |
 | `EncryptionPipeline` | `encryption-pipeline.tsx` | Animated 5-stage pipeline; SIM / REAL modes; 7-layer toggle; Stage Inspector |

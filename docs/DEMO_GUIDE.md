@@ -1,4 +1,4 @@
-# Demonstrations for Phases 1 to 9
+# Demonstrations for Phases 1 to 11
 
 Use made-up details only. Set up the service first (see the README), then start both parts from the project folder:
 
@@ -7,7 +7,7 @@ npm run backend     # window 1
 npm run dev         # window 2, then open http://localhost:3000
 ```
 
-Demos 1 to 4 use the **Identity Register** tab. Sign in with the issuer password.
+Demos 1 to 4, 6, 8 and 9 use the **Identity Register** tab, which puts every role on one page. Sign in with the issuer password.
 
 ## Phase 1: one record through the old app
 
@@ -56,7 +56,7 @@ Expired and wrongly signed credentials are easier to show with the tests: `npm r
 
 ## Demo 5: two people, two IDs, and an encrypted message
 
-This uses the older tabs and does not need the service.
+This uses the older tabs, under **Earlier project**, and does not need the service.
 
 1. In **Input Validator**, enter `999941057058` and generate the hash. In **Encryption Pipeline**, tick both boxes and run it. Note the GSP ID.
 2. Repeat with `234567890124`. The ID is different. Before Phase 3 it was the same for everyone with the same role and region.
@@ -107,6 +107,25 @@ Install the models and the rendered faces first; see `research/face_comparison/R
 
 **Point:** the advice only orders checks that the policy permits. The policy decides, and the required checks always apply.
 
+## Demo 10: scan a credential, and fail to copy one
+
+Two devices are not needed: save the codes as pictures, or point a phone photo or video of them at the camera.
+
+1. On **Issuer**, sign in and register a student. On **Wallet**, create a key. Back on **Issuer**, open the student and issue the credential.
+2. On **Wallet**, choose **Show as QR codes** and film the whole loop with a phone.
+3. On **Verifier**, choose **Scan with the camera** and hold the phone's video up to it. The numbers light up as codes are read. At the end it says "Nothing is verified yet".
+4. Choose **Ask holder for proof**, then **Approve and sign** on **Wallet**. The decision on **Verifier** is `GRANT`.
+5. **Incomplete scan:** on **Wallet**, tick **Demonstration: leave out the last code** and film again. The scan names the missing code, gives up after 30 seconds and passes nothing on.
+6. **Copied codes:** on **Wallet**, make a new key, then register and issue to a second student. This wallet is now somebody else's. Scan the first video again and ask for proof. With no reply the decision is `REVIEW`; if this wallet approves, it is `DENY`.
+7. **No camera:** refuse the camera permission. The page offers video or picture files, or pasting the text.
+
+**Point:** the codes only carry the credential. A copy carries it just as well, and still cannot pass.
+
+**To time a real camera:** do step 3 about 20 times, then choose **Save the times**. The file holds only times.
+
 ## Automatic checks
+
+`npm run test:browser` runs demo 10 and opens every screen, with a video in place of the camera.
+
 
 `backend/tests/test_demonstrations.py` covers the service's part of demos 1 to 3, including running `seed` again after a correction. `test_signed_credentials.py` covers demo 4. `test/pipeline.test.ts` and `test/key-establishment.test.ts` cover the logic in demo 5. `test_verification.py` covers demo 6, `test_policy.py` demo 7, `test_face.py` demo 8 and `test_advice.py` demo 9. Run it with `npm run test:backend`. Clearing the screen at expiry was checked in a browser and has no automatic test.

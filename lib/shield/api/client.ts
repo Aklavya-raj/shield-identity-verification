@@ -14,6 +14,7 @@ import {
   faceStatusSchema,
   healthSchema,
   issuerTokenSchema,
+  policySchema,
   publicKeySchema,
   signedCredentialSchema,
   studentSchema,
@@ -34,6 +35,7 @@ import type {
   Health,
   HolderProof,
   IssuerToken,
+  PolicyInfo,
   PublicKey,
   RevocationReason,
   SignedCredential,
@@ -68,6 +70,8 @@ interface RequestOptions {
 
 export interface ShieldClient {
   health(): Promise<Health>
+  /** The rules in use. They can only be read. */
+  policy(): Promise<PolicyInfo>
   signIn(password: string): Promise<IssuerToken>
   signOut(token: string): Promise<void>
   registerStudent(token: string, student: { reference: string; displayName: string }): Promise<Student>
@@ -175,6 +179,7 @@ export function createShieldClient(
 
   return {
     health: () => call(healthSchema, "/health", { accept: [503] }),
+    policy: () => call(policySchema, "/policy"),
     signIn: (password) => call(issuerTokenSchema, "/issuer/session", { method: "POST", body: { password } }),
     signOut: async (token) => {
       await send("/issuer/session", { method: "DELETE", token })

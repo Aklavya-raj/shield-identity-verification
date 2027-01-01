@@ -124,6 +124,20 @@ class AdviceOut(ResponseModel):
     policy_version: str
 
 
+class FindingOut(ResponseModel):
+    statement: str
+    status: Literal["proved", "violated", "inconclusive"]
+
+
+class PolicyOut(ResponseModel):
+    version: str
+    text: str
+    required: list[str]
+    optional: list[str]
+    states: int
+    findings: list[FindingOut]
+
+
 class AuditEventOut(ResponseModel):
     sequence: int
     occurred_at: AwareDatetime

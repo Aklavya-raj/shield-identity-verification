@@ -19,7 +19,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `docs/PROGRESS.md` | What is done, with evidence, and what is next |
 | `docs/FINAL_IMPLEMENTATION_PLAN.md` | 13 phases, dates, checkpoints, open decisions |
 | `docs/ARCHITECTURE.md` | SHIELD design (mostly planned) |
-| `docs/CREDENTIAL_FORMAT.md` | What the issuer signs, how it is checked, and the trust assumptions |
+| `docs/CREDENTIAL_FORMAT.md` | What the issuer signs, how it is checked, the QR codes, and the trust assumptions |
 | `docs/POLICY.md` | The decision rules, what Z3 proves, and what it does not |
 | `docs/CURRENT_PROJECT_AUDIT.md` | What the minor project really does; defects D1 to D19 |
 | `research/key_establishment/README.md` | ML-KEM-768 experiment: method, results and limits |
@@ -28,7 +28,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `research/risk_models/README.md` | Risk models: question, method, results, limits; the command that repeats the report |
 | `research/adaptive/README.md` | Adaptive checks: who decides, the four strategies, estimates, development results and limits |
 | `research/benchmarks/README.md` | Measured computing times and memory; what is still assumed or pending |
-| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 9 |
+| `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 11 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 
 ## Working rules
@@ -83,6 +83,7 @@ npx tsc --noEmit       # typecheck
 npm run build          # production build
 npm run lint           # ESLint: 0 errors expected, warnings remain in older code
 npm run test:backend   # backend tests
+npm run test:browser   # whole workflow in headless Chrome; build first, ports 3000 and 8000 free
 npm run backend        # local service on 127.0.0.1:8000
 backend/.venv/bin/python -m backend.manage check-policy   # prove the policy with Z3
 backend/.venv/bin/python -m research.risk_models.report --check   # repeat the Phase 8 numbers

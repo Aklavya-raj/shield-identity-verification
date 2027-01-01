@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useEffect, useRef } from "react"
-import { motion } from "framer-motion"
+import { motion, MotionConfig } from "framer-motion"
 import SecurityDashboard from "@/components/gsp/security-dashboard"
 import InputValidator from "@/components/gsp/input-validator"
 import BiometricCapture from "@/components/gsp/biometric-capture"
@@ -12,7 +12,11 @@ import MentorReport from "@/components/gsp/mentor-report"
 import IDCard from "@/components/gsp/id-card"
 import IdentitySlide from "@/components/gsp/identity-slide"
 import PqcLayer from "@/components/gsp/pqc-layer"
+import Overview from "@/components/shield/overview"
+import PolicyView from "@/components/shield/policy-view"
 import RegisterPanel from "@/components/shield/register-panel"
+import type { RegisterScreen } from "@/components/shield/register-panel"
+import ResearchView from "@/components/shield/research-view"
 import type { IssuerToken } from "@/lib/shield/api/types"
 import type { Wallet } from "@/lib/shield/wallet"
 import type {
@@ -26,8 +30,38 @@ import type {
   StageStatus,
 } from "@/lib/types"
 
-export default function GSPPage() {
-  const [activeTab, setActiveTab] = useState("dashboard")
+const SHIELD_TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "issuer", label: "Issuer" },
+  { id: "wallet", label: "Wallet" },
+  { id: "verifier", label: "Verifier" },
+  { id: "policy", label: "Policy" },
+  { id: "audit-log", label: "Audit log" },
+  { id: "research", label: "Research" },
+  { id: "register", label: "Identity Register" },
+]
+
+const EARLIER_TABS = [
+  { id: "dashboard", label: "Session Summary" },
+  { id: "input", label: "Input Validator" },
+  { id: "biometric", label: "Biometric Capture" },
+  { id: "pipeline", label: "Encryption Pipeline" },
+  { id: "id", label: "ID Design" },
+  { id: "qr", label: "QR Generator" },
+  { id: "audit", label: "Audit Trail" },
+  { id: "pqc", label: "PQC Layer" },
+]
+
+const REGISTER_SCREENS: Record<string, RegisterScreen> = {
+  issuer: "issuer",
+  wallet: "wallet",
+  verifier: "verifier",
+  "audit-log": "audit",
+  register: "all",
+}
+
+export default function ShieldPage() {
+  const [activeTab, setActiveTab] = useState("overview")
   const [gspData, setGspData] = useState<GspData | null>(null)
   const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([])
   const [biometricData, setBiometricData] = useState<BiometricData | null>(null)
@@ -42,18 +76,6 @@ export default function GSPPage() {
   const [wallet, setWallet] = useState<Wallet | null>(null)
   // Monotonic counter so log ids stay unique even when several logs share a millisecond
   const logSeq = useRef(0)
-
-  const tabs = [
-    { id: "dashboard", label: "Security Dashboard" },
-    { id: "input", label: "Input Validator" },
-    { id: "biometric", label: "Biometric Capture" },
-    { id: "pipeline", label: "Encryption Pipeline" },
-    { id: "id", label: "ID Design" },
-    { id: "qr", label: "QR Generator" },
-    { id: "audit", label: "Audit Trail" },
-    { id: "pqc", label: "⚛ PQC Layer" },
-    { id: "register", label: "Identity Register" },
-  ]
 
   const handleAddLog = useCallback((log: NewAuditLog) => {
     logSeq.current += 1
@@ -76,66 +98,46 @@ export default function GSPPage() {
     window.__GSP_AUDIT__ = auditLog
   }, [auditLog])
 
+  const tabButton = ({ id, label }: { id: string; label: string }) => (
+    <button
+      key={id}
+      type="button"
+      aria-current={activeTab === id ? "page" : undefined}
+      onClick={() => setActiveTab(id)}
+      className={`rounded-lg px-4 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+        activeTab === id ? "bg-cyan-700 text-white" : "border border-slate-700 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300"
+      }`}
+    >
+      {label}
+    </button>
+  )
+
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 overflow-hidden">
-      {/* Animated background grid */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(99,102,241,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.1)_1px,transparent_1px)] bg-[size:50px_50px]" />
-      </div>
+    <MotionConfig reducedMotion="user">
+    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <header className="mb-8">
+          <h1 className="mb-1 text-4xl font-bold text-white">SHIELD</h1>
+          <p className="text-slate-400">Layered Identity Verification Framework for Secure Digital Identity Management</p>
+        </header>
 
-      {/* Cyberpunk accent lines */}
-      <div className="fixed top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-50" />
-      <div className="fixed bottom-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-purple-500 to-transparent opacity-30" />
+        <nav aria-label="SHIELD" className="mb-3 flex flex-wrap gap-2">
+          {SHIELD_TABS.map(tabButton)}
+        </nav>
+        <details className="mb-8 text-sm" open={EARLIER_TABS.some((tab) => tab.id === activeTab) || undefined}>
+          <summary className="cursor-pointer text-slate-400">Earlier project: GSP Security Platform</summary>
+          <nav aria-label="Earlier project" className="mt-3 flex flex-wrap gap-2">
+            {EARLIER_TABS.map(tabButton)}
+          </nav>
+        </details>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 py-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-12"
-        >
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-5xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent mb-2">
-                GSP Security Platform
-              </h1>
-              <p className="text-slate-400 text-lg">Military-grade encryption & biometric verification</p>
-            </div>
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-              className="w-16 h-16 rounded-full border-2 border-cyan-500 border-t-transparent"
-            />
-          </div>
-        </motion.div>
-
-        {/* Tab Navigation */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mb-8 flex flex-wrap gap-2 p-4 backdrop-blur-xl bg-white/5 rounded-2xl border border-cyan-500/20"
-        >
-          {tabs.map((tab, index) => (
-            <motion.button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.05 }}
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
-                activeTab === tab.id
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
-                  : "text-slate-300 hover:text-cyan-400 border border-slate-700 hover:border-cyan-500/50"
-              }`}
-            >
-              {tab.label}
-            </motion.button>
-          ))}
-        </motion.div>
+        <RegisterPanel
+          screen={REGISTER_SCREENS[activeTab] ?? null}
+          issuerSession={issuerSession}
+          onIssuerSessionChange={setIssuerSession}
+          wallet={wallet}
+          onWalletChange={setWallet}
+        />
 
         {/* Content Area */}
         <motion.div
@@ -145,6 +147,9 @@ export default function GSPPage() {
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.3 }}
         >
+          {activeTab === "overview" && <Overview />}
+          {activeTab === "policy" && <PolicyView />}
+          {activeTab === "research" && <ResearchView />}
           {activeTab === "dashboard" && <SecurityDashboard gspData={gspData} auditLog={auditLog} />}
           {activeTab === "input" && (
             <InputValidator
@@ -200,7 +205,7 @@ export default function GSPPage() {
           )}
           {activeTab === "dashboard" && <div className="mt-6"><MentorReport pipelineOutputs={pipelineOutputs} auditLog={auditLog} gspData={gspData} /></div>}
           {activeTab === "id" && (
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid gap-6 lg:grid-cols-2">
               <div>
                 <IdentitySlide />
               </div>
@@ -225,14 +230,6 @@ export default function GSPPage() {
             />
           )}
           {activeTab === "audit" && <SecurityAuditTrail logs={auditLog} />}
-          {activeTab === "register" && (
-            <RegisterPanel
-              issuerSession={issuerSession}
-              onIssuerSessionChange={setIssuerSession}
-              wallet={wallet}
-              onWalletChange={setWallet}
-            />
-          )}
           {activeTab === "pqc" && (
             <PqcLayer
               gspData={{
@@ -246,5 +243,6 @@ export default function GSPPage() {
         </motion.div>
       </div>
     </main>
+    </MotionConfig>
   )
 }

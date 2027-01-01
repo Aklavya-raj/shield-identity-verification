@@ -1,5 +1,5 @@
 {
- "note": "Measured on one computer. Nobody was waited for: no person, camera or QR time is included.",
+ "note": "Measured on one computer. Nobody was waited for: no person or real camera is included.",
  "trials": 14304,
  "failures": 0,
  "operations": {
@@ -954,9 +954,31 @@
   "face_match": 19.04,
   "staff_card_check": 0.0
  },
+ "qr_scans": {
+  "note": "A video of the codes replaced the camera, so the pictures were perfect and every scan started at the first code.",
+  "scans": 20,
+  "codes": [
+   13
+  ],
+  "milliseconds_per_code_shown": 350,
+  "scan_ms": {
+   "median": 4162.3,
+   "lowest": 4124.9,
+   "highest": 4203.5
+  },
+  "search_one_picture_ms": {
+   "median": 31.3,
+   "lowest": 31.0,
+   "highest": 31.5
+  },
+  "pictures_searched": {
+   "median": 60.0,
+   "lowest": 59.0,
+   "highest": 61.0
+  }
+ },
  "pending": {
-  "qr_scanning": "QR scanning: the reader is built in Phase 11.",
-  "camera_delay": "Camera delay: needs a person in front of a camera.",
+  "real_camera": "A real camera: how long it takes to open, and to read codes that a person holds up.",
   "people": "People: how long they take to reply, show a card or have a photo taken."
  }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
+import QrPresenter from "@/components/shield/qr-presenter"
 import { readable, Section } from "@/components/shield/shared"
 import type { HolderCheck } from "@/components/shield/use-holder-check"
 import { createWallet, readFields } from "@/lib/shield/wallet"
@@ -90,6 +91,9 @@ export default function WalletView({
           {!credential && <p className="mt-2 text-slate-400">This wallet has no credential, so it cannot sign.</p>}
         </div>
       )}
+      {holderCheck.state.step === "decided" && holderCheck.state.proof && (
+        <p className="mt-4 text-sm">Your reply was sent. The verifier sees the decision.</p>
+      )}
       {wallet && !credential && (
         <p className="mt-4 text-sm">No credential yet. The issuer can now issue one to this wallet.</p>
       )}
@@ -107,9 +111,15 @@ export default function WalletView({
             <dt className="text-slate-400">Issuer</dt>
             <dd className="font-mono text-xs break-all">{fields.issuer_id}</dd>
           </dl>
-          <Button size="sm" className="mt-4" onClick={() => onPresent(credential)}>
-            Show to verifier
-          </Button>
+          <div className="mt-4 flex flex-wrap items-start gap-3">
+            <Button size="sm" onClick={() => onPresent(credential)}>
+              Show to verifier
+            </Button>
+            <QrPresenter key={credential.signature} credential={credential} />
+          </div>
+          <p className="mt-2 text-xs text-slate-400">
+            &ldquo;Show to verifier&rdquo; copies the credential to the verifier on this page, without a camera.
+          </p>
         </div>
       )}
     </Section>

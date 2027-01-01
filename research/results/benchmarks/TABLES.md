@@ -1,6 +1,6 @@
 # Phase 10: how long SHIELD takes on one computer
 
-**Computing time only.** No person, camera or QR scan is included. Made by `research/benchmarks/analyse.py` from the raw timings.
+**No person or real camera is included.** Made by `research/benchmarks/analyse.py` from the raw timings.
 
 Apple M1, 8 GB, Python 3.14.7, Node.js 26.1.0, AC Power. 8 runs, 14,304 measured trials, 0 failures.
 
@@ -88,8 +88,17 @@ Fitted on runs 1 to 5, tested on the later runs. The loss is the pinball loss in
 | Whole session, with a face photo | P50 | 3.3049 | 3.4639 | 3.2993 | 55% |
 | Whole session, with a face photo | P95 | 1.1893 | 1.2109 | 1.2196 | 98% |
 
+## Scanning the QR codes, with a test camera
+
+20 complete scans of 13 codes in headless Chrome. A video of the codes replaced the camera, so the pictures were perfect and every scan started at the first code. Each code was shown for 350 ms, as in the wallet, and that sets most of the time. With this few scans no 95th percentile is given.
+
+| | Median | Lowest | Highest |
+|---|---|---|---|
+| From the first code to the last | 4,162 ms | 4,125 ms | 4,204 ms |
+| Look for a code in one picture | 31 ms | 31 ms | 32 ms |
+| Pictures searched for one scan | 60 | 59 | 61 |
+
 ## Not measured
 
-- QR scanning: the reader is built in Phase 11.
-- Camera delay: needs a person in front of a camera.
+- A real camera: how long it takes to open, and to read codes that a person holds up.
 - People: how long they take to reply, show a card or have a photo taken.

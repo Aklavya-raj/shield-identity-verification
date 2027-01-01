@@ -303,3 +303,13 @@ def test_version_names_the_exact_text() -> None:
     assert original.version.startswith("records_desk-3.")
     assert original.version != changed.version
     assert len(original.version) <= 40  # the column's size
+
+
+def test_the_service_shows_the_policy_it_uses_and_no_way_to_change_it(client) -> None:
+    shown = client.get("/policy").json()
+    used = engine.load(RECORDS_DESK)
+    assert (shown["version"], shown["text"]) == (used.version, used.text)
+    assert (shown["required"], shown["optional"]) == (list(engine.REQUIRED), list(engine.OPTIONAL))
+    assert [f["status"] for f in shown["findings"]] == ["proved"] * len(used.findings)
+    for method in ("POST", "PUT", "PATCH", "DELETE"):
+        assert client.request(method, "/policy").status_code == 405

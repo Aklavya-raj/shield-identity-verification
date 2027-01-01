@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 1 January 2027, after Phase 10. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 1 January 2027, after Phase 11. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -42,14 +42,14 @@ flowchart TD
 Folders are created in the phase that first needs them.
 
 ```text
-app/page.tsx                    exists
-app/issuer|wallet|verifier/     planned
+app/page.tsx                    exists; one page, so the wallet is not lost between screens
 components/gsp|ui/              exists, reused
-components/shield/              exists (issuer, wallet and verifier views)
+components/shield/              exists (overview, issuer, wallet, verifier, policy and research screens)
 lib/crypto|identity|pipeline|pqc.ts   exists
 lib/shield/api/, wallet.ts, holder-proof.ts, key-establishment.ts   exists
 lib/page-secrets.ts             exists
-lib/shield/qr/                  planned
+lib/shield/qr/                  exists; splits a credential over QR codes and joins it again
+test/browser/                   exists; the whole workflow in headless Chrome
 backend/main.py, manage.py, requirements.txt   exists
 backend/database|routes|services|schemas|tests/   exists
 backend/policy/                 exists

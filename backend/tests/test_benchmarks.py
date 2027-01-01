@@ -90,8 +90,16 @@ def test_the_timing_model_never_sees_the_held_out_runs() -> None:
 
 
 def test_nothing_unmeasured_is_given_a_number(results) -> None:
-    assert set(results["pending"]) == {"qr_scanning", "camera_delay", "people"}
+    assert set(results["pending"]) == {"real_camera", "people"}
     assert not any("qr" in name or "camera" in name for name in results["operations"])
+    # Scans were timed with a test camera, and the result says so.
+    assert "replaced the camera" in results["qr_scans"]["note"]
+    with (run.RAW / "qr_scans.csv").open(newline="") as file:
+        scans = list(csv.DictReader(file))
+    assert len(scans) == results["qr_scans"]["scans"] >= 20
+    assert {row["source"] for row in scans} == {"camera"}
+    # No scan can be faster than the codes are shown.
+    assert all(float(row["scan_ms"]) > (int(row["codes"]) - 2) * 350 for row in scans)
 
 
 # --- costs for the ranking ------------------------------------------------------------------

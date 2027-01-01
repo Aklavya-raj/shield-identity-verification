@@ -176,6 +176,26 @@ def processing_ms(times: Times) -> dict[str, float]:
     }
 
 
+def qr_scans(folder: Path = RAW) -> dict:
+    """Complete scans in a browser with a test camera. Made by test/browser/workflow.mjs."""
+    with (folder / "qr_scans.csv").open(newline="") as file:
+        rows = list(csv.DictReader(file))
+
+    def spread(column: str) -> dict[str, float]:
+        values = [float(row[column]) for row in rows]
+        return {"median": round(float(np.median(values)), 1), "lowest": min(values), "highest": max(values)}
+
+    return {
+        "note": "A video of the codes replaced the camera, so the pictures were perfect and every scan started at the first code.",
+        "scans": len(rows),
+        "codes": sorted({int(row["codes"]) for row in rows}),
+        "milliseconds_per_code_shown": 350,
+        "scan_ms": spread("scan_ms"),
+        "search_one_picture_ms": spread("decode_median_ms"),
+        "pictures_searched": spread("attempts"),
+    }
+
+
 def analyse(folder: Path = RAW) -> dict:
     times, trials, failures = read(folder)
     unknown = {name for name, _ in times} ^ set(NAMES)
@@ -186,7 +206,7 @@ def analyse(folder: Path = RAW) -> dict:
         for row in csv.DictReader(file):
             memory[row["process"], row["after"]].append(float(row["megabytes"]))
     return {
-        "note": "Measured on one computer. Nobody was waited for: no person, camera or QR time is included.",
+        "note": "Measured on one computer. Nobody was waited for: no person or real camera is included.",
         "trials": trials,
         "failures": failures,
         "operations": {
@@ -201,9 +221,9 @@ def analyse(folder: Path = RAW) -> dict:
             "operations": timing_model(times),
         },
         "processing_ms_for_ranking": processing_ms(times),
+        "qr_scans": qr_scans(folder),
         "pending": {
-            "qr_scanning": "QR scanning: the reader is built in Phase 11.",
-            "camera_delay": "Camera delay: needs a person in front of a camera.",
+            "real_camera": "A real camera: how long it takes to open, and to read codes that a person holds up.",
             "people": "People: how long they take to reply, show a card or have a photo taken.",
         },
     }
@@ -218,7 +238,7 @@ def number(value: float | None) -> str:
 def tables(results: dict, environment: dict) -> str:
     parts = [
         "# Phase 10: how long SHIELD takes on one computer",
-        "**Computing time only.** No person, camera or QR scan is included. Made by "
+        "**No person or real camera is included.** Made by "
         "`research/benchmarks/analyse.py` from the raw timings.",
         f"{environment['processor']}, {environment['memory_gb']:.0f} GB, Python {environment['python']}, "
         f"Node.js {environment['node'].lstrip('v')}, {environment['power'].replace('Now drawing from ', '').strip(chr(39))}. "
@@ -259,6 +279,23 @@ def tables(results: dict, environment: dict) -> str:
                 f"{p['one_number_per_size']['loss_ms']:.4f} | {100 * p['regression']['share_at_or_below']:.0f}% |"
             )
     parts.append("\n".join(lines))
+    scans = results["qr_scans"]
+    rows = (
+        ("From the first code to the last", "scan_ms", " ms"),
+        ("Look for a code in one picture", "search_one_picture_ms", " ms"),
+        ("Pictures searched for one scan", "pictures_searched", ""),
+    )
+    parts.append(
+        "## Scanning the QR codes, with a test camera\n\n"
+        f"{scans['scans']} complete scans of {' or '.join(map(str, scans['codes']))} codes in headless Chrome. {scans['note']} "
+        f"Each code was shown for {scans['milliseconds_per_code_shown']} ms, as in the wallet, and that sets most of the time. "
+        "With this few scans no 95th percentile is given.\n\n"
+        "| | Median | Lowest | Highest |\n|---|---|---|---|\n"
+        + "\n".join(
+            f"| {label} | {scans[key]['median']:,.0f}{unit} | {scans[key]['lowest']:,.0f}{unit} | {scans[key]['highest']:,.0f}{unit} |"
+            for label, key, unit in rows
+        )
+    )
     parts.append("## Not measured\n\n" + "\n".join(f"- {text}" for text in results["pending"].values()))
     return "\n\n".join(parts) + "\n"
 

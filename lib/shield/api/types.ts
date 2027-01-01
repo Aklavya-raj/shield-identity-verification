@@ -147,6 +147,15 @@ export const adviceSchema = z.object({
   policy_version: z.string(),
 })
 
+export const policySchema = z.object({
+  version: z.string(),
+  text: z.string(),
+  required: z.array(z.string()),
+  optional: z.array(z.string()),
+  states: z.number().int(),
+  findings: z.array(z.object({ statement: z.string(), status: z.enum(["proved", "violated", "inconclusive"]) })),
+})
+
 export const auditEventSchema = z.object({
   sequence: z.number().int(),
   occurred_at: time,
@@ -185,6 +194,7 @@ export type RevocationReason = (typeof revocationReasons)[number]
 export type Decision = z.infer<typeof decisionSchema>
 export type VerificationSession = z.infer<typeof verificationSessionSchema>
 export type Challenge = z.infer<typeof challengeSchema>
+export type PolicyInfo = z.infer<typeof policySchema>
 export type Strategy = (typeof strategies)[number]
 export type Advice = z.infer<typeof adviceSchema>
 /** What staff saw when they compared the person with their university card. */

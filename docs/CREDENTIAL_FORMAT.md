@@ -92,4 +92,25 @@ Git ignores `backend/.data/`.
 - Python and JavaScript cannot reliably erase a key from memory.
 - If the issuer password is forgotten, the signing key cannot be recovered. A new key means issuing every credential again.
 - Refreshing the page empties the wallet.
-- A signed credential is about 7.3 KB, too large for one QR code (at most 2,953 bytes). Phase 11 has to handle this.
+- A signed credential is about 7.3 KB, too large for one QR code (at most 2,953 bytes), so it is split over several. See *QR codes* below.
+
+## QR codes
+
+Each code holds `SHIELD1|transfer|number|total|length|digest|data`.
+
+| Part | Rule |
+|---|---|
+| transfer | 16 random hex digits, new each time the codes are shown. Codes of two transfers are never joined |
+| number, total | 1 to total, at most 30 |
+| length | Characters in the whole text. It must agree with the total and with the length of each part |
+| digest | First 32 hex digits of the SHA-256 of the whole text |
+| data | 600 printable ASCII characters, fewer in the last code |
+
+| Reader sees | Result |
+|---|---|
+| Codes in any order, or the same code again | Accepted; repeats are ignored |
+| Another QR code, wrong numbers or lengths, or another transfer | That code is ignored and the scan goes on |
+| Two versions of one code, or a digest that does not match | The scan is given up |
+| No new code for 30 seconds | The scan is given up |
+
+**The digest only finds reading mistakes.** Anyone can make or copy these codes. A complete scan only fills in the verifier's box. The service then checks the signature and register, and the holder must still sign a fresh request.

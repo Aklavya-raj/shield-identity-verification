@@ -84,16 +84,17 @@ The PQC tab is a separate demonstration. Its keys are temporary, and nothing els
 
 | ID | Status |
 |---|---|
-| D1 | Fixed in Phase 4. The fake check was removed: the QR tab now says its code is not verified, because it is unsigned. Real checks are on the Identity Register tab. Scanning a signed credential from QR codes is Phase 11 |
+| D1 | Fixed in Phase 4. The fake check was removed: the QR tab now says its code is not verified, because it is unsigned. Real checks are on the SHIELD screens. Since Phase 11 a signed credential can be scanned from QR codes, and a scan alone never counts as verified |
 | D2 | Fixed in Phase 3. The register uses random identifiers. The 7-layer demo ID now depends on the input, the photo and random page secrets. It has only 40 bits, so a repeat becomes likely at about 1.2 million IDs, and it changes with each new photo or refresh. It remains a label |
 | D3 | Fixed: only the last four digits leave the input form |
 | D4 | Fixed in Phase 3: the hand-written code was replaced by `@noble/hashes`. All 150 NIST vectors pass, 75 with keys over 136 bytes |
+| D6 | Fixed in Phase 11: the random entropy, trends and system status were removed. The tab counts only steps recorded on the page, and the new Overview shows live or measured values |
 | D7 | Fixed in Phase 3: the key is random, made for each page visit and never exported |
 | D8 | Fixed: lint runs. Two React rules are warnings in older code |
 | D9 | Fixed: npm is the only tool, and `pnpm-lock.yaml` was removed |
 | D10 | Fixed: both are 16.5.3 |
-| D11 | Partly fixed: Vercel Analytics was removed, and the page makes no outside request in dev or production mode. Google Fonts are still fetched when building (Phase 11) |
-| D12 | Crypto part fixed in Phase 3: NIST vectors for ML-DSA-65, ML-KEM-768 and HMAC-SHA3-256, and known values for the pipeline and GSP ID. `e2e.test.ts` still rebuilds the logic (Phase 11) |
+| D11 | Fixed. Vercel Analytics was removed in Phase 2 and Google Fonts in Phase 11. The app builds with the network blocked and runs in a browser that cannot resolve other names |
+| D12 | Crypto part fixed in Phase 3: NIST vectors for ML-DSA-65, ML-KEM-768 and HMAC-SHA3-256, and known values for the pipeline and GSP ID. Fixed for SHIELD in Phase 11: `test/browser/workflow.mjs` uses the real interface, service and a browser. `e2e.test.ts` still rebuilds the old pipeline's logic and now says so |
 | D13 | Fixed: Verhoeff checksum and exact age |
 | D14 | Register events are saved and hash-linked. The Audit Trail tab still shows page activity only, and says so |
 | D15 | `.nvmrc` names Node.js 22; 26 is still installed |

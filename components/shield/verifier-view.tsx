@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { describe, FIELD_STYLE, readable, Section, StateBadge } from "@/components/shield/shared"
 import FacePhoto from "@/components/shield/face-photo"
 import AdvicePanel from "@/components/shield/advice-panel"
+import QrScanner from "@/components/shield/qr-scanner"
 import type { HolderCheck } from "@/components/shield/use-holder-check"
 import { createShieldClient } from "@/lib/shield/api/client"
 import { parsePresented } from "@/lib/shield/wallet"
@@ -53,6 +54,7 @@ function HolderCheckResult({ holderCheck }: { holderCheck: HolderCheck }): React
       return (
         <div>
           <p className="font-semibold text-amber-300">Pending: waiting for the wallet to reply.</p>
+          <p className="text-slate-400">The student approves this on the Wallet screen.</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={() => void holderCheck.decline()}>
             Decide without a reply
           </Button>
@@ -164,8 +166,11 @@ export default function VerifierView({
         No sign-in needed. The local service checks the ML-DSA-65 signature with the issuer key installed in advance,
         then asks the register. A copied credential passes that check, so ask the holder to prove they have its key.
       </p>
+      <div className="mb-6">
+        <QrScanner onScanned={onPresentedChange} />
+      </div>
       <form onSubmit={checkCredential} className="space-y-3">
-        <Label htmlFor="presented-credential">Signed credential</Label>
+        <Label htmlFor="presented-credential">Signed credential, scanned or pasted</Label>
         <textarea
           id="presented-credential"
           rows={5}

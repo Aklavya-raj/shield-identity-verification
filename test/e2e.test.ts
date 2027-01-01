@@ -3,7 +3,8 @@ import { sha256Hex } from '../lib/crypto'
 import { runPipelineSteps } from '../lib/pipeline'
 import { maskInput } from '../lib/validation'
 
-describe('E2E flow: Input -> Biometric -> Pipeline -> QR -> Mentor Checklist', () => {
+// Not end to end: it never opens the interface. test/browser/workflow.mjs does that.
+describe('Earlier project: pipeline steps in sequence', () => {
   it('runs full flow and checklist is satisfied', async () => {
     // Input step (simulate InputValidator)
     const rawValue = '123456789012'

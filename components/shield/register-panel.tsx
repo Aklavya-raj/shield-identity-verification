@@ -28,7 +28,11 @@ const client = createShieldClient()
 const PAGE_SIZE = 20
 const DAY_MS = 86_400_000
 
+/** Which role's screens to show. `all` puts them on one page; null keeps the work but shows nothing. */
+export type RegisterScreen = "issuer" | "wallet" | "verifier" | "audit" | "all"
+
 interface RegisterPanelProps {
+  screen: RegisterScreen | null
   issuerSession: IssuerToken | null
   onIssuerSessionChange: (session: IssuerToken | null) => void
   wallet: Wallet | null
@@ -43,11 +47,12 @@ interface RegisterData {
 }
 
 export default function RegisterPanel({
+  screen,
   issuerSession,
   onIssuerSessionChange,
   wallet,
   onWalletChange,
-}: RegisterPanelProps): React.JSX.Element {
+}: RegisterPanelProps): React.JSX.Element | null {
   const [health, setHealth] = useState<Health | null>(null)
   const [data, setData] = useState<RegisterData | null>(null)
   const [page, setPage] = useState(0)
@@ -272,14 +277,17 @@ export default function RegisterPanel({
     })
   }
 
+  const shows = (...screens: RegisterScreen[]): boolean => screen === "all" || (screen !== null && screens.includes(screen))
   const daysAreValid = /^\d+$/.test(validDays) && Number(validDays) >= 1 && Number(validDays) <= 1825
+
+  if (!screen) return null
 
   return (
     <div className="space-y-6 text-slate-300">
       <Section title="Identity Register">
         <p className="text-sm mb-4">
           Student records saved on this computer by the local SHIELD service. Use made-up details only. The
-          issuer, wallet and verifier are separate roles with separate keys, shown on one page for demonstration.
+          issuer, wallet and verifier are separate roles with separate keys, shown in one app for demonstration.
           Signatures and checks here are real. Only the visit examples in the verifier view are simulated.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -312,7 +320,7 @@ export default function RegisterPanel({
         </p>
       </Section>
 
-      {ready && !token && (
+      {ready && !token && shows("issuer", "audit") && (
         <Section title="Issuer sign-in">
           <form onSubmit={signIn} className="flex flex-wrap items-end gap-3">
             <div className="space-y-2">
@@ -333,7 +341,7 @@ export default function RegisterPanel({
         </Section>
       )}
 
-      {ready && token && data && (
+      {ready && token && data && shows("issuer") && (
         <>
           <Section title="Students">
             <form onSubmit={(event) => register(event, token)} className="flex flex-wrap items-end gap-3 mb-6">
@@ -506,10 +514,15 @@ export default function RegisterPanel({
         </>
       )}
 
-      <WalletView wallet={wallet} onWalletChange={onWalletChange} onPresent={present} holderCheck={holderCheck} />
-      <VerifierView presented={presented} onPresentedChange={changePresented} holderCheck={holderCheck} />
+      {/* Hidden rather than removed, so that moving between roles does not stop a scan or lose a suggestion. */}
+      <div hidden={!shows("wallet")}>
+        <WalletView wallet={wallet} onWalletChange={onWalletChange} onPresent={present} holderCheck={holderCheck} />
+      </div>
+      <div hidden={!shows("verifier")}>
+        <VerifierView presented={presented} onPresentedChange={changePresented} holderCheck={holderCheck} />
+      </div>
 
-      {ready && token && data && (
+      {ready && token && data && shows("audit") && (
         <Section title="Saved audit log">
           <p className={`text-sm mb-4 ${data.check.valid ? "text-emerald-300" : "text-red-300"}`}>
             {data.check.valid

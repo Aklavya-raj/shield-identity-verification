@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 10 complete, except that people's times are still assumed. **Next:** Phase 11, multi-frame QR and frontend. Settle the open items at the end of this file first.
+**Current state:** Phases 1 to 11 complete, except for times that need a person: a real camera, and people's own time. **Next:** Phase 12, comparative experiments. Settle the open items at the end of this file first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -15,8 +15,8 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 7 Synthetic data | 25–31 Jan | Complete; login patterns are real, sessions are simulated | 31 Dec 2026 |
 | 8 Risk models | 1–7 Feb | Complete; no trained model beats the simple rule at matched thresholds, a comparison added after earlier test use | 31 Dec 2026 |
 | 9 Adaptive ranking | 8–14 Feb | Complete; times are provisional and no improvement is claimed | 1 Jan 2027 |
-| 10 Benchmarking | 15–21 Feb | Computing measured; people's times, camera and QR pending | 1 Jan 2027 |
-| 11 QR and frontend | 22–28 Feb | Not started | |
+| 10 Benchmarking | 15–21 Feb | Computing and test-camera scans measured; people's times and a real camera pending | 1 Jan 2027 |
+| 11 QR and frontend | 22–28 Feb | Complete; tested with a video in place of the camera | 1 Jan 2027 |
 | 12 Experiments | 1–7 Mar | Not started | |
 | 13 Final review | 8–12 Mar | Not started | |
 
@@ -490,9 +490,41 @@ backend/.venv/bin/python -m research.risk_models.review
 
 **Pending**
 - At least 20 timed trials each of the card check and the face photo, with people who have agreed. Needed before Phase 12 can say anything about waiting time.
-- QR scanning time, after Phase 11. Camera delay, with a person.
+- Camera delay, with a person. (QR scanning was timed in Phase 11.)
 
-## Open items, not part of Phase 10
+## Phase 11: 1 January 2027
+
+**Done**
+- `lib/shield/qr/`: a signed credential is split over about 13 QR codes and joined again. Repeats, missing, reordered, damaged, mixed and late codes each have their own result. Format in `CREDENTIAL_FORMAT.md`.
+- The wallet shows the codes as a loop. The verifier scans them with the camera, or from a video, pictures or pasted text.
+- Separate screens for overview, issuer, wallet, verifier, policy, audit log and research. The **Identity Register** tab still has every role on one page. The old app's tabs are under "Earlier project".
+- `GET /policy`: read only. Shows the rules in use and what Z3 found.
+- D1 (QR), D6, D11 and D12 fixed; see the audit. "Military-grade" and the decorations are gone.
+- `npm run test:browser`: the whole workflow in headless Chrome with the real service and a throwaway register.
+
+**Evidence**
+
+| Check | Result |
+|---|---|
+| Complete scan, then the holder's proof | `GRANT`, only after the proof |
+| Incomplete scan | Names the missing code, gives up after 30 seconds, passes nothing on |
+| Copied codes, no reply | `REVIEW` |
+| Copied codes, another wallet signs | `DENY` |
+| Repeated, reordered, missing and mixed codes; expired request; camera refused | All handled as intended |
+| Every screen at 1300 and 375 pixels | No sideways spill, page errors or outside requests |
+| Build with the network blocked | Passed |
+| 20 timed scans with the test camera | Median 4.2 s, from 4.1 to 4.2 s |
+| Backend, frontend and browser | 407 tests, 179 tests and 82 checks passed |
+| Typecheck, lint | Passed; 0 errors, 16 older warnings |
+| Deliberate breaks of the QR code | 14 of 14 caught. Two were missed at first; tests were added |
+
+**Checkpoint met:** a complete and an incomplete scan were shown, and a copied QR alone did not lead to a grant.
+
+**Not tested:** a real camera with a person, a phone's screen or print, other browsers, Node.js 22, a screen reader. Expired and revoked credentials are covered by the backend tests, not by a scan in the browser.
+
+**Worth knowing:** scanning takes about 200 times as long as the computing in a session, because each code is shown for 350 ms. Showing them faster would save time but flash more.
+
+## Open items, not part of Phase 11
 
 - **Three issuer maintenance findings.** A review asked for these to be carried forward. Their text is not in this repository or in the review message, so they are **not listed here and not fixed**. They need to be added by whoever has them.
-- **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Phase 9 went ahead without them. Decide whether to add them before Phase 11. Adding them would change the sessions, so the models would have to be trained and tested again.
+- **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Phases 9 to 11 went ahead without them. Decide whether to add them before Phase 12. Adding them would change the sessions, so the models would have to be trained and tested again.

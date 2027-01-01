@@ -13,7 +13,7 @@ from backend.config import Settings
 from backend.database.engine import Database
 from backend.errors import error_response, install_error_handlers
 from backend.policy import engine
-from backend.routes import audit, credentials, health, issuer, students, verification
+from backend.routes import audit, credentials, health, issuer, policy as policy_routes, students, verification
 from backend.schemas.common import ErrorBody
 from backend.services.issuer_auth import IssuerSessions
 
@@ -75,6 +75,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Outermost: refuses other host names, which blocks DNS rebinding.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(settings.allowed_hosts))
 
-    for module in (health, issuer, students, credentials, verification, audit):
+    for module in (health, issuer, students, credentials, verification, policy_routes, audit):
         app.include_router(module.router)
     return app

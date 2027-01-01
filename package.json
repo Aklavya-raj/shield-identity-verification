@@ -11,6 +11,7 @@
     "test": "vitest",
     "lint": "eslint .",
     "start": "next start",
+    "test:browser": "node test/browser/workflow.mjs",
     "backend": "backend/.venv/bin/python -m backend.manage serve",
     "test:backend": "backend/.venv/bin/python -m pytest -c backend/pytest.ini --rootdir=. backend/tests"
   },
@@ -56,6 +57,7 @@
     "input-otp": "1.4.1",
     "js-sha3": "^0.8.0",
     "jspdf": "^2.5.1",
+    "jsqr": "1.4.0",
     "lucide-react": "^0.454.0",
     "next": "16.5.3",
     "next-themes": "^0.4.6",
