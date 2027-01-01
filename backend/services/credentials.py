@@ -47,7 +47,13 @@ def issue(
     if key is None or key.student_id != student_id:
         raise ApiError(404, "public_key_not_found", "This student has no such public key.")
 
-    existing = session.scalars(select(Credential).where(Credential.student_id == student_id))
+    existing = list(session.scalars(select(Credential).where(Credential.student_id == student_id)))
+    if any(i.key_id == key_id and i.revocation_reason == "key_compromised" for i in existing):
+        raise ApiError(
+            409,
+            "key_compromised",
+            "This key was reported as compromised. Make a new key in the wallet first.",
+        )
     if any(state_of(item, now) == "active" for item in existing):
         raise ApiError(
             409,

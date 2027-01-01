@@ -64,13 +64,27 @@ def test_one_active_credential_at_a_time(desk: Desk) -> None:
     first = desk.credential()
     second = desk.issue(first["student_id"], first["key_id"])
     assert (second.status_code, code(second)) == (409, "active_credential_exists")
-    desk.revoke(first["id"])
+    desk.revoke(first["id"], "replaced")
     replacement = desk.issue(first["student_id"], first["key_id"]).json()
     assert (first["version"], replacement["version"]) == (1, 2)
     listed = desk.client.get(
         f"/students/{first['student_id']}/credentials", headers=desk.headers
     ).json()
     assert [(c["version"], c["state"]) for c in listed] == [(2, "active"), (1, "revoked")]
+
+
+def test_a_compromised_key_gets_no_new_credential(desk: Desk) -> None:
+    first = desk.credential()
+    desk.revoke(first["id"], "key_compromised")
+    again = desk.issue(first["student_id"], first["key_id"])
+    assert (again.status_code, code(again)) == (409, "key_compromised")
+    other = desk.key(first["student_id"], "two")
+    replacement = desk.issue(first["student_id"], other["id"])
+    assert replacement.status_code == 201
+    # Nor later, when another credential has come in between.
+    desk.revoke(replacement.json()["id"], "replaced")
+    assert code(desk.issue(first["student_id"], first["key_id"])) == "key_compromised"
+    assert desk.issue(first["student_id"], other["id"]).status_code == 201
 
 
 def test_refuses_another_students_key(desk: Desk) -> None:
