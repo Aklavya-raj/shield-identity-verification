@@ -1,7 +1,7 @@
 {
  "note": "Development run on SIMULATED validation sessions. Times are provisional. Not evidence that any strategy is better.",
  "policy_version": "records_desk-3.6b4d114d",
- "estimates_sha256": "895fd200653b95df61acc285f5e8e512da8ac2d75ccbe2ebcf70b0519bcb63f5",
+ "estimates_sha256": "064baab2ed0185ff63f7c73d9d83eb6e6a5e918a4a6019cd0ba645828a871cc5",
  "sessions_sha256": "82c8b7e92e51e26ea969c113f9fed548ffb461ad7e3a2072e1f2fcae17585bfd",
  "ask_from": 0.0814,
  "sessions": 1938,

@@ -2,7 +2,7 @@
 
 **Question for this phase:** can SHIELD suggest which optional check to do next, without ever weakening a required one?
 
-**Answer:** yes, as a working prototype. Whether it saves time is **not answered here**. That needs measured times (Phase 10) and the controlled comparison on held-out people (Phase 12).
+**Answer:** yes, as a working prototype. Whether it saves time is **not answered here**. That needs the time people take, which is still assumed (see `research/benchmarks/README.md`), and the controlled comparison on held-out people (Phase 12).
 
 ## Who does what
 
@@ -14,7 +14,7 @@ A suggestion can be ignored: the policy still grants if every required check pas
 
 | Optional check | In the service | Basis of its figures |
 |---|---|---|
-| Face photo | Yes | Results measured on computer-rendered faces; time assumed |
+| Face photo | Yes | Results measured on computer-rendered faces. Computing time measured in Phase 10; the person's time assumed |
 | University card, compared by staff | Yes, new in this phase. Staff record what they saw | Assumed |
 | Code to the registered phone | Permitted by the policy but **not built**, so shown as not available | Assumed |
 
@@ -76,7 +76,7 @@ In all ten runs, **no session was granted without every required check**, and no
 ## Limits
 
 - Everything is simulated, and two of the three checks rest on our own assumed figures. The estimates mostly recover what we put into the simulator.
-- All times are provisional. None may be used in a claim about speed.
+- Phase 10 measured the computing part of each time, which is 1% or less. The person's part is still assumed, so all times stay provisional. "Gain per second" prefers the face on an unknown visit only if a photo takes under 5.5 seconds; we assumed 5. None may be used in a claim about speed.
 - Validation people were also used to choose Phase 8 thresholds. The **test people were not used** in this phase. Phase 8 did score them, so Phase 12 must either say so or use new people.
 - Borrowed wallets and relayed requests are treated as one kind of attack. A phone code helps only against the second, so its value is averaged.
 - The local service cannot see where a visit comes from. The interface offers example visits, marked as simulated.

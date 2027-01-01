@@ -121,7 +121,8 @@ export default function AdvicePanel({ holderCheck }: { holderCheck: HolderCheck 
     <section aria-label="Suggested optional check" className="mb-6 rounded-lg border border-slate-700 p-4 text-sm">
       <h4 className="font-semibold text-white">Suggested optional check</h4>
       <p className="mt-1 text-xs text-slate-400">
-        Advice only. It comes from simulated visits, and the times are provisional. The required checks always apply,
+        Advice only. It comes from simulated visits, and the time people need
+        is assumed, not measured. The required checks always apply,
         and only the policy decides.
       </p>
       {pending && (

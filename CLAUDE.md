@@ -27,6 +27,7 @@ It extends the minor project in this repository, the GSP Security Platform.
 | `research/simulation/README.md` | Simulated sessions: what is real, measured or assumed; data dictionary and limits |
 | `research/risk_models/README.md` | Risk models: question, method, results, limits; the command that repeats the report |
 | `research/adaptive/README.md` | Adaptive checks: who decides, the four strategies, estimates, development results and limits |
+| `research/benchmarks/README.md` | Measured computing times and memory; what is still assumed or pending |
 | `docs/IDENTITY_RECORD_TRACE.md`, `docs/DEMO_GUIDE.md` | One record traced through the old app; demo steps for Phases 1 to 9 |
 | `architecture.md`, `prd.md`, `rules.md`, `design.md`, `task.md`, `memory.md`, `Readme.md` | Minor project documents. Several claims are inaccurate; see the audit |
 

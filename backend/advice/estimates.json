@@ -38,8 +38,10 @@
     "missing": 0.0151
    },
    "outcome_basis": "measured on computer-rendered faces",
-   "seconds": 5.0,
-   "seconds_basis": "assumed"
+   "seconds": 5.019,
+   "person_seconds": 5.0,
+   "computing_seconds": 0.019,
+   "seconds_basis": "person's part assumed, computing measured"
   },
   "staff_card_check": {
    "attack": {
@@ -53,8 +55,10 @@
     "missing": 0.0179
    },
    "outcome_basis": "assumed",
-   "seconds": 14.8,
-   "seconds_basis": "assumed"
+   "seconds": 15.0,
+   "person_seconds": 15.0,
+   "computing_seconds": 0.0,
+   "seconds_basis": "person's part assumed, computing measured"
   },
   "registered_phone_code": {
    "attack": {
@@ -68,8 +72,10 @@
     "missing": 0.0481
    },
    "outcome_basis": "assumed",
-   "seconds": 20.1,
-   "seconds_basis": "assumed"
+   "seconds": 20.0,
+   "person_seconds": 20.0,
+   "computing_seconds": 0.0,
+   "seconds_basis": "assumed, because this check is not built"
   }
  }
 }

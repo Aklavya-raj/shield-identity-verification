@@ -15,15 +15,22 @@ import json
 import statistics
 import sys
 from collections import Counter
+from pathlib import Path
 
 from backend.advice.ranking import ESTIMATES
 from backend.policy.engine import OPTIONAL
 from backend.policy.language import OUTCOMES
 from research.adaptive.evaluate import FIELDS, FROZEN
+from research.benchmarks import time_people
 from research.risk_models.data import SIMULATION, Row, read
+from research.simulation.simulate import ASSUMED_CHECKS, FACE_PHOTO_SECONDS
 
-# Only the face check's comparison was measured. Phase 10 replaces these.
-SECONDS_BASIS = "assumed"
+MEASURED = Path(__file__).parents[1] / "results" / "benchmarks" / "metrics.json"
+# The simulator's own assumptions, used until time_people.py has enough trials.
+ASSUMED_PERSON_SECONDS = {
+    "face_match": FACE_PHOTO_SECONDS[0],
+    **{name: plan["seconds"][0] for name, plan in ASSUMED_CHECKS.items()},
+}
 OUTCOME_BASIS = {
     "face_match": "measured on computer-rendered faces",
     "staff_card_check": "assumed",
@@ -61,7 +68,27 @@ def share(part: int, whole: int, kinds: int) -> float:
     return round((part + 1) / (whole + kinds), 4)
 
 
-def estimate(rows: list[Row]) -> dict:
+def cost(check: str, processing_ms: dict[str, float], people: dict[str, list[float]]) -> dict:
+    """Seconds for one check: computing time as measured, plus the time a person needs."""
+    trials = people.get(check, [])
+    timed = len(trials) >= time_people.MIN_TRIALS
+    person = statistics.median(trials) if timed else ASSUMED_PERSON_SECONDS[check]
+    if check not in processing_ms:
+        basis = "assumed, because this check is not built"
+    elif timed:
+        basis = f"measured, person's part over {len(trials)} trials"
+    else:
+        basis = "person's part assumed, computing measured"
+    computing = processing_ms.get(check, 0.0) / 1000
+    return {
+        "seconds": round(person + computing, 3),
+        "person_seconds": round(person, 3),
+        "computing_seconds": round(computing, 4),
+        "seconds_basis": basis,
+    }
+
+
+def estimate(rows: list[Row], processing_ms: dict[str, float], people: dict[str, list[float]]) -> dict:
     """From return visits that passed every required check, as in Phase 8."""
     rows = [r for r in rows if r["passed_compulsory"] == "1" and r["first_visit"] == "0"]
     groups = {
@@ -88,8 +115,7 @@ def estimate(rows: list[Row]) -> dict:
                     for name, group in groups.items()
                 },
                 "outcome_basis": OUTCOME_BASIS[check],
-                "seconds": round(statistics.median(float(r[f"{check}_seconds"]) for r in rows), 1),
-                "seconds_basis": SECONDS_BASIS,
+                **cost(check, processing_ms, people),
             }
             for check in OPTIONAL
         },
@@ -97,7 +123,8 @@ def estimate(rows: list[Row]) -> dict:
 
 
 def main() -> int:
-    estimates = estimate(load_split("train"))
+    processing_ms = json.loads(MEASURED.read_text())["processing_ms_for_ranking"]
+    estimates = estimate(load_split("train"), processing_ms, time_people.read())
     ESTIMATES.write_text(json.dumps(estimates, indent=1) + "\n")
     with FROZEN.open("w", newline="") as file:
         writer = csv.DictWriter(file, FIELDS, lineterminator="\n", extrasaction="ignore")

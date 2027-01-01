@@ -1,6 +1,6 @@
 # SHIELD architecture
 
-**Status:** 1 January 2027, after Phase 9. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
+**Status:** 1 January 2027, after Phase 10. Only the parts marked *exists* are built. The minor project's design is in the root `architecture.md`.
 
 ## Overview
 
@@ -61,7 +61,7 @@ research/risk_models/           exists; advice only, not connected to the servic
 research/results/risk_models/   exists; tables and plots of Phase 8
 backend/advice/                 exists; orders permitted checks, decides nothing
 research/adaptive/              exists; estimates and development run of Phase 9
-research/benchmarks/            planned
+research/benchmarks/            exists; raw timings, stopwatch and timing model of Phase 10
 docs/                           exists
 ```
 

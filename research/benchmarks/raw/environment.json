@@ -1,0 +1,68 @@
+{
+ "processor": "Apple M1",
+ "memory_gb": 8.0,
+ "system": "Darwin 27.4.0",
+ "power": "Now drawing from 'AC Power'",
+ "python": "3.14.7",
+ "node": "v26.1.0",
+ "noble_post_quantum": "0.7.1",
+ "packages": {
+  "cryptography": "51.0.1",
+  "fastapi": "0.169.1",
+  "uvicorn": "0.58.0",
+  "SQLAlchemy": "2.1.10",
+  "onnxruntime": "1.32.0",
+  "opencv-python-headless": "5.1.0.95",
+  "z3-solver": "5.5.0.0",
+  "numpy": "2.6.0",
+  "xgboost": "3.5.0"
+ },
+ "commit": "8d8184b",
+ "started": "2027-01-01T05:05:35+00:00",
+ "finished": "2027-01-01T05:07:48+00:00",
+ "warm_up_trials": {
+  "default": 10,
+  "with_photo": 5,
+  "policy_proof_at_start": 1
+ },
+ "measured_trials": {
+  "default": 40,
+  "with_photo": 15,
+  "policy_proof_at_start": 3
+ },
+ "face_check_measured": true,
+ "runs": [
+  {
+   "run_id": "20270101T050535Z-01",
+   "load_before": 3.07
+  },
+  {
+   "run_id": "20270101T050535Z-02",
+   "load_before": 3.09
+  },
+  {
+   "run_id": "20270101T050535Z-03",
+   "load_before": 3.2
+  },
+  {
+   "run_id": "20270101T050535Z-04",
+   "load_before": 2.78
+  },
+  {
+   "run_id": "20270101T050535Z-05",
+   "load_before": 2.79
+  },
+  {
+   "run_id": "20270101T050535Z-06",
+   "load_before": 4.27
+  },
+  {
+   "run_id": "20270101T050535Z-07",
+   "load_before": 3.72
+  },
+  {
+   "run_id": "20270101T050535Z-08",
+   "load_before": 4.83
+  }
+ ]
+}

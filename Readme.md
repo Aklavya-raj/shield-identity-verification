@@ -28,22 +28,23 @@ Everything runs on one computer, with no paid services. The service listens only
 
 | Phase | State |
 |---|---|
-| 1 to 9: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models, adaptive checks | Built |
-| 10 to 13: benchmarks, QR and screens, experiments, final review | Planned |
+| 1 to 10: audit, identity register, signed credentials, holder proof, policy, face check, simulated sessions, risk models, adaptive checks, benchmarks | Built |
+| 11 to 13: QR and screens, experiments, final review | Planned |
 
-The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs Phases 10 to 12.
+The research question, whether SHIELD can reduce waiting time and prompts without weakening any check, **has not been answered yet**. It needs the time people take, and Phases 11 and 12.
 
 ## Measured so far
 
 | What | Result |
 |---|---|
-| Automatic tests | 394 backend and 171 frontend tests pass |
+| Automatic tests | 406 backend and 171 frontend tests pass |
 | Policy | All 11 rules proved. A policy made wrong on purpose is caught |
 | ML-KEM-768 experiment | 800 of 800 messages opened between two libraries; 3,200 of 3,200 changed or misdirected ones refused |
 | Face check, on 400 computer-rendered people | 0.096% of different people wrongly matched, but **41.3% of same-person pairs not recognised** |
 | 10,000 **simulated** sessions | The compulsory checks stop all 533 attacks made without the student's working wallet, and **none of the 640 made with it** |
 | Risk models, on 132 of those attacks | **No trained model beats a two-condition rule** at thresholds matched to its false alarm rate (a comparison added after earlier use of the test set). The rule finds 48 of 57 relayed requests and none of 75 borrowed wallets |
 | Adaptive checks, development run on simulated sessions | No grant without every required check in ten runs. The four orders gave only two different behaviours, and **information gain did no better than a short hand-written rule**. Times are provisional |
+| Speed on an Apple M1 | A whole session takes about 20 ms of computing, or 40 ms with a face photo. **Time taken by people is not measured** |
 
 ## Main limits
 
@@ -68,6 +69,7 @@ Follow the [setup steps](#shield-local-service), then the [demo guide](docs/DEMO
 | [Simulated sessions](research/simulation/README.md) | What is real, measured or assumed, and the data dictionary |
 | [Risk models](research/risk_models/README.md) | Results, model cards, and one command to check every number |
 | [Adaptive checks](research/adaptive/README.md) | How a check is suggested, first results and limits |
+| [Benchmarks](research/benchmarks/README.md) | Times, memory, method and what is still assumed |
 | [ML-KEM-768 experiment](research/key_establishment/README.md) | Method and results |
 | [Audit of the minor project](docs/CURRENT_PROJECT_AUDIT.md) | What the earlier app really did |
 

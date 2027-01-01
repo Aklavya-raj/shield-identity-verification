@@ -1,0 +1,33 @@
+run_id,run,process,after,megabytes
+20270101T050535Z-01,1,"Node.js wallet and desk, peak",sessions without a photo,160.3
+20270101T050535Z-01,1,SHIELD service,sessions without a photo,144.3
+20270101T050535Z-01,1,SHIELD service,sessions with a photo,253.2
+20270101T050535Z-01,1,"Python, all single operations, peak","everything, models included",382.3
+20270101T050535Z-02,2,"Node.js wallet and desk, peak",sessions without a photo,164.5
+20270101T050535Z-02,2,SHIELD service,sessions without a photo,154.7
+20270101T050535Z-02,2,SHIELD service,sessions with a photo,304.4
+20270101T050535Z-02,2,"Python, all single operations, peak","everything, models included",396.5
+20270101T050535Z-03,3,"Node.js wallet and desk, peak",sessions without a photo,181.2
+20270101T050535Z-03,3,SHIELD service,sessions without a photo,183.4
+20270101T050535Z-03,3,SHIELD service,sessions with a photo,201.1
+20270101T050535Z-03,3,"Python, all single operations, peak","everything, models included",387.8
+20270101T050535Z-04,4,"Node.js wallet and desk, peak",sessions without a photo,152.2
+20270101T050535Z-04,4,SHIELD service,sessions without a photo,149.9
+20270101T050535Z-04,4,SHIELD service,sessions with a photo,285.2
+20270101T050535Z-04,4,"Python, all single operations, peak","everything, models included",357.1
+20270101T050535Z-05,5,"Node.js wallet and desk, peak",sessions without a photo,159.0
+20270101T050535Z-05,5,SHIELD service,sessions without a photo,149.7
+20270101T050535Z-05,5,SHIELD service,sessions with a photo,267.0
+20270101T050535Z-05,5,"Python, all single operations, peak","everything, models included",400.2
+20270101T050535Z-06,6,"Node.js wallet and desk, peak",sessions without a photo,160.5
+20270101T050535Z-06,6,SHIELD service,sessions without a photo,167.5
+20270101T050535Z-06,6,SHIELD service,sessions with a photo,322.9
+20270101T050535Z-06,6,"Python, all single operations, peak","everything, models included",407.6
+20270101T050535Z-07,7,"Node.js wallet and desk, peak",sessions without a photo,163.4
+20270101T050535Z-07,7,SHIELD service,sessions without a photo,163.8
+20270101T050535Z-07,7,SHIELD service,sessions with a photo,328.5
+20270101T050535Z-07,7,"Python, all single operations, peak","everything, models included",377.8
+20270101T050535Z-08,8,"Node.js wallet and desk, peak",sessions without a photo,150.0
+20270101T050535Z-08,8,SHIELD service,sessions without a photo,114.8
+20270101T050535Z-08,8,SHIELD service,sessions with a photo,308.2
+20270101T050535Z-08,8,"Python, all single operations, peak","everything, models included",439.3

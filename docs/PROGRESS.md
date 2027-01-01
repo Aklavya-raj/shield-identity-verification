@@ -1,6 +1,6 @@
 # SHIELD progress log
 
-**Current state:** Phases 1 to 9 complete. **Next:** Phase 10, benchmarking. Settle the open items at the end of this file first.
+**Current state:** Phases 1 to 10 complete, except that people's times are still assumed. **Next:** Phase 11, multi-frame QR and frontend. Settle the open items at the end of this file first.
 
 To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATION_PLAN.md`, then check `git status`.
 
@@ -15,7 +15,7 @@ To resume: read `CLAUDE.md`, this file and the next phase in `FINAL_IMPLEMENTATI
 | 7 Synthetic data | 25–31 Jan | Complete; login patterns are real, sessions are simulated | 31 Dec 2026 |
 | 8 Risk models | 1–7 Feb | Complete; no trained model beats the simple rule at matched thresholds, a comparison added after earlier test use | 31 Dec 2026 |
 | 9 Adaptive ranking | 8–14 Feb | Complete; times are provisional and no improvement is claimed | 1 Jan 2027 |
-| 10 Benchmarking | 15–21 Feb | Not started | |
+| 10 Benchmarking | 15–21 Feb | Computing measured; people's times, camera and QR pending | 1 Jan 2027 |
 | 11 QR and frontend | 22–28 Feb | Not started | |
 | 12 Experiments | 1–7 Mar | Not started | |
 | 13 Final review | 8–12 Mar | Not started | |
@@ -463,7 +463,36 @@ backend/.venv/bin/python -m research.risk_models.review
 
 **Kept as it was:** `service_results.json` still holds the timings measured under policy version 2, because the frozen sessions were made from them.
 
-## Open items, not part of Phase 9
+## Phase 10: 1 January 2027
+
+**Done**
+- `research/benchmarks/`: timings of 27 operations, from single signatures to whole sessions, and memory. Raw trials, warm-up trials and the environment are saved.
+- A quantile regression of time on input size, tested on held-out runs against two simpler guesses.
+- The measured computing time now goes into the ranking's costs. Its tests and the Phase 9 evaluation were run again; the counts did not change.
+- `time_people`, a stopwatch for the part no program can measure.
+
+**Evidence**
+
+| Check | Result |
+|---|---|
+| Measured trials | 14,304 in 8 runs, 0 failures |
+| Whole session, required checks only | Median 19.7 ms, 95th percentile 40.7 ms |
+| With a 640-pixel face photo | Median 39.7 ms, 95th percentile 57.5 ms |
+| Tables repeated from the raw timings | Identical |
+| Backend tests | 406 of 406 passed (12 new) |
+| Frontend tests | 171 of 171 passed |
+| Typecheck, production build | Passed |
+| Deliberate breaks | 12 of 12 caught. One was missed at first (milliseconds sent to the ranking as seconds); a test was added |
+
+**Checkpoint partly met.** Raw timings, warm-up rules and environment are kept. The ranking's costs are measured only for computing, which is 1% or less of each. The rest is people's time and is still assumed.
+
+**Negative result:** for the median, the regression was no better than a table with one number per size, so nothing uses it.
+
+**Pending**
+- At least 20 timed trials each of the card check and the face photo, with people who have agreed. Needed before Phase 12 can say anything about waiting time.
+- QR scanning time, after Phase 11. Camera delay, with a person.
+
+## Open items, not part of Phase 10
 
 - **Three issuer maintenance findings.** A review asked for these to be carried forward. Their text is not in this repository or in the review message, so they are **not listed here and not fixed**. They need to be added by whoever has them.
 - **Phase 7 against its full brief.** The implementation PDF also asks for image quality, scan retries, incomplete QR scans, a face score in each session, a missing-value report and class distribution plots. The simulator has none of these. Phase 9 went ahead without them. Decide whether to add them before Phase 11. Adding them would change the sessions, so the models would have to be trained and tested again.
