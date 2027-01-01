@@ -1,0 +1,326 @@
+{
+ "note": "Written before any held-out session was made. Thresholds come from validation sessions only.",
+ "operating_points": {
+  "usual": {
+   "rule": "The level built into the service: an average visit. Chosen in Phase 9 before any strategy was run.",
+   "levels": {
+    "fixed_order": 0.0814,
+    "rule_order": 0.0814,
+    "information_gain": 0.0814,
+    "gain_per_second": 0.0814
+   }
+  },
+  "strict": {
+   "rule": "The highest level of the grid at which at most 10% of wallet attacks were granted on validation.",
+   "levels": {
+    "fixed_order": 0.05,
+    "rule_order": 0.05,
+    "information_gain": 0.05,
+    "gain_per_second": 0.05
+   }
+  }
+ },
+ "logistic_regression_level": {
+  "rule": "On genuine return visits of validation, it asks as many as the simple signs do. Its odds are then shifted so that this level becomes the usual one.",
+  "level": 0.8074501714390081,
+  "genuine_return_visits_asked": 6,
+  "of": 1422
+ },
+ "grid": [
+  0.001,
+  0.002,
+  0.005,
+  0.01,
+  0.02,
+  0.05,
+  0.06,
+  0.08,
+  0.1,
+  0.2,
+  0.5,
+  0.8
+ ],
+ "validation_curve": {
+  "fixed_order": {
+   "0.001": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.002": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.005": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.01": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.02": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.05": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.06": {
+    "false_acceptance_wallet": 0.59836,
+    "served_sent_to_review": 0.10067,
+    "extra_seconds": 4.91652
+   },
+   "0.08": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.05857,
+    "extra_seconds": 2.92779
+   },
+   "0.1": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.07769
+   },
+   "0.2": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.07769
+   },
+   "0.5": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.07769
+   },
+   "0.8": {
+    "false_acceptance_wallet": 1.0,
+    "served_sent_to_review": 0.0,
+    "extra_seconds": 0.0
+   }
+  },
+  "rule_order": {
+   "0.001": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.19855
+   },
+   "0.002": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.19855
+   },
+   "0.005": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.19855
+   },
+   "0.01": {
+    "false_acceptance_wallet": 0.06557,
+    "served_sent_to_review": 0.07993,
+    "extra_seconds": 16.72414
+   },
+   "0.02": {
+    "false_acceptance_wallet": 0.06557,
+    "served_sent_to_review": 0.02318,
+    "extra_seconds": 16.01697
+   },
+   "0.05": {
+    "false_acceptance_wallet": 0.06557,
+    "served_sent_to_review": 0.02318,
+    "extra_seconds": 16.01697
+   },
+   "0.06": {
+    "false_acceptance_wallet": 0.59836,
+    "served_sent_to_review": 0.00366,
+    "extra_seconds": 3.71379
+   },
+   "0.08": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 2.21743
+   },
+   "0.1": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.0745
+   },
+   "0.2": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.0745
+   },
+   "0.5": {
+    "false_acceptance_wallet": 0.7541,
+    "served_sent_to_review": 0.00061,
+    "extra_seconds": 0.0616
+   },
+   "0.8": {
+    "false_acceptance_wallet": 1.0,
+    "served_sent_to_review": 0.0,
+    "extra_seconds": 0.0
+   }
+  },
+  "information_gain": {
+   "0.001": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.19855
+   },
+   "0.002": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.19855
+   },
+   "0.005": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.19855
+   },
+   "0.01": {
+    "false_acceptance_wallet": 0.06557,
+    "served_sent_to_review": 0.07993,
+    "extra_seconds": 16.72414
+   },
+   "0.02": {
+    "false_acceptance_wallet": 0.06557,
+    "served_sent_to_review": 0.02318,
+    "extra_seconds": 16.01697
+   },
+   "0.05": {
+    "false_acceptance_wallet": 0.06557,
+    "served_sent_to_review": 0.02318,
+    "extra_seconds": 16.01697
+   },
+   "0.06": {
+    "false_acceptance_wallet": 0.59836,
+    "served_sent_to_review": 0.00366,
+    "extra_seconds": 3.71379
+   },
+   "0.08": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 2.21743
+   },
+   "0.1": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.0745
+   },
+   "0.2": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.0745
+   },
+   "0.5": {
+    "false_acceptance_wallet": 0.7541,
+    "served_sent_to_review": 0.00061,
+    "extra_seconds": 0.0616
+   },
+   "0.8": {
+    "false_acceptance_wallet": 1.0,
+    "served_sent_to_review": 0.0,
+    "extra_seconds": 0.0
+   }
+  },
+  "gain_per_second": {
+   "0.001": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.002": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.005": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.01": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.02": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.05": {
+    "false_acceptance_wallet": 0.0,
+    "served_sent_to_review": 0.41489,
+    "extra_seconds": 21.28575
+   },
+   "0.06": {
+    "false_acceptance_wallet": 0.59836,
+    "served_sent_to_review": 0.10067,
+    "extra_seconds": 4.91652
+   },
+   "0.08": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.05857,
+    "extra_seconds": 2.92779
+   },
+   "0.1": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.07769
+   },
+   "0.2": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.07769
+   },
+   "0.5": {
+    "false_acceptance_wallet": 0.72131,
+    "served_sent_to_review": 0.00183,
+    "extra_seconds": 0.07769
+   },
+   "0.8": {
+    "false_acceptance_wallet": 1.0,
+    "served_sent_to_review": 0.0,
+    "extra_seconds": 0.0
+   }
+  }
+ },
+ "comparisons": [
+  "gain_per_second minus information_gain",
+  "information_gain minus rule_order",
+  "gain_per_second minus fixed_order"
+ ],
+ "main_measures": [
+  "extra_seconds",
+  "served_sent_to_review",
+  "false_acceptance_wallet"
+ ],
+ "similar_error_rate": "False acceptance within 2 percentage points. Otherwise the comparison is qualified.",
+ "intervals": "95%, 2000 draws of whole people. Each strategy gets the same draws. No correction for several comparisons.",
+ "heldout": {
+  "group": "B",
+  "seed": 101,
+  "sessions": "every visit of every suitable person"
+ },
+ "trials": {
+  "count": 100,
+  "sessions": 10000,
+  "first_seed": 1001,
+  "drawn_again": "people and real takeovers"
+ },
+ "resampling_seed": 12,
+ "violations": "Counted in every run: grants without every required check, and optional checks asked too late.",
+ "inputs_sha256": {
+  "validation": "6ea7bf998a7d44e93e2a88af3fc3b471326a08a48481c370f19c9ba57b66a537",
+  "estimates": "064baab2ed0185ff63f7c73d9d83eb6e6a5e918a4a6019cd0ba645828a871cc5",
+  "risk_protocol": "e8dfe640bc589f495afd68fa4d98240789faaf0b27182589afe653cb16abdb34",
+  "service_results": "f475c422b9517145d218b68c9bc7ea84b2bc9501761eb9411b33944de9faa92d",
+  "face_results": "4f40338b642e04b43f44493c454c1caa7e07256942f5f7f39c75d15101d96051"
+ },
+ "policy_version": "records_desk-3.6b4d114d"
+}

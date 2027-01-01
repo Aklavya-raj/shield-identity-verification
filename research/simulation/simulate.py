@@ -71,13 +71,16 @@ FACE_PHOTO_SECONDS = (5.0, 0.35)  # assumed: time to take the photo
 Row = dict[str, Any]
 
 
-def read_features(path: Path) -> tuple[dict[str, list[Row]], list[Row]]:
-    """Group A only: ordinary users' logins, and the confirmed takeovers."""
+def read_features(path: Path, group: str = "A") -> tuple[dict[str, list[Row]], list[Row]]:
+    """One group only: ordinary users' logins, and the confirmed takeovers.
+
+    Group B is for the final comparison (research/experiments/) and nothing else here.
+    """
     users: dict[str, list[Row]] = defaultdict(list)
     takeovers = []
     with path.open(newline="") as file:
         for row in csv.DictReader(file):
-            if row["group"] != "A":
+            if row["group"] != group:
                 continue
             values = {name: float(row[name]) for name in CONTEXT}
             if row["takeover"] == "1":
@@ -105,6 +108,7 @@ def simulate(
     faces: dict[str, Any],
     count: int,
     seed: int,
+    splits: tuple[tuple[str, float], ...] = SPLITS,
 ) -> tuple[list[Row], list[Row], list[Row]]:
     source = np.random.default_rng(seed)
     order = [sorted(users)[i] for i in source.permutation(len(users))]
@@ -119,11 +123,11 @@ def simulate(
         raise SystemExit(f"The login data gives only {total} sessions.")
 
     # Whole people go to one split, and so does each real takeover that is reused.
-    limits = np.cumsum([share for _, share in SPLITS])
-    names = [name for name, _ in SPLITS]
+    limits = np.cumsum([share for _, share in splits])
+    names = [name for name, _ in splits]
 
     def split_at(position: float) -> str:
-        return names[int(np.searchsorted(limits, position, side="right").clip(0, 2))]
+        return names[int(np.searchsorted(limits, position, side="right").clip(0, len(names) - 1))]
 
     pools: dict[str, list[Row]] = {name: [] for name in names}
     victims = sorted({row["user"] for row in takeovers})
