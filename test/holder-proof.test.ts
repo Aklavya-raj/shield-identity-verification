@@ -33,7 +33,7 @@ describe("holder proof", () => {
 
   it("sends the reply, or null when there was none, and never the private key", async () => {
     const wallet = { ...(await createWallet()), credential }
-    const fetcher = vi.fn<Parameters<typeof fetch>, ReturnType<typeof fetch>>(async () => new Response("{}"))
+    const fetcher = vi.fn<typeof fetch>(async () => new Response("{}"))
     const client = createShieldClient(undefined, fetcher)
     const proof = await proveHolder(wallet, challenge)
     for (const reply of [proof, null]) await client.decide(challenge.session_id, credential, reply).catch(() => null)

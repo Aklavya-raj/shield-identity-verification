@@ -4,7 +4,7 @@
 
 import { z } from "zod"
 
-const time = z.string().datetime({ offset: true })
+const time = z.iso.datetime({ offset: true })
 
 export const healthSchema = z.object({
   status: z.enum(["ok", "not_ready"]),
@@ -94,7 +94,7 @@ export const decisionSchema = z.object({
   result: z.enum(["GRANT", "DENY", "REVIEW"]),
   reason: z.string(),
   policy_version: z.string(),
-  checks: z.record(z.enum(["passed", "failed", "missing", "not_reached"])).nullable(),
+  checks: z.record(z.string(), z.enum(["passed", "failed", "missing", "not_reached"])).nullable(),
   /** Why the face check passed, failed or did not happen. */
   face_result: z.string().nullable(),
   decided_at: time,

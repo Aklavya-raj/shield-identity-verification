@@ -13,7 +13,7 @@ const STUDENT = {
 
 function replyWith(status: number, body: unknown) {
   const text = typeof body === "string" ? body : JSON.stringify(body)
-  const fetcher = vi.fn<Parameters<typeof fetch>, ReturnType<typeof fetch>>(
+  const fetcher = vi.fn<typeof fetch>(
     async () => new Response(status === 204 ? null : text, { status }),
   )
   return { client: createShieldClient(undefined, fetcher), fetcher }
